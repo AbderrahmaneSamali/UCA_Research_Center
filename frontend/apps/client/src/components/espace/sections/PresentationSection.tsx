@@ -10,7 +10,7 @@ const ZONES = [
     label: "Présentation brève",
     title: "Présenter brièvement :",
     items: [
-      "le contexte scientifique ayant conduit à la création du Centre",
+      "le contexte scientifique qui a conduit à la création du centre",
       "les grands enjeux auxquels il répond",
       "son positionnement au sein de la stratégie de recherche de l’Université",
     ],
@@ -19,21 +19,21 @@ const ZONES = [
     key: "domaine_scientifique",
     label: "Domaine scientifique",
     title: "Décrire le domaine scientifique :",
-    items: ["le domaine couvert par le Centre", "le caractère interdisciplinaire ou transdisciplinaire du Centre"],
+    items: ["le domaine couvert par le centre", "son caractère interdisciplinaire ou transdisciplinaire"],
   },
   {
     key: "ambition_scientifique",
     label: "Ambition scientifique",
     title: "Présenter l’ambition scientifique :",
     items: [
-      "les objectifs scientifiques du Centre",
+      "les objectifs scientifiques du centre",
       "les grands défis scientifiques, technologiques, économiques, environnementaux ou sociétaux auxquels il contribue",
     ],
   },
   {
     key: "valeur_ajoutee",
     label: "Valeur ajoutée",
-    title: "Mettre en évidence la valeur ajoutée du Centre :",
+    title: "Mettre en évidence la valeur ajoutée du centre :",
     items: [
       "la complémentarité entre les équipes",
       "la mutualisation des compétences",
@@ -71,25 +71,25 @@ export function PresentationSection(props: SectionProps) {
 
   return (
     <SectionCard
-      title="1. Présentation du Centre"
-      description="Longueur recommandée pour l’ensemble de la présentation : 300 à 500 mots."
+      title="1. Présentation"
+      description="Les cinq rubriques forment la présentation du centre sur sa fiche publique. Longueur conseillée pour l’ensemble : 300 à 500 mots."
       actions={
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${total > 500 || (total > 0 && total < 300) ? "bg-amber-50 text-amber-800" : "bg-muted text-muted-foreground"}`}>
-          {total} / 300–500 mots
+          {total} mots · 300 à 500 conseillés
         </span>
       }
     >
       <form onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
         {editable ? <FormattingHint /> : null}
         <div className="mt-5 space-y-8">
-          <Field label="Nom du Centre" required error={errors.nom}>
+          <Field label="Nom du centre" required error={errors.nom}>
             <input
               className={inputClass}
               required
               maxLength={255}
               disabled={!editable}
               value={form.nom}
-              placeholder="Ex. : Centre de Recherche en …"
+              placeholder="Ex. : Centre de recherche en …"
               onChange={(e) => setForm({ ...form, nom: e.target.value })}
             />
           </Field>
@@ -112,7 +112,7 @@ export function PresentationSection(props: SectionProps) {
                 aria-invalid={Boolean(errors[zone.key])}
                 disabled={!editable}
                 value={form[zone.key]}
-                placeholder="Rédigez ici en couvrant les points listés ci-dessus…"
+                placeholder="Rédigez en couvrant les points ci-dessus…"
                 onChange={(e) => setForm({ ...form, [zone.key]: e.target.value })}
               />
               <WordCounter text={form[zone.key]} />

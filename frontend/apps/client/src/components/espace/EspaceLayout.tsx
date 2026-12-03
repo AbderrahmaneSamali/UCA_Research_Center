@@ -3,6 +3,7 @@ import { ExternalLink, LayoutDashboard, LogOut, Megaphone, School, Users } from 
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCentresAuth } from "@/hooks/useCentresAuth";
+import { useLangueDocument } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const navAdmin = [
@@ -26,6 +27,9 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
       ? navAdmin
       : [{ to: "/espace-centre", label: user && user.centres.length > 1 ? "Mes centres" : "Mon centre", icon: School, end: false }];
 
+  // The managers' area exists in French only, whatever the public site shows.
+  useLangueDocument("fr");
+
   return (
     <div className="min-h-screen bg-[var(--paper)]">
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur">
@@ -35,7 +39,7 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
             <span className="hidden flex-col leading-tight md:flex">
               <span className="text-sm font-semibold text-[var(--ink)]">Centres thématiques</span>
               <span className="text-xs text-muted-foreground">
-                {user?.role === "admin" ? "Administration" : "Espace responsable"}
+                {user?.role === "admin" ? "Administration" : "Espace responsables"}
               </span>
             </span>
           </Link>
@@ -61,6 +65,7 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
             <Button asChild variant="ghost" size="sm">
               <Link to="/" target="_blank">
                 <ExternalLink /> <span className="hidden sm:inline">Voir le site</span>
+                <span className="sr-only">(nouvel onglet)</span>
               </Link>
             </Button>
             <span className="hidden text-right text-xs leading-tight lg:block">
@@ -76,7 +81,7 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
                 navigate("/connexion");
               }}
             >
-              <LogOut /> <span className="hidden sm:inline">Déconnexion</span>
+              <LogOut /> <span className="hidden sm:inline">Se déconnecter</span>
             </Button>
           </div>
         </div>

@@ -43,8 +43,8 @@ export function RapportSection(props: SectionProps) {
 
   return (
     <SectionCard
-      title="9. Rapport d’activité (optionnel)"
-      description="Il alimente la rubrique « Production scientifique » de la page publique."
+      title="9. Production scientifique"
+      description="Section facultative. Le rapport d’activité du centre et sa description, affichés dans la rubrique « Production scientifique » de la fiche publique."
     >
       <form className="space-y-4" onSubmit={save}>
         <Field label="Titre du rapport" error={errors.rapport_titre}>
@@ -81,7 +81,7 @@ export function RapportSection(props: SectionProps) {
           </div>
         ) : null}
         {editable ? (
-          <Field label="Joindre un rapport (PDF)" hint="Fichier PDF, 10 Mo max." error={errors.fichier}>
+          <Field label="Joindre le rapport" hint="PDF · 10 Mo maximum." error={errors.fichier}>
             <input
               className={inputClass}
               type="file"

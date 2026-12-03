@@ -99,7 +99,7 @@ class AuthController extends Controller
 
         // Réponse identique dans tous les cas pour ne pas révéler les comptes existants.
         return response()->json([
-            'message' => 'Si un compte correspond à cette adresse, un email vient de vous être envoyé.',
+            'message' => 'Si un compte correspond à cette adresse, un e-mail vient de vous être envoyé.',
         ]);
     }
 

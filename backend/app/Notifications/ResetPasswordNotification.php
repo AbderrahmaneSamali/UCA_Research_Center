@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Duree;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -31,7 +32,7 @@ class ResetPasswordNotification extends Notification
             ->greeting('Bonjour '.$notifiable->name.',')
             ->line('Vous avez demandé à réinitialiser votre mot de passe.')
             ->action('Choisir un nouveau mot de passe', $url)
-            ->line('Ce lien est valable 60 minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez cet email.')
+            ->line('Ce lien est valable '.Duree::lisible((int) config('auth.passwords.users.expire')).'. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail.')
             ->salutation('Le service de la recherche — Université Cadi Ayyad');
     }
 }

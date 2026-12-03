@@ -19,8 +19,8 @@ export function PartenariatsSection(props: SectionProps) {
 
   return (
     <SectionCard
-      title="7. Partenariat (optionnel)"
-      description="Un partenaire ou un réseau par ligne."
+      title="7. Partenariats"
+      description="Section facultative. Un partenaire ou un réseau par ligne."
     >
       <div className="space-y-6">
         {(Object.keys(TYPES_PARTENARIAT) as TypePartenariat[]).map((type) => {
@@ -37,12 +37,12 @@ export function PartenariatsSection(props: SectionProps) {
                     disabled={lignes.length >= 150}
                     onClick={() => setLignes([...lignes, { key: crypto.randomUUID(), type, contenu: "" }])}
                   >
-                    <Plus /> Ajouter
+                    <Plus /> Ajouter une ligne
                   </Button>
                 ) : null}
               </div>
               {items.length === 0 ? (
-                <EmptyState>Aucune ligne.</EmptyState>
+                <EmptyState>Aucun partenaire dans cette catégorie.</EmptyState>
               ) : (
                 <ul className="space-y-2">
                   {items.map((l) => (

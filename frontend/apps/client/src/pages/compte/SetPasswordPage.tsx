@@ -4,12 +4,14 @@ import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass, useFieldErrors } from "@/components/espace/form";
 import { authApi } from "@/lib/centres-api";
+import { useLangue } from "@/lib/i18n";
 import { AuthLayout } from "./AuthLayout";
 
+/** Same rules as the backend; labels come from the dictionary, in this order. */
 const regles = [
-  { label: "10 caractères minimum", test: (p: string) => p.length >= 10 },
-  { label: "une majuscule et une minuscule", test: (p: string) => /[a-z]/.test(p) && /[A-Z]/.test(p) },
-  { label: "un chiffre", test: (p: string) => /\d/.test(p) },
+  (p: string) => p.length >= 10,
+  (p: string) => /[a-z]/.test(p) && /[A-Z]/.test(p),
+  (p: string) => /\d/.test(p),
 ];
 
 /**
@@ -19,6 +21,7 @@ const regles = [
  */
 export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinitialisation" }) {
   const [params] = useSearchParams();
+  const { t } = useLangue();
   const token = params.get("token") ?? "";
   const email = params.get("email") ?? "";
 
@@ -40,7 +43,7 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
       .catch(() => setCheck({ valide: false, name: null }));
   }, [token, email]);
 
-  const reglesOk = regles.every((r) => r.test(password));
+  const reglesOk = regles.every((test) => test(password));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -56,25 +59,22 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
     }
   };
 
-  const title = mode === "invitation" ? "Créer votre mot de passe" : "Nouveau mot de passe";
+  const title = mode === "invitation" ? t.auth.createTitle : t.auth.resetTitle;
 
   if (check === null) {
     return (
       <AuthLayout title={title}>
-        <p className="text-sm text-muted-foreground">Vérification du lien…</p>
+        <p className="text-sm text-muted-foreground">{t.auth.checkingLink}</p>
       </AuthLayout>
     );
   }
 
   if (!check.valide && !done) {
     return (
-      <AuthLayout title="Lien expiré ou invalide">
-        <p className="text-sm text-muted-foreground">
-          Ce lien n’est plus valable (il a peut-être déjà été utilisé ou a expiré). Demandez un nouveau lien : si votre
-          compte n’a jamais été activé, une nouvelle invitation vous sera envoyée.
-        </p>
+      <AuthLayout title={t.auth.invalidTitle}>
+        <p className="text-sm text-muted-foreground">{t.auth.invalidText}</p>
         <Button asChild className="mt-5 w-full">
-          <Link to="/mot-de-passe-oublie">Recevoir un nouveau lien</Link>
+          <Link to="/mot-de-passe-oublie">{t.auth.newLink}</Link>
         </Button>
       </AuthLayout>
     );
@@ -82,10 +82,10 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
 
   if (done) {
     return (
-      <AuthLayout title={mode === "invitation" ? "Compte activé" : "Mot de passe modifié"}>
+      <AuthLayout title={mode === "invitation" ? t.auth.activatedTitle : t.auth.changedTitle}>
         <p className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-900">{done}</p>
         <Button asChild className="mt-5 w-full">
-          <Link to={`/connexion?email=${encodeURIComponent(email)}`}>Se connecter</Link>
+          <Link to={`/connexion?email=${encodeURIComponent(email)}`}>{t.auth.signIn}</Link>
         </Button>
       </AuthLayout>
     );
@@ -96,13 +96,14 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
       title={title}
       subtitle={
         <>
-          {check.name ? <>Bonjour {check.name}. </> : null}
-          Compte : <strong>{email}</strong>
+          {check.name ? t.auth.hello(check.name) : null}
+          {t.auth.account}
+          <strong>{email}</strong>
         </>
       }
     >
       <form className="space-y-4" onSubmit={submit}>
-        <Field label="Mot de passe" error={errors.password ?? errors.token}>
+        <Field label={t.auth.password} error={errors.password ?? errors.token}>
           <input
             className={inputClass}
             type="password"
@@ -113,18 +114,19 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
           />
         </Field>
         <ul className="space-y-1 text-xs">
-          {regles.map((r) => {
-            const ok = r.test(password);
+          {regles.map((test, i) => {
+            const ok = test(password);
+            const label = t.auth.rules[i];
             return (
-              <li key={r.label} className={ok ? "flex items-center gap-1.5 text-emerald-700" : "flex items-center gap-1.5 text-muted-foreground"}>
-                {ok ? <Check className="size-3.5" /> : <X className="size-3.5" />} {r.label}
+              <li key={label} className={ok ? "flex items-center gap-1.5 text-emerald-700" : "flex items-center gap-1.5 text-muted-foreground"}>
+                {ok ? <Check className="size-3.5" aria-hidden="true" /> : <X className="size-3.5" aria-hidden="true" />} {label}
               </li>
             );
           })}
         </ul>
         <Field
-          label="Confirmer le mot de passe"
-          error={confirmation && confirmation !== password ? "Les deux mots de passe ne correspondent pas." : undefined}
+          label={t.auth.confirm}
+          error={confirmation && confirmation !== password ? t.auth.mismatch : undefined}
         >
           <input
             className={inputClass}
@@ -136,7 +138,7 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
           />
         </Field>
         <Button type="submit" className="w-full" disabled={busy || !reglesOk || password !== confirmation}>
-          {busy ? "Enregistrement…" : mode === "invitation" ? "Activer mon compte" : "Enregistrer"}
+          {busy ? t.auth.saving : mode === "invitation" ? t.auth.activate : t.auth.save}
         </Button>
       </form>
     </AuthLayout>

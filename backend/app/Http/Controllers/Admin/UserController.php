@@ -73,7 +73,7 @@ class UserController extends Controller
         $user->envoyerInvitation();
 
         return response()->json([
-            'message' => 'Compte créé. Un email d’invitation a été envoyé à '.$user->email.'.',
+            'message' => 'Compte créé. Un e-mail d’invitation a été envoyé à '.$user->email.'.',
             'data' => UserPayload::make($user->fresh()),
         ], 201);
     }

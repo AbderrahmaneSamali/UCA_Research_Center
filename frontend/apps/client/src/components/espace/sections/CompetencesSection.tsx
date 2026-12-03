@@ -21,8 +21,8 @@ export function CompetencesSection(props: SectionProps) {
 
   return (
     <SectionCard
-      title="6. Compétences et expertises"
-      description="Une compétence par ligne : chaque ligne devient un élément de liste sur la page publique."
+      title="6. Compétences"
+      description="Une compétence par ligne : chaque ligne devient un élément de liste sur la fiche publique. Renseignez au moins une des quatre rubriques."
     >
       <form onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
         <div className="grid gap-5 md:grid-cols-2">

@@ -129,8 +129,8 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
 
   return (
     <SectionCard
-      title="8. Annonces et actualités"
-      description="Les annonces publiées apparaissent immédiatement sur le site, sans validation. Vous pouvez les publier même pendant la relecture de la fiche."
+      title="8. Annonces"
+      description="Une annonce publiée apparaît tout de suite dans les actualités du site, sans validation. Vous pouvez publier pendant la relecture de la fiche."
       actions={
         <Button onClick={() => ouvrir("new")}>
           <Plus /> Nouvelle annonce
@@ -138,9 +138,9 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
       }
     >
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">Chargement des annonces…</p>
       ) : annonces.length === 0 ? (
-        <EmptyState>Aucune annonce. Publiez un séminaire, une conférence, un appel à projets…</EmptyState>
+        <EmptyState>Aucune annonce. Annoncez un séminaire, une conférence, un appel à projets…</EmptyState>
       ) : (
         <ul className="space-y-3">
           {annonces.map((a) => (
@@ -182,17 +182,17 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
                 <Button size="sm" variant="outline" onClick={() => basculer(a)}>
                   {a.statut === "publie" ? "Dépublier" : "Publier"}
                 </Button>
-                <Button size="icon-sm" variant="ghost" aria-label="Modifier" onClick={() => ouvrir(a)}>
+                <Button size="icon-sm" variant="ghost" aria-label={`Modifier l’annonce « ${a.titre} »`} onClick={() => ouvrir(a)}>
                   <Pencil />
                 </Button>
                 <ConfirmAction
                   title="Supprimer cette annonce ?"
-                  description="Elle disparaîtra du site. Cette action est définitive."
+                  description="Elle disparaîtra du site. Cette action ne peut pas être annulée."
                   confirmLabel="Supprimer"
                   destructive
                   onConfirm={() => supprimer(a)}
                   trigger={
-                    <Button size="icon-sm" variant="ghost" aria-label="Supprimer" className="text-red-700">
+                    <Button size="icon-sm" variant="ghost" aria-label={`Supprimer l’annonce « ${a.titre} »`} className="text-red-700">
                       <Trash2 />
                     </Button>
                   }
@@ -210,7 +210,7 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
         wide
       >
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => envoyer("publie", e)}>
-          <Field label="Type d’actualité" required error={errors.type}>
+          <Field label="Type d’annonce" required error={errors.type}>
             <select className={inputClass} value={form.type} onChange={set("type")}>
               {(Object.keys(TYPES_ANNONCE) as TypeAnnonce[]).map((t) => (
                 <option key={t} value={t}>
@@ -219,28 +219,28 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
               ))}
             </select>
           </Field>
-          <Field label="Date de l’événement" hint="Pour un séminaire, une conférence, une date limite…" error={errors.date_evenement}>
+          <Field label="Date de l’événement" hint="Date d’un séminaire, d’une conférence, d’une clôture de candidatures…" error={errors.date_evenement}>
             <input className={inputClass} type="date" value={form.date_evenement} onChange={set("date_evenement")} />
           </Field>
           <Field label="Titre" required error={errors.titre} className="sm:col-span-2">
-            <input className={inputClass} required value={form.titre} placeholder="Titre de l’actualité" onChange={set("titre")} />
+            <input className={inputClass} required value={form.titre} placeholder="Titre de l’annonce" onChange={set("titre")} />
           </Field>
-          <Field label="Chapeau (résumé court)" hint={`${form.resume.length}/500`} error={errors.resume} className="sm:col-span-2">
+          <Field label="Résumé" hint={`Une ou deux phrases affichées sur la carte de l’annonce · ${form.resume.length}/500 caractères`} error={errors.resume} className="sm:col-span-2">
             <textarea className={`${inputClass} min-h-16`} maxLength={500} value={form.resume} onChange={set("resume")} />
           </Field>
           <Field label="Description" hint={<FormattingHint inline />} error={errors.description} className="sm:col-span-2">
-            <textarea className={longTextClass} value={form.description} placeholder="Décrivez l’actualité…" onChange={set("description")} />
+            <textarea className={longTextClass} value={form.description} placeholder="Décrivez l’annonce…" onChange={set("description")} />
           </Field>
           <Field label="Lieu" error={errors.lieu}>
             <input className={inputClass} value={form.lieu} onChange={set("lieu")} />
           </Field>
-          <Field label="Lien (inscription, programme…)" error={errors.lien_externe}>
+          <Field label="Lien externe" hint="Inscription, programme, page de l’événement…" error={errors.lien_externe}>
             <input className={inputClass} type="url" placeholder="https://" value={form.lien_externe} onChange={set("lien_externe")} />
           </Field>
-          <Field label="Photo" hint="JPEG, PNG ou WebP — 5 Mo max." error={errors.photo}>
+          <Field label="Photo" hint="JPEG, PNG ou WebP · 5 Mo maximum." error={errors.photo}>
             <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
           </Field>
-          <Field label="Description de la photo" error={errors.photo_alt}>
+          <Field label="Description de la photo" hint="Lue aux personnes qui ne voient pas l’image." error={errors.photo_alt}>
             <input className={inputClass} value={form.photo_alt} onChange={set("photo_alt")} />
           </Field>
           {editing !== "new" && editing?.photo_url && !photo && !supprimerPhoto ? (
@@ -259,7 +259,7 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
               Enregistrer en brouillon
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Envoi…" : "Publier"}
+              {busy ? "Publication…" : "Publier"}
             </Button>
           </div>
         </form>

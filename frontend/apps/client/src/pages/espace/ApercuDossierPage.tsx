@@ -10,6 +10,7 @@ import { SiteLayout } from "@/components/research/SiteChrome";
 import { useCentresAuth } from "@/hooks/useCentresAuth";
 import { LaravelApiError } from "@/lib/api";
 import { espaceApi } from "@/lib/centres-api";
+import { FrancaisSeulement } from "@/lib/i18n";
 import { CenterDetailContent } from "../research/CenterDetailPage";
 
 const SECTIONS_TEXT = ["general", "presentation", "projet", "competences", "partenariats", "rapport"];
@@ -59,12 +60,14 @@ export default function ApercuDossierPage() {
   }
 
   const notices = [
-    data && !data.visible ? "Le centre est actuellement masqué sur le site." : null,
-    data && !data.completude.peut_soumettre ? "Des informations obligatoires restent à compléter dans le dossier." : null,
-    pending ? "Une section contient une saisie en attente. Revenez au dossier pour l’enregistrer." : null,
+    data && !data.visible ? "Le centre est masqué sur le site : la fiche ne sera pas visible, même validée." : null,
+    data && !data.completude.peut_soumettre ? "Des sections obligatoires restent à compléter avant l’envoi." : null,
+    pending ? "Une section contient des modifications non enregistrées. Revenez à la fiche pour les enregistrer." : null,
   ].filter((notice): notice is string => Boolean(notice));
 
+  // The preview shows the profile as managers wrote it: French only, no switch.
   return (
+    <FrancaisSeulement>
     <SiteLayout>
       <section aria-labelledby="titre-apercu" className="border-b border-amber-200 bg-amber-50/80">
         <div className="page-container grid gap-x-8 gap-y-4 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
@@ -76,9 +79,9 @@ export default function ApercuDossierPage() {
               Aperçu de la page publique
             </h2>
             <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-[var(--ink-soft)]">
-              Le contenu affiché, y compris les médias ajoutés au dossier, sera visible après validation si le centre est affiché sur le site.
-              Les adresses courriel et les CV des membres restent dans le dossier de gestion. Les annonces suivent leur propre publication.
-              Les sections encore vides sont signalées ici et n’apparaîtront pas sur la page publique.
+              Voici la fiche telle qu’elle sera publiée après validation. Les adresses e-mail et les CV des chercheurs ne
+              sont pas publiés. Les annonces se publient séparément, depuis la section 8. Les rubriques vides sont
+              signalées ici et n’apparaîtront pas sur la fiche publique.
             </p>
             {notices.length > 0 || submitted || message ? (
               <ul className="mt-3 space-y-1.5 text-sm">
@@ -108,13 +111,13 @@ export default function ApercuDossierPage() {
                 window.close();
                 if (!window.closed) navigate(retour, { replace: true });
               }}><X /> Fermer l’aperçu</Button>
-            ) : <Button asChild variant="outline"><Link to={retour}><ArrowLeft /> Retour au dossier</Link></Button>}
+            ) : <Button asChild variant="outline"><Link to={retour}><ArrowLeft /> Retour à la fiche</Link></Button>}
             {data && data.modifiable && !submitted && user?.role === "responsable" && (
               <ConfirmAction
                 title="Soumettre cette fiche pour validation ?"
-                description="La fiche passera en lecture seule pendant la relecture. Vous pourrez la rouvrir depuis votre espace si une modification est nécessaire."
+                description="La fiche passe en lecture seule pendant la relecture par l’administration. Vous pourrez la rouvrir depuis votre espace pour la modifier."
                 trigger={<Button disabled={!data.completude.peut_soumettre || Boolean(pending) || sending || preview.isFetching || preview.isError}><Send /> Soumettre pour validation</Button>}
-                confirmLabel="Envoyer"
+                confirmLabel="Soumettre la fiche"
                 onConfirm={submit}
               />
             )}
@@ -130,5 +133,6 @@ export default function ApercuDossierPage() {
         <main className="page-container section-space"><p role="status" className="text-[var(--muted-ink)]">Chargement de l’aperçu…</p></main>
       )}
     </SiteLayout>
+    </FrancaisSeulement>
   );
 }

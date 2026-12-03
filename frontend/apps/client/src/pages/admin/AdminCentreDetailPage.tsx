@@ -7,18 +7,19 @@ import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/espace/dialogs";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
 import { Field, inputClass, notifyError, SectionCard, StatutBadge, useFieldErrors } from "@/components/espace/form";
+import { compte } from "@/components/research/format";
 import { adminApi, formatDate, STATUTS_CENTRE, type CentreEdition } from "@/lib/centres-api";
 import { CentreFormFields, centreFormVide, toPayload, type CentreFormState } from "./CentreFormFields";
 
 const SECTIONS_LIBELLES: Record<string, string> = {
   presentation: "Présentation",
   projet_federateur: "Projet fédérateur",
-  axes: "Axes",
-  membres: "Membres",
+  axes: "Axes de recherche",
+  membres: "Chercheurs",
   doctorants: "Doctorants",
   competences: "Compétences",
   partenariats: "Partenariats",
-  rapport: "Rapport",
+  rapport: "Production scientifique",
 };
 
 function versForm(c: CentreEdition): CentreFormState {
@@ -68,7 +69,7 @@ export default function AdminCentreDetailPage() {
 
   const decision = async (statut: "valide" | "en_revision") => {
     if (statut === "en_revision" && !commentaire.trim()) {
-      toast.error("Indiquez au responsable ce qu’il doit modifier.");
+      toast.error("Indiquez dans le commentaire ce que le responsable doit modifier.");
       return;
     }
     setBusy(true);
@@ -97,7 +98,7 @@ export default function AdminCentreDetailPage() {
   if (isLoading) {
     return (
       <EspaceLayout>
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">Chargement du centre…</p>
       </EspaceLayout>
     );
   }
@@ -132,7 +133,8 @@ export default function AdminCentreDetailPage() {
             {centre.est_publie ? (
               <Button asChild variant="outline">
                 <Link to={`/centres/${centre.slug}`} target="_blank">
-                  <ExternalLink /> Page publique
+                  <ExternalLink /> Fiche publique
+                  <span className="sr-only">(nouvel onglet)</span>
                 </Link>
               </Button>
             ) : null}
@@ -147,17 +149,17 @@ export default function AdminCentreDetailPage() {
             description={
               centre.statut === "soumis"
                 ? `Fiche soumise le ${formatDate(centre.soumis_at, true)}. Relisez-la avec « Ouvrir la fiche », puis validez ou demandez des modifications.`
-                : `Statut actuel : ${STATUTS_CENTRE[centre.statut]}. Vous pouvez valider à tout moment pour publier la version actuelle.`
+                : `Statut : ${STATUTS_CENTRE[centre.statut]}. Vous pouvez valider à tout moment pour publier la version actuelle de la fiche.`
             }
           >
             <div className="space-y-4">
-              <Field label="Commentaire pour le responsable" hint="Obligatoire pour demander des modifications. Il est envoyé par email et affiché dans l’espace du responsable.">
+              <Field label="Commentaire pour les responsables" hint="Obligatoire pour demander des modifications. Il est envoyé par e-mail et affiché dans l’espace des responsables du centre.">
                 <textarea className={`${inputClass} min-h-28`} value={commentaire} onChange={(e) => setCommentaire(e.target.value)} />
               </Field>
               <div className="flex flex-wrap gap-2">
                 <ConfirmAction
                   title="Valider et publier la fiche ?"
-                  description="La version actuelle de la fiche sera publiée sur le site et remplacera la version précédente. Le responsable est prévenu par email."
+                  description="La version actuelle de la fiche sera publiée sur le site et remplacera la version précédente. Les responsables du centre sont prévenus par e-mail."
                   confirmLabel="Valider et publier"
                   onConfirm={() => decision("valide")}
                   trigger={
@@ -172,10 +174,10 @@ export default function AdminCentreDetailPage() {
               </div>
               {centre.est_publie ? (
                 <p className="text-xs text-muted-foreground">
-                  Version en ligne depuis le {formatDate(centre.publie_at, true)}.{" "}
+                  En ligne depuis le {formatDate(centre.publie_at, true)}.{" "}
                   <ConfirmAction
                     title="Retirer le centre du site ?"
-                    description="La fiche est conservée mais n’apparaît plus sur le site public tant qu’elle n’est pas validée de nouveau."
+                    description="La fiche est conservée mais n’apparaît plus sur le site tant qu’elle n’est pas validée de nouveau."
                     confirmLabel="Retirer du site"
                     destructive
                     onConfirm={async () => {
@@ -207,7 +209,7 @@ export default function AdminCentreDetailPage() {
           <div className="rounded-xl border border-red-200 bg-red-50/50 p-5">
             <h2 className="font-semibold text-red-900">Supprimer le centre</h2>
             <p className="mt-1 text-sm text-red-900/80">
-              Supprime la fiche, les axes, membres, doctorants, annonces et fichiers associés. Action définitive.
+              Supprime la fiche, ses axes, ses chercheurs, ses doctorants, ses annonces et tous ses fichiers. Cette action ne peut pas être annulée.
             </p>
             <ConfirmAction
               title={`Supprimer définitivement « ${centre.nom} » ?`}
@@ -244,14 +246,18 @@ export default function AdminCentreDetailPage() {
               ))}
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
-              {centre.axes.length} axes · {centre.membres.length} membres · {centre.doctorants.length} doctorants ·{" "}
-              {centre.partenariats.length} partenariats
+              {[
+                compte(centre.axes.length, "axe"),
+                compte(centre.membres.length, "chercheur"),
+                compte(centre.doctorants.length, "doctorant"),
+                compte(centre.partenariats.length, "partenariat"),
+              ].join(" · ")}
             </p>
           </SectionCard>
 
           <SectionCard title="Historique">
             {centre.commentaires.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucun événement.</p>
+              <p className="text-sm text-muted-foreground">Aucune décision pour le moment.</p>
             ) : (
               <ol className="space-y-3 text-sm">
                 {centre.commentaires.map((c) => (

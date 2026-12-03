@@ -88,7 +88,7 @@ export function IdentiteSection(props: SectionProps) {
     setVideoStatus("");
     if (await draft.saveAttachment((_, revision) => espaceApi.supprimerVideoIntro(centre.id, revision))) {
       resetVideoSelection();
-      setVideoStatus("Vidéo retirée du dossier.");
+      setVideoStatus("Vidéo retirée de la fiche.");
     }
   };
 
@@ -96,7 +96,7 @@ export function IdentiteSection(props: SectionProps) {
     <div className="space-y-5">
     <SectionCard
       title="Informations générales"
-      description="Ces éléments apparaissent sur la carte du centre et en tête de sa page publique."
+      description="Ces éléments apparaissent sur la carte du centre, dans la liste des centres, et en tête de sa fiche publique."
     >
       <form className="space-y-5" onSubmit={save}>
         <div className="grid gap-5 md:grid-cols-[220px_1fr]">
@@ -123,22 +123,22 @@ export function IdentiteSection(props: SectionProps) {
             ) : null}
             {file && <Button type="button" size="sm" variant="ghost" disabled={draft.busy} onClick={() => setFile(null)}>Annuler la sélection</Button>}
             {errors.image ? <FieldError>{errors.image}</FieldError> : null}
-            <p className="text-xs text-muted-foreground">JPEG, PNG ou WebP — 5 Mo max. Format paysage conseillé.</p>
+            <p className="text-xs text-muted-foreground">JPEG, PNG ou WebP · 5 Mo maximum · format paysage conseillé.</p>
           </div>
           <div className="space-y-4">
-            <Field label="Descripteur (sous-titre court)" error={errors.descripteur} hint="Ex. : Données · méthodes · usages">
+            <Field label="Descripteur" error={errors.descripteur} hint="Sous-titre court affiché au-dessus du nom. Ex. : Données · méthodes · usages">
               <input className={inputClass} value={descripteur} disabled={!editable} onChange={(e) => draft.update({ ...draft.value, descripteur: e.target.value })} maxLength={255} />
             </Field>
-            <Field label="Résumé (affiché sur la carte du centre)" error={errors.resume} hint={`${resume.length}/600 caractères`}>
+            <Field label="Résumé" error={errors.resume} hint={`Deux ou trois phrases affichées sur la carte du centre et en tête de sa fiche · ${resume.length}/600 caractères`}>
               <textarea className={`${inputClass} min-h-28 resize-y leading-relaxed`} value={resume} disabled={!editable} onChange={(e) => draft.update({ ...draft.value, resume: e.target.value })} maxLength={600} />
             </Field>
-            <Field label="Texte alternatif de l’image" error={errors.image_alt} hint="Décrit l’image pour les personnes malvoyantes.">
+            <Field label="Description de l’image" error={errors.image_alt} hint="Lue aux personnes qui ne voient pas l’image. Ex. : Deux chercheuses analysent des données sur un écran.">
               <input className={inputClass} value={imageAlt} disabled={!editable} maxLength={255} onChange={(e) => draft.update({ ...draft.value, imageAlt: e.target.value })} />
             </Field>
           </div>
         </div>
 
-        <Field label="Mots-clés" hint="Appuyez sur Entrée pour ajouter un mot-clé (15 maximum). Ils servent à la recherche sur le site." error={errors.mots_cles}>
+        <Field label="Mots-clés" hint="Appuyez sur Entrée ou sur la virgule pour ajouter un mot-clé (15 au maximum). Ils servent à la recherche et aux filtres du site." error={errors.mots_cles}>
           <div className="flex flex-wrap gap-2 rounded-md border border-input bg-white p-2">
             {motsCles.map((m) => (
               <span key={m} className="inline-flex items-center gap-1 rounded-full bg-[var(--secondary)] px-2.5 py-1 text-xs">
@@ -191,15 +191,15 @@ export function IdentiteSection(props: SectionProps) {
                 onChange={(event) => { setVideoFile(event.target.files?.[0] ?? null); setVideoStatus(""); }} />
             </Field>
             {(videoFile || centre.video_intro) && (
-              <Field label="Transcription (facultative)" hint="Ajoutez le texte des interventions pour permettre la lecture sans le son." error={errors.transcription}>
+              <Field label="Transcription (facultative)" hint="Le texte des interventions, pour suivre la vidéo sans le son." error={errors.transcription}>
                 <textarea className={`${inputClass} min-h-32 resize-y leading-relaxed`} maxLength={8000} value={currentTranscription}
                   disabled={draft.busy} onChange={(event) => { setTranscription(event.target.value); setVideoStatus(""); }} />
               </Field>
             )}
             {draft.failure && videoPending && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{draft.failure.message}</p>}
-            <FormFooter status={<span role="status">{videoStatus || (videoPending ? "Modifications vidéo en attente." : "")}</span>}>
+            <FormFooter status={<span role="status">{videoStatus || (videoPending ? "Modifications de la vidéo non enregistrées." : "")}</span>}>
               {centre.video_intro && (
-                <ConfirmAction title="Retirer la vidéo du dossier ?" destructive confirmLabel="Retirer la vidéo"
+                <ConfirmAction title="Retirer la vidéo de la fiche ?" destructive confirmLabel="Retirer la vidéo"
                   description="La version déjà publiée conserve sa vidéo jusqu’à la prochaine validation de la fiche."
                   trigger={<Button type="button" variant="ghost" className="text-red-700 hover:text-red-800" disabled={draft.busy}>Retirer la vidéo</Button>}
                   onConfirm={removeVideo} />

@@ -51,7 +51,7 @@ export function LogoSection({ centre, editable, busy, error, onPendingChange, sa
     setStatus("");
     if (await saveAttachment((revision) => espaceApi.supprimerLogo(centre.id, revision))) {
       reset();
-      setStatus("Logo retiré du dossier.");
+      setStatus("Logo retiré de la fiche.");
     }
   }
 
@@ -63,7 +63,7 @@ export function LogoSection({ centre, editable, busy, error, onPendingChange, sa
       )}
       {editable && (
         <form className="space-y-4" onSubmit={save}>
-          <Field label={logo ? "Remplacer le logo" : "Ajouter un logo"} hint="PNG ou JPEG · 2 Mo maximum · 2 048 px par côté." error={error}>
+          <Field label={logo ? "Remplacer le logo" : "Ajouter un logo"} hint="PNG ou JPEG · 2 Mo maximum · 2 048 px au maximum par côté." error={error}>
             <input key={selection} type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"
               className={inputClass} disabled={busy}
               onChange={(event) => { setFile(event.target.files?.[0] ?? null); setStatus(""); }} />
@@ -84,8 +84,8 @@ export function LogoSection({ centre, editable, busy, error, onPendingChange, sa
               )}
             </div>
           )}
-          <FormFooter status={<span role="status">{status || (pending ? "Modifications du logo en attente." : "")}</span>}>
-            {logo && <ConfirmAction title="Retirer le logo du dossier ?" destructive confirmLabel="Retirer le logo"
+          <FormFooter status={<span role="status">{status || (pending ? "Modifications du logo non enregistrées." : "")}</span>}>
+            {logo && <ConfirmAction title="Retirer le logo de la fiche ?" destructive confirmLabel="Retirer le logo"
               description="Le logo de la version publiée reste en ligne jusqu’à la prochaine validation."
               trigger={<Button type="button" variant="ghost" className="text-red-700 hover:text-red-800" disabled={busy}>Retirer le logo</Button>} onConfirm={remove} />}
             {pending && <Button type="button" variant="outline" disabled={busy} onClick={reset}>Annuler les modifications</Button>}

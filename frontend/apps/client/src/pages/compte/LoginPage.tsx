@@ -3,11 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass, useFieldErrors } from "@/components/espace/form";
 import { espaceHome, useCentresAuth } from "@/hooks/useCentresAuth";
+import { useLangue } from "@/lib/i18n";
 import { AuthLayout } from "./AuthLayout";
 
 export default function LoginPage() {
   const { login, user, loading } = useCentresAuth();
   const navigate = useNavigate();
+  const { t } = useLangue();
   const [params] = useSearchParams();
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [password, setPassword] = useState("");
@@ -33,9 +35,9 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout title="Connexion" subtitle="Espace des responsables de centres et de l’administration.">
+    <AuthLayout title={t.auth.loginTitle} subtitle={t.auth.loginSubtitle}>
       <form className="space-y-4" onSubmit={submit}>
-        <Field label="Adresse email" error={errors.email}>
+        <Field label={t.auth.email} error={errors.email}>
           <input
             className={inputClass}
             type="email"
@@ -45,7 +47,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </Field>
-        <Field label="Mot de passe" error={errors.password}>
+        <Field label={t.auth.password} error={errors.password}>
           <input
             className={inputClass}
             type="password"
@@ -56,11 +58,11 @@ export default function LoginPage() {
           />
         </Field>
         <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? "Connexion…" : "Se connecter"}
+          {busy ? t.auth.signingIn : t.auth.signIn}
         </Button>
         <p className="text-center text-sm">
           <Link to="/mot-de-passe-oublie" className="text-[var(--deep-clay)] underline-offset-4 hover:underline">
-            Mot de passe oublié ?
+            {t.auth.forgot}
           </Link>
         </p>
       </form>

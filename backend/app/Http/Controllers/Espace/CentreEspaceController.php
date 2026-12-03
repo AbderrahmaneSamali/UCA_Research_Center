@@ -156,7 +156,7 @@ class CentreEspaceController extends Controller
             MediaCentre::Video->supprimerApresCommit($centre->id, $ancien);
         }
 
-        return $this->fiche($centre, 'Vidéo retirée du dossier.');
+        return $this->fiche($centre, 'Vidéo retirée de la fiche.');
     }
 
     public function updateLogo(Request $request, Centre $centre): JsonResponse
@@ -198,7 +198,7 @@ class CentreEspaceController extends Controller
             MediaCentre::Logo->supprimerApresCommit($centre->id, $ancien);
         }
 
-        return $this->fiche($centre, 'Logo retiré du dossier.');
+        return $this->fiche($centre, 'Logo retiré de la fiche.');
     }
 
     /** 1. Présentation du centre */

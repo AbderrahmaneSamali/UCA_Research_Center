@@ -36,10 +36,10 @@ export default function AdminAnnoncesPage() {
     <EspaceLayout>
       <PageTitle
         title="Annonces"
-        subtitle="Les responsables publient leurs annonces sans validation. Vous pouvez masquer une annonce du site."
+        subtitle="Les responsables publient leurs annonces sans validation. Vous pouvez masquer une annonce du site, puis la réafficher."
       />
       <div className="mb-4 flex flex-wrap gap-3">
-        <select className={cn(inputClass, "w-auto")} value={centreId} onChange={(e) => setCentreId(e.target.value)}>
+        <select className={cn(inputClass, "w-auto")} aria-label="Filtrer par centre" value={centreId} onChange={(e) => setCentreId(e.target.value)}>
           <option value="">Tous les centres</option>
           {(centres?.data ?? []).map((c) => (
             <option key={c.id} value={c.id}>
@@ -47,7 +47,7 @@ export default function AdminAnnoncesPage() {
             </option>
           ))}
         </select>
-        <select className={cn(inputClass, "w-auto")} value={statut} onChange={(e) => setStatut(e.target.value)}>
+        <select className={cn(inputClass, "w-auto")} aria-label="Filtrer par statut" value={statut} onChange={(e) => setStatut(e.target.value)}>
           <option value="">Tous les statuts</option>
           <option value="publie">Publiées</option>
           <option value="brouillon">Brouillons</option>
@@ -55,9 +55,9 @@ export default function AdminAnnoncesPage() {
         </select>
       </div>
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">Chargement des annonces…</p>
       ) : annonces.length === 0 ? (
-        <EmptyState>Aucune annonce.</EmptyState>
+        <EmptyState>{statut || centreId ? "Aucune annonce ne correspond à ces filtres." : "Aucune annonce publiée par les centres pour le moment."}</EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]">
           <table className="w-full text-sm">
@@ -92,7 +92,8 @@ export default function AdminAnnoncesPage() {
                     {a.statut === "publie" && !a.masquee && a.centre ? (
                       <Button asChild size="sm" variant="ghost">
                         <Link to={`/actualites?annonce=${a.slug}`} target="_blank">
-                          Voir
+                          Voir sur le site
+                          <span className="sr-only">(nouvel onglet)</span>
                         </Link>
                       </Button>
                     ) : null}

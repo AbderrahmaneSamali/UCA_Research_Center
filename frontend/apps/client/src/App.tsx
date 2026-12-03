@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SiteMeta } from "./components/research/SiteChrome";
 import { CentresAuthProvider, RequireRole } from "./hooks/useCentresAuth";
+import { LangueProvider } from "./lib/i18n";
 import CenterDetailPage from "./pages/research/CenterDetailPage";
 import CentersPage from "./pages/research/CentersPage";
 import HomePage from "./pages/research/HomePage";
@@ -31,6 +32,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner richColors position="top-right" />
+      <LangueProvider>
       <CentresAuthProvider>
         <BrowserRouter>
           <SiteMeta />
@@ -81,6 +83,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </CentresAuthProvider>
+      </LangueProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

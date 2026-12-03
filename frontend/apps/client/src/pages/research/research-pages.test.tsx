@@ -193,7 +193,7 @@ describe("site public alimenté par l'API", () => {
 
     renderAt("/actualites", <Route path="/actualites" element={<NewsPage />} />);
 
-    fireEvent.click(await screen.findByRole("button", { name: "Lire" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Lire l’annonce\s:\s/ }));
     expect(await screen.findByText("Second paragraphe.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(screen.queryByText("Second paragraphe.")).toBeNull();

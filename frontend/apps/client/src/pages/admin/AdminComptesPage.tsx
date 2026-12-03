@@ -8,6 +8,7 @@ import { ConfirmAction, FormDialog } from "@/components/espace/dialogs";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
 import { EmptyState, Field, inputClass, notifyError, useFieldErrors } from "@/components/espace/form";
 import { useCentresAuth } from "@/hooks/useCentresAuth";
+import { nomCourt } from "@/components/research/format";
 import { adminApi, formatDate, type CurrentUser, type Role } from "@/lib/centres-api";
 
 type UserForm = { name: string; email: string; telephone: string; role: Role; centre_ids: number[]; is_active: boolean };
@@ -93,7 +94,7 @@ export default function AdminComptesPage() {
     <EspaceLayout>
       <PageTitle
         title="Comptes"
-        subtitle="La personne reçoit un email pour créer son mot de passe. Le lien est valable 48 heures."
+        subtitle="Chaque nouveau compte reçoit par e-mail un lien pour créer son mot de passe."
         actions={
           <Button onClick={() => ouvrir("new")}>
             <UserPlus /> Créer un compte
@@ -104,9 +105,9 @@ export default function AdminComptesPage() {
       <div className="mb-4 flex flex-wrap gap-3">
         <label className="relative w-full max-w-xs">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input className={cn(inputClass, "pl-9")} placeholder="Nom ou email…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className={cn(inputClass, "pl-9")} type="search" aria-label="Rechercher un compte" placeholder="Nom ou e-mail…" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <select className={cn(inputClass, "w-auto")} value={role} onChange={(e) => setRole(e.target.value as Role | "")}>
+        <select className={cn(inputClass, "w-auto")} aria-label="Filtrer par rôle" value={role} onChange={(e) => setRole(e.target.value as Role | "")}>
           <option value="">Tous les rôles</option>
           <option value="responsable">Responsables</option>
           <option value="admin">Administrateurs</option>
@@ -114,9 +115,9 @@ export default function AdminComptesPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Chargement…</p>
+        <p className="text-sm text-muted-foreground">Chargement des comptes…</p>
       ) : users.length === 0 ? (
-        <EmptyState>Aucun compte.</EmptyState>
+        <EmptyState>{q || role ? "Aucun compte ne correspond à ces critères." : "Aucun compte."}</EmptyState>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]">
           <table className="w-full text-sm">
@@ -124,7 +125,7 @@ export default function AdminComptesPage() {
               <tr>
                 <th className="px-4 py-3">Nom</th>
                 <th className="px-4 py-3">Rôle</th>
-                <th className="px-4 py-3">Centre(s)</th>
+                <th className="px-4 py-3">Centres</th>
                 <th className="px-4 py-3">État</th>
                 <th className="px-4 py-3">Dernière connexion</th>
                 <th className="px-4 py-3" />
@@ -139,7 +140,7 @@ export default function AdminComptesPage() {
                   </td>
                   <td className="px-4 py-3">{u.role === "admin" ? "Administrateur" : "Responsable"}</td>
                   <td className="px-4 py-3 text-xs">
-                    {u.role === "admin" ? "Tous" : u.centres.length === 0 ? <span className="text-amber-700">Aucun</span> : u.centres.map((c) => c.acronyme || c.nom).join(", ")}
+                    {u.role === "admin" ? "Tous" : u.centres.length === 0 ? <span className="text-amber-700">Aucun</span> : u.centres.map((c) => nomCourt(c)).join(", ")}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs ${etats[u.etat].cls}`}>{etats[u.etat].label}</span>
@@ -151,21 +152,21 @@ export default function AdminComptesPage() {
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     {u.etat === "invitation_en_attente" ? (
                       <Button size="sm" variant="ghost" onClick={() => run(() => adminApi.resendInvitation(u.id))}>
-                        <MailPlus /> Renvoyer
+                        <MailPlus /> Renvoyer l’invitation
                       </Button>
                     ) : null}
-                    <Button size="icon-sm" variant="ghost" aria-label="Modifier" onClick={() => ouvrir(u)}>
+                    <Button size="icon-sm" variant="ghost" aria-label={`Modifier le compte de ${u.name}`} onClick={() => ouvrir(u)}>
                       <Pencil />
                     </Button>
                     {u.id !== moi?.id ? (
                       <ConfirmAction
                         title={`Supprimer le compte de ${u.name} ?`}
-                        description="La personne ne pourra plus se connecter. Les fiches et annonces de ses centres sont conservées. Pour suspendre l’accès temporairement, préférez « Désactiver » dans la modification du compte."
+                        description="La personne ne pourra plus se connecter. Les fiches et les annonces de ses centres sont conservées. Pour suspendre l’accès sans supprimer le compte, décochez « Compte actif » dans sa modification."
                         confirmLabel="Supprimer le compte"
                         destructive
                         onConfirm={() => run(() => adminApi.deleteUser(u.id))}
                         trigger={
-                          <Button size="icon-sm" variant="ghost" aria-label="Supprimer" className="text-red-700">
+                          <Button size="icon-sm" variant="ghost" aria-label={`Supprimer le compte de ${u.name}`} className="text-red-700">
                             <Trash2 />
                           </Button>
                         }
@@ -183,13 +184,13 @@ export default function AdminComptesPage() {
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
         title={editing === "new" ? "Créer un compte" : "Modifier le compte"}
-        description={editing === "new" ? "Aucun mot de passe à saisir : un email d’invitation est envoyé automatiquement." : undefined}
+        description={editing === "new" ? "Aucun mot de passe à saisir : un e-mail d’invitation est envoyé automatiquement." : undefined}
       >
         <form className="space-y-4" onSubmit={save}>
           <Field label="Nom complet" required error={errors.name}>
             <input className={inputClass} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
-          <Field label="Adresse email" required error={errors.email}>
+          <Field label="Adresse e-mail" required error={errors.email}>
             <input className={inputClass} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
           <Field label="Téléphone" error={errors.telephone}>
@@ -203,7 +204,7 @@ export default function AdminComptesPage() {
           </Field>
           {form.role === "responsable" ? (
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Centre(s) géré(s)</legend>
+              <legend className="text-sm font-medium">Centres gérés</legend>
               <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-input bg-white p-2">
                 {(centres?.data ?? []).map((c) => (
                   <label key={c.id} className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted">
@@ -221,14 +222,14 @@ export default function AdminComptesPage() {
                     {c.nom}
                   </label>
                 ))}
-                {(centres?.data ?? []).length === 0 ? <p className="p-2 text-xs text-muted-foreground">Aucun centre créé.</p> : null}
+                {(centres?.data ?? []).length === 0 ? <p className="p-2 text-xs text-muted-foreground">Aucun centre. Créez-en un dans « Centres ».</p> : null}
               </div>
             </fieldset>
           ) : null}
           {editing !== "new" && editing?.id !== moi?.id ? (
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
-              Compte actif (décocher pour bloquer l’accès)
+              Compte actif (décochez pour suspendre l’accès)
             </label>
           ) : null}
           <div className="flex justify-end gap-2 pt-2">

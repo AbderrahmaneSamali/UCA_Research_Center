@@ -77,8 +77,8 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
 
   return (
     <SectionCard
-      title="3. Axes / équipes scientifiques & coordinateurs"
-      description="Les coordinateurs des axes constituent la gouvernance scientifique affichée sur la page du centre."
+      title="3. Axes de recherche"
+      description="Pour chaque axe : ses objectifs, ses problématiques et sa coordination. Les personnes qui coordonnent les axes forment la rubrique « Gouvernance » de la fiche publique."
       actions={
         editable ? (
           <Button id="ajouter-axe" onClick={() => ouvrir("new")}>
@@ -88,7 +88,7 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
       }
     >
       {centre.axes.length === 0 ? (
-        <EmptyState>Aucun axe. Cliquez sur « Ajouter un axe » pour commencer.</EmptyState>
+        <EmptyState>Aucun axe de recherche. Cliquez sur « Ajouter un axe » pour commencer.</EmptyState>
       ) : (
         <ol className="space-y-4">
           {centre.axes.map((axe, index) => (
@@ -105,7 +105,7 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
                     </Button>
                     <ConfirmAction
                       title="Supprimer cet axe ?"
-                      description="Les coordinateurs de l’axe seront supprimés. Les membres rattachés à cet axe resteront dans la liste, sans axe principal."
+                      description="La coordination de l’axe sera supprimée. Les chercheurs rattachés à cet axe restent dans la liste, sans axe principal."
                       confirmLabel="Supprimer"
                       destructive
                       onConfirm={() => supprimer(axe)}
@@ -160,7 +160,7 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Intitulé de l’axe" required error={errors.intitule}>
             <input className={inputClass} required value={form.intitule} onChange={(e) => setForm({ ...form, intitule: e.target.value })} />
           </Field>
-          <Field label="Principaux objectifs scientifiques de l’axe" hint="Un objectif par ligne." error={errors.objectifs}>
+          <Field label="Objectifs scientifiques" hint="Un objectif par ligne." error={errors.objectifs}>
             <textarea className={`${inputClass} min-h-28`} value={form.objectifs} onChange={(e) => setForm({ ...form, objectifs: e.target.value })} />
           </Field>
           <Field label="Problématiques traitées" hint="Une problématique par ligne." error={errors.problematiques}>
@@ -169,22 +169,22 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
 
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">Coordinateur(s) / animateur(s) de l’axe</p>
+              <p className="text-sm font-medium">Coordination de l’axe</p>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => setForm({ ...form, coordinateurs: [...form.coordinateurs, { ...coordVide }] })}
               >
-                <UserPlus /> Ajouter
+                <UserPlus /> Ajouter une personne
               </Button>
             </div>
-            <Consigne>Nom, prénom, grade, établissement et domaine d’expertise de chaque coordinateur.</Consigne>
+            <Consigne>Pour chaque personne : nom, prénom, grade, établissement et domaine d’expertise.</Consigne>
             {form.coordinateurs.map((c, i) => (
               <div key={i} className="relative grid gap-2 rounded-md border border-[var(--line)] bg-[var(--paper)] p-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  aria-label="Retirer ce coordinateur"
+                  aria-label="Retirer cette personne"
                   className="absolute right-2 top-2 text-muted-foreground hover:text-red-700"
                   onClick={() => setForm({ ...form, coordinateurs: form.coordinateurs.filter((_, j) => j !== i) })}
                 >

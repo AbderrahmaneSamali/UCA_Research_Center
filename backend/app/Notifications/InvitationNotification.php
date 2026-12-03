@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Duree;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -26,7 +27,6 @@ class InvitationNotification extends Notification
             'email' => $notifiable->getEmailForPasswordReset(),
         ]);
 
-        $heures = (int) round(config('auth.passwords.invitations.expire') / 60);
         $centres = $notifiable->centres()->pluck('nom')->implode(', ');
 
         $mail = (new MailMessage)
@@ -35,13 +35,13 @@ class InvitationNotification extends Notification
             ->line('Un compte a été créé pour vous sur le portail des centres thématiques de l’Université Cadi Ayyad.');
 
         if ($centres !== '') {
-            $mail->line('Vous êtes désigné(e) responsable de : '.$centres.'.');
+            $mail->line('Vous êtes responsable de : '.$centres.'.');
         }
 
         return $mail
             ->line('Pour activer votre compte, choisissez votre mot de passe :')
             ->action('Créer mon mot de passe', $url)
-            ->line("Ce lien est valable {$heures} heures. Passé ce délai, demandez à l’administrateur de vous renvoyer une invitation.")
+            ->line('Ce lien est valable '.Duree::lisible((int) config('auth.passwords.invitations.expire')).'. Passé ce délai, demandez à l’administration du portail de vous renvoyer une invitation.')
             ->salutation('Le service de la recherche — Université Cadi Ayyad');
     }
 }

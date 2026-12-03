@@ -58,7 +58,7 @@ export function CentreFormFields({
       <Field label="Acronyme" error={errors.acronyme}>
         <input className={inputClass} value={form.acronyme} placeholder="Ex. : D2T-M" onChange={(e) => setForm({ ...form, acronyme: e.target.value })} />
       </Field>
-      <Field label="Adresse de la page (slug)" hint="Laissé vide : généré à partir de l’acronyme ou du nom." error={errors.slug}>
+      <Field label="Adresse de la fiche" hint="Fin de l’adresse web, après /centres/. Laissée vide, elle est créée à partir de l’acronyme ou du nom." error={errors.slug}>
         <input
           className={inputClass}
           value={form.slug}
@@ -66,10 +66,10 @@ export function CentreFormFields({
           onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })}
         />
       </Field>
-      <Field label="Descripteur" hint="Sous-titre court affiché sur la carte." error={errors.descripteur} className="sm:col-span-2">
+      <Field label="Descripteur" hint="Sous-titre court affiché au-dessus du nom du centre." error={errors.descripteur} className="sm:col-span-2">
         <input className={inputClass} value={form.descripteur} onChange={(e) => setForm({ ...form, descripteur: e.target.value })} />
       </Field>
-      <Field label="Résumé" error={errors.resume} className="sm:col-span-2">
+      <Field label="Résumé" hint={`Deux ou trois phrases affichées sur la carte du centre · ${form.resume.length}/600 caractères`} error={errors.resume} className="sm:col-span-2">
         <textarea className={`${inputClass} min-h-20`} maxLength={600} value={form.resume} onChange={(e) => setForm({ ...form, resume: e.target.value })} />
       </Field>
       <Field label="Couleur d’accent" error={errors.accent}>
@@ -78,13 +78,13 @@ export function CentreFormFields({
           <option value="sand">Sable</option>
         </select>
       </Field>
-      <Field label="Ordre d’affichage" error={errors.ordre}>
+      <Field label="Ordre d’affichage" hint="Les centres sont listés par ordre croissant, puis par nom." error={errors.ordre}>
         <input className={inputClass} type="number" min={0} value={form.ordre} onChange={(e) => setForm({ ...form, ordre: Number(e.target.value) })} />
       </Field>
       <fieldset className="space-y-2 sm:col-span-2">
-        <legend className="text-sm font-medium">Responsable(s) du centre</legend>
+        <legend className="text-sm font-medium">Responsables du centre</legend>
         {responsables.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Aucun compte responsable. Créez-en un dans « Comptes ».</p>
+          <p className="text-xs text-muted-foreground">Aucun compte de responsable. Créez-en un dans « Comptes ».</p>
         ) : (
           <div className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-input bg-white p-2 sm:grid-cols-2">
             {responsables.map((u) => (

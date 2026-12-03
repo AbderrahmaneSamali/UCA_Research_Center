@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, formatDate, nomComplet, type DoctorantEdition } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
+import { accord, compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
 
@@ -81,7 +82,7 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
   return (
     <SectionCard
       title="5. Doctorants"
-      description={`${centre.doctorants.length} doctorant${centre.doctorants.length > 1 ? "s" : ""} enregistré${centre.doctorants.length > 1 ? "s" : ""}.`}
+      description={`${compte(centre.doctorants.length, "doctorant")} ${accord(centre.doctorants.length, "enregistré")}.`}
       actions={
         editable ? (
           <Button id="ajouter-doctorant" onClick={() => ouvrir("new")}>
@@ -91,12 +92,12 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
       }
     >
       <Consigne>
-        Pour chaque doctorant : nom et prénom, sujet de thèse, date de première inscription, directeur et co-directeur de
-        thèse, établissement d’inscription, laboratoire de rattachement.
+        Pour chaque doctorant, indiquez : nom et prénom, sujet de thèse, date de première inscription, direction et
+        codirection de thèse, établissement d’inscription, laboratoire de rattachement.
       </Consigne>
       <div className="mt-4">
         {centre.doctorants.length === 0 ? (
-          <EmptyState>Aucun doctorant pour le moment.</EmptyState>
+          <EmptyState>Aucun doctorant. Cliquez sur « Ajouter un doctorant » pour commencer.</EmptyState>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {centre.doctorants.map((d) => (
@@ -105,7 +106,7 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
                   <h3 className="font-semibold text-[var(--ink)]">{nomComplet(d)}</h3>
                   {editable ? (
                     <div className="flex">
-                      <Button variant="ghost" size="icon-sm" aria-label="Modifier" onClick={() => ouvrir(d)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Modifier ${nomComplet(d)}`} onClick={() => ouvrir(d)}>
                         <Pencil />
                       </Button>
                       <ConfirmAction
@@ -114,7 +115,7 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
                         destructive
                         onConfirm={() => supprimer(d)}
                         trigger={
-                          <Button variant="ghost" size="icon-sm" aria-label="Supprimer" className="text-red-700">
+                          <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${nomComplet(d)}`} className="text-red-700">
                             <Trash2 />
                           </Button>
                         }
@@ -126,9 +127,9 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   <dt className="text-muted-foreground">1ʳᵉ inscription</dt>
                   <dd>{formatDate(d.date_premiere_inscription)}</dd>
-                  <dt className="text-muted-foreground">Directeur</dt>
+                  <dt className="text-muted-foreground">Direction</dt>
                   <dd>{d.directeur_these}</dd>
-                  <dt className="text-muted-foreground">Co-directeur</dt>
+                  <dt className="text-muted-foreground">Codirection</dt>
                   <dd>{d.co_directeur_these || "—"}</dd>
                   <dt className="text-muted-foreground">Établissement</dt>
                   <dd>{d.etablissement_inscription}</dd>
@@ -163,10 +164,10 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Établissement d’inscription" required error={errors.etablissement_inscription}>
             <input className={inputClass} required value={form.etablissement_inscription} onChange={set("etablissement_inscription")} />
           </Field>
-          <Field label="Directeur de thèse" required error={errors.directeur_these}>
+          <Field label="Direction de thèse" required error={errors.directeur_these}>
             <input className={inputClass} required value={form.directeur_these} onChange={set("directeur_these")} />
           </Field>
-          <Field label="Co-directeur de thèse (optionnel)" error={errors.co_directeur_these}>
+          <Field label="Codirection de thèse (facultatif)" error={errors.co_directeur_these}>
             <input className={inputClass} value={form.co_directeur_these} onChange={set("co_directeur_these")} />
           </Field>
           <Field label="Laboratoire de rattachement" error={errors.laboratoire} className="sm:col-span-2">

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
 import { EmptyState, StatutBadge } from "@/components/espace/form";
+import { compte } from "@/components/research/format";
 import { espaceApi } from "@/lib/centres-api";
 
 export default function MesCentresPage() {
@@ -13,12 +14,12 @@ export default function MesCentresPage() {
 
   return (
     <EspaceLayout>
-      <PageTitle title="Mes centres" subtitle="Choisissez la fiche à compléter." />
-      {isLoading ? <p className="text-sm text-muted-foreground">Chargement…</p> : null}
+      <PageTitle title="Mes centres" subtitle="Choisissez le centre dont vous voulez compléter la fiche." />
+      {isLoading ? <p className="text-sm text-muted-foreground">Chargement des centres…</p> : null}
       {error ? <p className="text-sm text-red-700">{(error as Error).message}</p> : null}
       {!isLoading && centres.length === 0 ? (
         <EmptyState>
-          Aucun centre ne vous est encore attribué. Contactez l’administration du portail.
+          Aucun centre ne vous est encore attribué. Contactez l’administration du portail pour qu’elle vous en confie un.
         </EmptyState>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
@@ -36,8 +37,12 @@ export default function MesCentresPage() {
               <StatutBadge statut={c.statut} short />
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
-              {c.compteurs.axes} axes · {c.compteurs.membres} membres · {c.compteurs.doctorants} doctorants ·{" "}
-              {c.compteurs.annonces} annonces
+              {[
+                compte(c.compteurs.axes, "axe"),
+                compte(c.compteurs.membres, "chercheur"),
+                compte(c.compteurs.doctorants, "doctorant"),
+                compte(c.compteurs.annonces, "annonce"),
+              ].join(" · ")}
             </p>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[var(--deep-clay)]">
               Ouvrir la fiche <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />

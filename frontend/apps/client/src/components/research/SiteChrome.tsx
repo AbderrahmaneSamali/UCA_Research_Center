@@ -1,34 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useSearchParams } from "react-router-dom";
 import { espaceHome, useCentresAuth } from "@/hooks/useCentresAuth";
-import { usePublicCentres } from "@/hooks/usePublicData";
+import { useLangue, useLangueDocument, type Langue } from "@/lib/i18n";
 
-type RouteMeta = {
-  title: string;
-  description: string;
-  image: string;
-};
-
-const routeMetadata: Record<string, RouteMeta> = {
-  "/": {
-    title: "Centres thématiques de recherche — Université Cadi Ayyad",
-    description:
-      "Explorer les centres thématiques de recherche, leurs domaines, leurs axes et leurs perspectives à Marrakech.",
-    image: "/assets/slots/home.hero.webp",
-  },
-  "/centres": {
-    title: "Les centres — Centres thématiques de recherche",
-    description:
-      "Parcourir les centres thématiques de recherche de l’Université Cadi Ayyad et consulter leurs fiches.",
-    image: "/assets/slots/centres.intelligence-artificielle.webp",
-  },
-  "/actualites": {
-    title: "Actualités — Centres thématiques de recherche",
-    description:
-      "Séminaires, conférences, appels à projets et actualités scientifiques des centres thématiques.",
-    image: "/assets/slots/actualites.regards-croises.webp",
-  },
+const routeImages: Record<string, string> = {
+  "/": "/assets/slots/home.hero.webp",
+  "/centres": "/assets/slots/centres.intelligence-artificielle.webp",
+  "/actualites": "/assets/slots/actualites.regards-croises.webp",
 };
 
 function setMeta(attribute: "name" | "property", key: string, content: string) {
@@ -45,34 +24,86 @@ function setMeta(attribute: "name" | "property", key: string, content: string) {
 
 export function SiteMeta() {
   const { pathname } = useLocation();
+  const { t, langue } = useLangue();
 
   useEffect(() => {
+    // Centre pages set their own title from the centre's name.
     if (pathname.startsWith("/centres/")) return;
     const meta =
-      routeMetadata[pathname] ??
-      (pathname.startsWith("/centres/")
-        ? routeMetadata["/centres"]
-        : routeMetadata["/"]);
+      pathname === "/centres" ? t.meta.centres : pathname === "/actualites" ? t.meta.news : t.meta.home;
+    const image = routeImages[pathname] ?? routeImages["/"];
     document.title = meta.title;
     setMeta("name", "description", meta.description);
     setMeta("name", "robots", "index, follow");
     setMeta("property", "og:title", meta.title);
     setMeta("property", "og:description", meta.description);
     setMeta("property", "og:type", "website");
-    setMeta("property", "og:image", meta.image);
+    setMeta("property", "og:locale", langue === "en" ? "en_GB" : "fr_FR");
+    setMeta("property", "og:image", image);
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", meta.title);
     setMeta("name", "twitter:description", meta.description);
-    setMeta("name", "twitter:image", meta.image);
-  }, [pathname]);
+    setMeta("name", "twitter:image", image);
+  }, [pathname, t, langue]);
 
   return null;
+}
+
+const LANGUES: { code: Langue; nom: string }[] = [
+  { code: "fr", nom: "Français" },
+  { code: "en", nom: "English" },
+];
+
+/** FR | EN switch. Hidden on screens that exist in French only. */
+export function LanguageSwitch() {
+  const { langue, setLangue, modifiable, t } = useLangue();
+  const [params, setParams] = useSearchParams();
+  if (!modifiable) return null;
+
+  const choisir = (code: Langue) => {
+    setLangue(code);
+    // A ?lang= left in the address would override the choice on reload.
+    if (params.has("lang")) {
+      const next = new URLSearchParams(params);
+      next.delete("lang");
+      setParams(next, { replace: true });
+    }
+  };
+
+  return (
+    <div className="lang-switch" role="group" aria-label={t.chrome.language}>
+      {LANGUES.map(({ code, nom }) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          aria-label={nom}
+          aria-pressed={langue === code}
+          onClick={() => choisir(code)}
+        >
+          {code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function BrandWords() {
+  const { t } = useLangue();
+  return (
+    <span className="brand-lockup__words">
+      <span className="brand-lockup__name">{t.chrome.brand}</span>
+      <span className="brand-lockup__descriptor">{t.chrome.place}</span>
+    </span>
+  );
 }
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useCentresAuth();
+  const { t, langue } = useLangue();
   const location = useLocation();
+  useLangueDocument(langue);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -96,31 +127,24 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <div className="site-frame">
       <a className="skip-link" href="#contenu">
-        Aller au contenu
+        {t.chrome.skip}
       </a>
       <header className="site-header">
         <div className="site-header__inner">
-          <Link
-            className="brand-lockup"
-            to="/"
-            aria-label="Accueil — Centres thématiques de recherche"
-          >
+          <Link className="brand-lockup" to="/" aria-label={t.chrome.brandHome}>
             <img
               className="brand-lockup__image"
               data-image-slot="brand.universite-cadi-ayyad"
               src="/assets/brand/uca-logo.png"
-              alt="Université Cadi Ayyad, Marrakech"
+              alt={t.chrome.logoAlt}
             />
-            <span className="brand-lockup__words">
-              <span className="brand-lockup__name">Centres thématiques de recherche</span>
-              <span className="brand-lockup__descriptor">Université Cadi Ayyad · Marrakech</span>
-            </span>
+            <BrandWords />
           </Link>
 
           <button
             className="mobile-menu-toggle"
             type="button"
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={menuOpen ? t.chrome.closeMenu : t.chrome.openMenu}
             aria-expanded={menuOpen}
             aria-controls="primary-navigation"
             onClick={() => setMenuOpen((open) => !open)}
@@ -131,7 +155,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <nav
             className={`primary-navigation${menuOpen ? " is-open" : ""}`}
             id="primary-navigation"
-            aria-label="Navigation principale"
+            aria-label={t.chrome.mainNav}
           >
             <NavLink
               to="/centres"
@@ -140,7 +164,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               }
               onClick={() => setMenuOpen(false)}
             >
-              Les centres
+              {t.chrome.centres}
             </NavLink>
             <NavLink
               to="/actualites"
@@ -149,14 +173,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               }
               onClick={() => setMenuOpen(false)}
             >
-              Actualités
+              {t.chrome.news}
             </NavLink>
+            <LanguageSwitch />
             <Link
               className="button button--primary header-cta"
               to={user ? espaceHome(user) : "/connexion"}
               onClick={() => setMenuOpen(false)}
             >
-              {user ? "Mon espace" : "Espace responsables"}
+              {user ? t.chrome.myArea : t.chrome.managersArea}
             </Link>
           </nav>
         </div>
@@ -168,9 +193,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 }
 
 function SiteFooter() {
-  const { data } = usePublicCentres();
-  const centres = data?.data ?? [];
-
+  const { t } = useLangue();
   return (
     <footer className="site-footer">
       <div className="site-footer__main page-container">
@@ -180,28 +203,23 @@ function SiteFooter() {
               className="brand-lockup__image"
               data-image-slot="brand.universite-cadi-ayyad"
               src="/assets/brand/uca-logo.png"
-              alt="Université Cadi Ayyad, Marrakech"
+              alt={t.chrome.logoAlt}
             />
-            <span className="brand-lockup__words">
-              <span className="brand-lockup__name">Centres thématiques de recherche</span>
-              <span className="brand-lockup__descriptor">Université Cadi Ayyad · Marrakech</span>
-            </span>
+            <BrandWords />
           </Link>
-          <p>Le portail des centres thématiques de recherche : fiches des centres, équipes, axes et actualités.</p>
+          <p>{t.chrome.footerText}</p>
         </div>
-        <nav className="site-footer__links" aria-label="Plan du site">
-          <Link to="/centres">Les centres</Link>
-          {centres.slice(0, 5).map((centre) => (
-            <Link key={centre.slug} to={`/centres/${centre.slug}`}>
-              {centre.acronyme || centre.nom}
-            </Link>
-          ))}
-          <Link to="/actualites">Actualités</Link>
-          <Link to="/connexion">Espace responsables</Link>
+        <nav className="site-footer__links" aria-label={t.chrome.siteMap}>
+          <Link to="/">{t.chrome.home}</Link>
+          <Link to="/centres">{t.chrome.centres}</Link>
+          <Link to="/actualites">{t.chrome.news}</Link>
+          <Link to="/connexion">{t.chrome.managersArea}</Link>
         </nav>
       </div>
       <div className="site-footer__bottom page-container">
-        <span>© {new Date().getFullYear()} Université Cadi Ayyad, Marrakech</span>
+        <span>
+          © {new Date().getFullYear()} {t.chrome.copyright}
+        </span>
       </div>
     </footer>
   );

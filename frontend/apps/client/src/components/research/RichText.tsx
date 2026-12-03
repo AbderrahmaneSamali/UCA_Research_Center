@@ -128,7 +128,9 @@ export function RichText({
   if (blocks.length === 0) return null;
   const classes = ["prose", variant ? `prose--${variant}` : "", className ?? ""].filter(Boolean).join(" ");
   return (
-    <div className={classes}>
+    // Centres write in French; this keeps screen readers on French
+    // pronunciation when the interface is shown in English.
+    <div className={classes} lang="fr">
       {blocks.map((block, index) =>
         block.kind === "p" ? (
           <p key={index}>
@@ -161,7 +163,7 @@ export function BulletList({ items, className }: { items: string[]; className?: 
   const clean = items.map(stripListMarker).filter(Boolean);
   if (clean.length === 0) return null;
   return (
-    <ul className={["bullet-list", className ?? ""].filter(Boolean).join(" ")}>
+    <ul className={["bullet-list", className ?? ""].filter(Boolean).join(" ")} lang="fr">
       {clean.map((item, i) => (
         <li key={`${i}-${item}`}>
           <Linkify text={item} />

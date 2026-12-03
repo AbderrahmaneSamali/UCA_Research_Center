@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Info } from "lucide-react";
 import { toast } from "sonner";
 import { LaravelApiError } from "@/lib/api";
-import { compterMots, STATUTS_CENTRE, type StatutCentre } from "@/lib/centres-api";
+import { compterMots, STATUTS_CENTRE, STATUTS_CENTRE_COURTS, type StatutCentre } from "@/lib/centres-api";
 import { cn } from "@/lib/utils";
 
 /* 16px on phones avoids the iOS zoom-on-focus; 14px from `sm` up. */
@@ -69,9 +69,13 @@ export function WordCounter({ text, min, max }: { text: string | null | undefine
       )}
     >
       {n} mot{n > 1 ? "s" : ""}
-      {min !== undefined || max !== undefined
-        ? ` · recommandé : ${min !== undefined ? `${min}` : "0"}–${max ?? "∞"}`
-        : ""}
+      {min !== undefined && max !== undefined
+        ? ` · ${min} à ${max} mots conseillés`
+        : max !== undefined
+          ? ` · ${max} mots au maximum`
+          : min !== undefined
+            ? ` · ${min} mots au minimum`
+            : ""}
     </span>
   );
 }
@@ -89,7 +93,7 @@ export function FormattingHint({ inline }: { inline?: boolean }) {
     <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
       <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>
-        <span className="font-medium text-[var(--ink)]">Mise en forme sur la page publique : </span>
+        <span className="font-medium text-[var(--ink)]">Mise en forme sur la fiche publique : </span>
         {text}
       </span>
     </p>
@@ -118,9 +122,7 @@ const statutStyles: Record<StatutCentre, string> = {
 };
 
 export function StatutBadge({ statut, short }: { statut: StatutCentre; short?: boolean }) {
-  const labels: Record<StatutCentre, string> = short
-    ? { brouillon: "Brouillon", soumis: "Soumis", en_revision: "À corriger", valide: "Validé" }
-    : STATUTS_CENTRE;
+  const labels = short ? STATUTS_CENTRE_COURTS : STATUTS_CENTRE;
   return (
     <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium", statutStyles[statut])}>
       {labels[statut]}
@@ -164,7 +166,7 @@ export function useFieldErrors() {
       setErrors(flat);
       toast.error(error.message);
     } else {
-      toast.error("Une erreur est survenue.");
+      toast.error("Une erreur est survenue. Réessayez dans un instant.");
     }
   };
 
@@ -172,7 +174,7 @@ export function useFieldErrors() {
 }
 
 export function notifyError(error: unknown) {
-  toast.error(error instanceof Error ? error.message : "Une erreur est survenue.");
+  toast.error(error instanceof Error ? error.message : "Une erreur est survenue. Réessayez dans un instant.");
 }
 
 /** Synchronise un état local de formulaire avec une valeur serveur. */

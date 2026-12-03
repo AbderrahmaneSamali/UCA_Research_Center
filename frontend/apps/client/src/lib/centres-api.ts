@@ -31,11 +31,20 @@ export const TYPES_PARTENARIAT: Record<TypePartenariat, string> = {
   reseaux_consortiums: "Réseaux et consortiums",
 };
 
+/** Status of a centre's fiche, as a sentence (badges in full, history). */
 export const STATUTS_CENTRE: Record<StatutCentre, string> = {
   brouillon: "Brouillon",
-  soumis: "Soumis — en attente de validation",
+  soumis: "En attente de validation",
   en_revision: "Modifications demandées",
-  valide: "Validé et publié",
+  valide: "Validée et publiée",
+};
+
+/** The same statuses in one or two words (tables, filters). */
+export const STATUTS_CENTRE_COURTS: Record<StatutCentre, string> = {
+  brouillon: "Brouillon",
+  soumis: "En validation",
+  en_revision: "À corriger",
+  valide: "Publiée",
 };
 
 export type Statistiques = {
@@ -478,11 +487,11 @@ export const adminApi = {
 /* Utilitaires                                                         */
 /* ------------------------------------------------------------------ */
 
-export function formatDate(iso: string | null | undefined, withTime = false) {
+export function formatDate(iso: string | null | undefined, withTime = false, locale = "fr-FR") {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("fr-FR", {
+  return date.toLocaleDateString(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",

@@ -3,6 +3,7 @@ import { ExternalLink, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, nomComplet, type MembreEdition } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
+import { compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
 
@@ -101,6 +102,16 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
     }
   };
 
+  const permanents = centre.membres.filter((m) => m.statut === "permanent").length;
+  const resumeEffectif =
+    centre.membres.length === 0
+      ? ""
+      : `${compte(centre.membres.length, "chercheur")}${
+          permanents > 0 && permanents < centre.membres.length
+            ? `, dont ${compte(permanents, "membre permanent", "membres permanents")}`
+            : ""
+        }. `;
+
   const groupes = [
     ...centre.axes.map((axe) => ({
       id: axe.id as number | null,
@@ -112,26 +123,26 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
 
   return (
     <SectionCard
-      title="4. Membres par axe"
-      description={`${centre.membres.length} membre${centre.membres.length > 1 ? "s" : ""} · ${centre.membres.filter((m) => m.statut === "permanent").length} permanent(s). L’email et le CV ne sont pas affichés sur le site public.`}
+      title="4. Chercheurs"
+      description={`${resumeEffectif}L’adresse e-mail et le CV ne sont pas publiés sur le site.`}
       actions={
         editable ? (
           <Button onClick={() => ouvrir("new")}>
-            <Plus /> Ajouter un membre
+            <Plus /> Ajouter un chercheur
           </Button>
         ) : null
       }
     >
       <Consigne>
-        <p className="font-medium text-[var(--ink)]">Pour chaque chercheur, prière de fournir :</p>
+        <p className="font-medium text-[var(--ink)]">Pour chaque chercheur, indiquez :</p>
         <p>
-          nom et prénom, établissement et laboratoire de rattachement, axe de recherche, statut (permanent / associé), CV
-          (PDF) ou lien Open Research, adresse électronique institutionnelle.
+          nom et prénom, établissement et laboratoire de rattachement, axe de recherche, statut (membre permanent ou
+          associé), CV (PDF) ou lien Open Research, adresse e-mail institutionnelle.
         </p>
       </Consigne>
 
       {centre.axes.length === 0 ? (
-        <p className="mt-4 text-sm text-amber-800">Astuce : créez d’abord les axes (section 3) pour y rattacher les membres.</p>
+        <p className="mt-4 text-sm text-amber-800">Créez d’abord les axes de recherche (section 3) pour y rattacher les chercheurs.</p>
       ) : null}
 
       <div className="mt-5 space-y-6">
@@ -148,7 +159,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
               ) : null}
             </div>
             {g.membres.length === 0 ? (
-              <EmptyState>Aucun membre dans cet axe.</EmptyState>
+              <EmptyState>Aucun chercheur dans cet axe.</EmptyState>
             ) : (
               <div className="overflow-x-auto rounded-lg border border-[var(--line)] bg-white">
                 <table className="w-full text-sm">
@@ -157,7 +168,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
                       <th className="px-3 py-2">Nom</th>
                       <th className="px-3 py-2">Établissement / laboratoire</th>
                       <th className="px-3 py-2">Statut</th>
-                      <th className="px-3 py-2">Email</th>
+                      <th className="px-3 py-2">E-mail</th>
                       <th className="px-3 py-2">CV</th>
                       {editable ? <th className="px-3 py-2" /> : null}
                     </tr>
@@ -173,17 +184,17 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
                           {m.etablissement}
                           {m.laboratoire ? <span className="block text-xs text-muted-foreground">{m.laboratoire}</span> : null}
                         </td>
-                        <td className="px-3 py-2">{m.statut === "permanent" ? "Permanent" : "Associé"}</td>
+                        <td className="px-3 py-2">{m.statut === "permanent" ? "Membre permanent" : "Membre associé"}</td>
                         <td className="px-3 py-2 text-xs">{m.email || "—"}</td>
                         <td className="px-3 py-2">
                           <div className="flex gap-2">
                             {m.cv_url ? (
-                              <a href={m.cv_url} target="_blank" rel="noreferrer" aria-label="CV" className="text-[var(--deep-clay)]">
+                              <a href={m.cv_url} target="_blank" rel="noreferrer" aria-label={`CV de ${nomComplet(m)} (nouvel onglet)`} className="text-[var(--deep-clay)]">
                                 <FileText className="size-4" />
                               </a>
                             ) : null}
                             {m.open_research_url ? (
-                              <a href={m.open_research_url} target="_blank" rel="noreferrer" aria-label="Open Research" className="text-[var(--deep-clay)]">
+                              <a href={m.open_research_url} target="_blank" rel="noreferrer" aria-label={`Profil Open Research de ${nomComplet(m)} (nouvel onglet)`} className="text-[var(--deep-clay)]">
                                 <ExternalLink className="size-4" />
                               </a>
                             ) : null}
@@ -192,7 +203,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
                         </td>
                         {editable ? (
                           <td className="px-3 py-2 text-right whitespace-nowrap">
-                            <Button variant="ghost" size="icon-sm" aria-label="Modifier" onClick={() => ouvrir(m)}>
+                            <Button variant="ghost" size="icon-sm" aria-label={`Modifier ${nomComplet(m)}`} onClick={() => ouvrir(m)}>
                               <Pencil />
                             </Button>
                             <ConfirmAction
@@ -201,7 +212,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
                               destructive
                               onConfirm={() => supprimer(m)}
                               trigger={
-                                <Button variant="ghost" size="icon-sm" aria-label="Supprimer" className="text-red-700">
+                                <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${nomComplet(m)}`} className="text-red-700">
                                   <Trash2 />
                                 </Button>
                               }
@@ -221,7 +232,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
       <FormDialog
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
-        title={editing === "new" ? "Ajouter un membre" : "Modifier le membre"}
+        title={editing === "new" ? "Ajouter un chercheur" : "Modifier le chercheur"}
         wide
       >
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={save}>
@@ -234,7 +245,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Grade" error={errors.grade}>
             <input className={inputClass} value={form.grade} placeholder="PES, PH, PA…" onChange={(e) => setForm({ ...form, grade: e.target.value })} />
           </Field>
-          <Field label="Statut au sein du Centre" required error={errors.statut}>
+          <Field label="Statut dans le centre" required error={errors.statut}>
             <select className={inputClass} value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value as MembreForm["statut"] })}>
               <option value="permanent">Membre permanent</option>
               <option value="associe">Membre associé</option>
@@ -246,7 +257,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Laboratoire de rattachement" error={errors.laboratoire}>
             <input className={inputClass} value={form.laboratoire} onChange={(e) => setForm({ ...form, laboratoire: e.target.value })} />
           </Field>
-          <Field label="Adresse électronique institutionnelle" required error={errors.email}>
+          <Field label="Adresse e-mail institutionnelle" required error={errors.email}>
             <input className={inputClass} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
           <Field label="Lien Open Research" error={errors.open_research_url}>
@@ -254,7 +265,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
           </Field>
           <Field label="Axe principal" error={errors.axe_principal_id}>
             <select className={inputClass} value={form.axe_principal_id} onChange={(e) => setForm({ ...form, axe_principal_id: e.target.value })}>
-              <option value="">— Aucun —</option>
+              <option value="">Aucun axe principal</option>
               {centre.axes.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.intitule}
@@ -262,7 +273,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
               ))}
             </select>
           </Field>
-          <Field label="CV (PDF, max 5 Mo)" error={errors.cv}>
+          <Field label="CV" hint="PDF · 5 Mo maximum." error={errors.cv}>
             <input className={inputClass} type="file" accept="application/pdf" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
           </Field>
           {editing !== "new" && editing?.cv_url && !supprimerCv && !cv ? (
@@ -275,7 +286,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
           ) : null}
           {centre.axes.length > 1 ? (
             <fieldset className="space-y-2 sm:col-span-2">
-              <legend className="text-sm font-medium">Autres axes auxquels le membre participe</legend>
+              <legend className="text-sm font-medium">Autres axes auxquels le chercheur participe</legend>
               <div className="flex flex-wrap gap-3">
                 {centre.axes
                   .filter((a) => String(a.id) !== form.axe_principal_id)

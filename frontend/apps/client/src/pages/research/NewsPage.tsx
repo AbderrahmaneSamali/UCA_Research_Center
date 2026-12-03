@@ -5,9 +5,12 @@ import { Link, useSearchParams } from "react-router-dom";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicAnnonces, usePublicCentres } from "../../hooks/usePublicData";
 import { RichText } from "../../components/research/RichText";
+import { nomCourt } from "../../components/research/format";
 import { formatDate, publicApi, TYPES_ANNONCE, type AnnoncePublique, type TypeAnnonce } from "../../lib/centres-api";
+import { useLangue } from "../../lib/i18n";
 
 function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: AnnoncePublique) => void }) {
+  const { t } = useLangue();
   return (
     <article className={`story-card${story.photo_url ? " story-card--featured" : ""}`}>
       {story.photo_url ? (
@@ -17,19 +20,23 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
       ) : null}
       <div className="story-card__content">
         <div className="story-meta">
-          <span>{story.type_label}</span>
+          <span>{t.announcement.types[story.type] ?? story.type_label}</span>
           {story.date_evenement ? (
             <span>
-              <CalendarDays size={14} aria-hidden="true" /> {formatDate(story.date_evenement)}
+              <CalendarDays size={14} aria-hidden="true" /> {formatDate(story.date_evenement, false, t.locale)}
             </span>
           ) : null}
         </div>
-        <h3>{story.titre}</h3>
-        {story.resume ? <p>{story.resume}</p> : null}
+        <h3 lang="fr">{story.titre}</h3>
+        {story.resume ? <p lang="fr">{story.resume}</p> : null}
         <div className="story-card__footer">
-          <span>{story.centre?.acronyme ?? story.centre?.nom ?? "Tous les centres"}</span>
+          {story.centre ? <span lang="fr">{nomCourt(story.centre)}</span> : <span>{t.announcement.university}</span>}
           <button className="text-link" type="button" onClick={() => onOpen(story)}>
-            Lire <ArrowRight size={16} aria-hidden="true" />
+            {t.announcement.read} <ArrowRight size={16} aria-hidden="true" />
+            <span className="sr-only">
+              {t.chrome.colon}
+              <span lang="fr">{story.titre}</span>
+            </span>
           </button>
         </div>
       </div>
@@ -39,6 +46,7 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
 
 export default function NewsPage() {
   const [params, setParams] = useSearchParams();
+  const { t } = useLangue();
   const type = (params.get("type") as TypeAnnonce | null) ?? "";
   const centre = params.get("centre") ?? "";
   const slugOuvert = params.get("annonce");
@@ -94,42 +102,42 @@ export default function NewsPage() {
     <SiteLayout>
       <main id="contenu">
         <section className="page-hero page-container" aria-labelledby="news-title">
-          <nav className="breadcrumbs" aria-label="Fil d’Ariane">
-            <Link to="/">Accueil</Link>
+          <nav className="breadcrumbs" aria-label={t.chrome.breadcrumb}>
+            <Link to="/">{t.chrome.home}</Link>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Actualités</span>
+            <span aria-current="page">{t.chrome.news}</span>
           </nav>
           <h1 className="page-title" id="news-title">
-            Actualités
+            {t.news.title}
           </h1>
-          <p className="lead">Séminaires, conférences, appels à projets, distinctions et nouvelles des équipes de recherche.</p>
+          <p className="lead">{t.news.lead}</p>
         </section>
 
-        <section className="page-container" aria-label="Filtrer les annonces">
+        <section className="page-container" aria-label={t.news.filterRegion}>
           <div className="toolbar">
-            <div className="toolbar__row" role="group" aria-label="Filtrer par type">
-              <span className="toolbar__label">Type</span>
+            <div className="toolbar__row" role="group" aria-label={t.news.filterByType}>
+              <span className="toolbar__label">{t.news.type}</span>
               <button className="filter-pill" type="button" aria-pressed={!type} onClick={() => setParam("type", null)}>
-                Tout
+                {t.news.all}
               </button>
-              {(Object.keys(TYPES_ANNONCE) as TypeAnnonce[]).map((t) => (
+              {(Object.keys(TYPES_ANNONCE) as TypeAnnonce[]).map((cle) => (
                 <button
                   className="filter-pill"
                   type="button"
-                  key={t}
-                  aria-pressed={type === t}
-                  onClick={() => setParam("type", type === t ? null : t)}
+                  key={cle}
+                  aria-pressed={type === cle}
+                  onClick={() => setParam("type", type === cle ? null : cle)}
                 >
-                  {TYPES_ANNONCE[t]}
+                  {t.announcement.types[cle]}
                 </button>
               ))}
             </div>
             <label className="select-field">
-              <span className="toolbar__label">Centre</span>
+              <span className="toolbar__label">{t.news.centre}</span>
               <select name="centre" value={centre} onChange={(e) => setParam("centre", e.target.value || null)}>
-                <option value="">Tous les centres</option>
+                <option value="">{t.news.allCentres}</option>
                 {(centresData?.data ?? []).map((c) => (
-                  <option key={c.slug} value={c.slug}>
+                  <option key={c.slug} value={c.slug} lang="fr">
                     {c.acronyme ? `${c.acronyme} — ${c.nom}` : c.nom}
                   </option>
                 ))}
@@ -141,15 +149,15 @@ export default function NewsPage() {
         <section className="page-container listing-section" aria-labelledby="news-results">
           <div className="listing-head">
             <h2 className="sr-only" id="news-results">
-              Annonces
+              {t.news.results}
             </h2>
             <p className="result-count" aria-live="polite">
-              {isLoading && page === 1 ? "Chargement…" : `${total} ${total > 1 ? "annonces" : "annonce"}`}
+              {isLoading && page === 1 ? t.news.loading : t.counts.announcements(total)}
             </p>
           </div>
           {error ? (
             <p className="result-count" role="alert">
-              Impossible de charger les annonces : {(error as Error).message}. Rechargez la page pour réessayer.
+              {t.news.loadError((error as Error).message)}
             </p>
           ) : null}
           {cumul.length > 0 ? (
@@ -160,17 +168,17 @@ export default function NewsPage() {
             </div>
           ) : !isLoading && !error ? (
             <div className="empty-state" role="status">
-              <h3>Aucune annonce dans cette sélection</h3>
-              <p>Choisissez un autre type ou un autre centre.</p>
+              <h3>{t.news.emptyTitle}</h3>
+              <p>{t.news.emptyText}</p>
               <button className="button button--secondary" type="button" onClick={() => setParams({})}>
-                Voir toutes les annonces
+                {t.news.seeAll}
               </button>
             </div>
           ) : null}
           {hasMore ? (
             <div className="list-more">
               <button className="button button--secondary" type="button" onClick={() => setPage((p) => p + 1)}>
-                Afficher plus d’annonces
+                {t.news.more}
               </button>
             </div>
           ) : null}
@@ -189,30 +197,41 @@ export default function NewsPage() {
             <article className="story-dialog__article">
               <div className="story-dialog__top">
                 <div className="story-meta">
-                  <span>{active.type_label}</span>
-                  <span>Publiée le {formatDate(active.publie_at)}</span>
+                  <span>{t.announcement.types[active.type] ?? active.type_label}</span>
+                  <span>{t.announcement.publishedOn(formatDate(active.publie_at, false, t.locale))}</span>
                 </div>
-                <button className="icon-button icon-button--close" type="button" aria-label="Fermer" onClick={closeDialog}>
+                <button
+                  className="icon-button icon-button--close"
+                  type="button"
+                  aria-label={t.announcement.close}
+                  onClick={closeDialog}
+                >
                   <X size={19} aria-hidden="true" />
                 </button>
               </div>
               {active.photo_url ? <img className="story-dialog__photo" src={active.photo_url} alt={active.photo_alt ?? ""} /> : null}
-              <h2 id="story-dialog-title">{active.titre}</h2>
+              <h2 id="story-dialog-title" lang="fr">
+                {active.titre}
+              </h2>
               {active.date_evenement || active.lieu ? (
                 <p className="story-dialog__facts">
                   {active.date_evenement ? (
                     <span>
-                      <CalendarDays size={14} aria-hidden="true" /> {formatDate(active.date_evenement)}
+                      <CalendarDays size={14} aria-hidden="true" /> {formatDate(active.date_evenement, false, t.locale)}
                     </span>
                   ) : null}
                   {active.lieu ? (
-                    <span>
+                    <span lang="fr">
                       <MapPin size={14} aria-hidden="true" /> {active.lieu}
                     </span>
                   ) : null}
                 </p>
               ) : null}
-              {active.resume ? <p className="story-dialog__summary">{active.resume}</p> : null}
+              {active.resume ? (
+                <p className="story-dialog__summary" lang="fr">
+                  {active.resume}
+                </p>
+              ) : null}
               {active.description && active.description.trim() ? (
                 <div className="story-dialog__body">
                   <RichText text={active.description} />
@@ -222,13 +241,13 @@ export default function NewsPage() {
                 <div className="story-dialog__links">
                   {active.lien_externe ? (
                     <a className="text-link" href={active.lien_externe} target="_blank" rel="noopener noreferrer">
-                      En savoir plus <ArrowUpRight size={16} aria-hidden="true" />
-                      <span className="sr-only"> (nouvel onglet)</span>
+                      {t.announcement.learnMore} <ArrowUpRight size={16} aria-hidden="true" />
+                      <span className="sr-only"> {t.chrome.newTab}</span>
                     </a>
                   ) : null}
                   {active.centre ? (
                     <Link className="text-link" to={`/centres/${active.centre.slug}`} onClick={closeDialog}>
-                      Découvrir le centre {active.centre.acronyme ?? active.centre.nom} <ArrowRight size={16} aria-hidden="true" />
+                      {t.announcement.viewCentre(nomCourt(active.centre))} <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   ) : null}
                 </div>

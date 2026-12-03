@@ -173,7 +173,7 @@ type SaveState = Pick<ReturnType<typeof useSectionDraft>, "busy" | "dirty" | "la
 
 function statusLabel(save: SaveState) {
   if (save.busy) return "Enregistrement…";
-  if (save.dirty) return "Modifications en attente";
+  if (save.dirty) return "Modifications non enregistrées";
   if (save.lastSaved) {
     return `Enregistré à ${save.lastSaved.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
   }
@@ -194,12 +194,12 @@ export function DraftFooter({ save, attachmentPending, children }: {
           <p className="font-medium">{save.failure.message}</p>
           {save.failure.conflict ? (
             <>
-              <p className="mt-1">Copiez votre texte si vous souhaitez le reprendre. Recharger remplace votre saisie par la version enregistrée.</p>
+              <p className="mt-1">Copiez votre texte si vous voulez le garder : recharger remplace votre saisie par la version enregistrée.</p>
               <Button className="mt-3" type="button" variant="outline" size="sm" disabled={save.busy} onClick={() => void save.reload()}>
                 Abandonner ma saisie et recharger
               </Button>
             </>
-          ) : <p className="mt-1">Utilisez le bouton Enregistrer pour réessayer.</p>}
+          ) : <p className="mt-1">Cliquez sur « Enregistrer » pour réessayer.</p>}
         </div>
       ) : null}
       <FormFooter
@@ -210,7 +210,7 @@ export function DraftFooter({ save, attachmentPending, children }: {
               {statusLabel(save)}
             </span>
             {attachmentPending ? (
-              <span className="text-xs text-amber-800">Pièce jointe en attente : enregistrez avant de quitter la section.</span>
+              <span className="text-xs text-amber-800">Fichier non enregistré : cliquez sur « Enregistrer » avant de quitter la section.</span>
             ) : null}
           </span>
         }

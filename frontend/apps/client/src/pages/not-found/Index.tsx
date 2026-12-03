@@ -2,9 +2,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { SiteLayout } from "../../components/research/SiteChrome";
+import { useLangue } from "../../lib/i18n";
 
 const NotFound = () => {
   const location = useLocation();
+  const { t } = useLangue();
 
   useEffect(() => {
     console.error(
@@ -16,11 +18,11 @@ const NotFound = () => {
   return (
     <SiteLayout>
       <main className="not-found page-container" id="contenu">
-        <span className="eyebrow">Erreur 404</span>
-        <h1>Page introuvable</h1>
-        <p>Cette adresse ne correspond à aucune page. Le lien a peut-être changé : repartez de l’accueil ou de la liste des centres.</p>
+        <span className="eyebrow">{t.notFound.eyebrow}</span>
+        <h1>{t.notFound.title}</h1>
+        <p>{t.notFound.text}</p>
         <Link className="button button--primary" to="/">
-          <ArrowLeft size={16} aria-hidden="true" /> Revenir à l’accueil
+          <ArrowLeft size={16} aria-hidden="true" /> {t.notFound.back}
         </Link>
       </main>
     </SiteLayout>

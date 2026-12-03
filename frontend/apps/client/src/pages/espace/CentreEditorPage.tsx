@@ -26,13 +26,13 @@ const SECTIONS = [
   { id: "general", label: "Informations générales", completude: null },
   { id: "presentation", label: "1. Présentation", completude: "presentation", obligatoire: true },
   { id: "projet", label: "2. Projet fédérateur", completude: "projet_federateur", obligatoire: true },
-  { id: "axes", label: "3. Axes & coordinateurs", completude: "axes", obligatoire: true },
-  { id: "membres", label: "4. Membres par axe", completude: "membres" },
+  { id: "axes", label: "3. Axes de recherche", completude: "axes", obligatoire: true },
+  { id: "membres", label: "4. Chercheurs", completude: "membres" },
   { id: "doctorants", label: "5. Doctorants", completude: "doctorants", obligatoire: true },
   { id: "competences", label: "6. Compétences", completude: "competences", obligatoire: true },
   { id: "partenariats", label: "7. Partenariats", completude: "partenariats" },
   { id: "annonces", label: "8. Annonces", completude: null },
-  { id: "rapport", label: "9. Rapport", completude: "rapport" },
+  { id: "rapport", label: "9. Production scientifique", completude: "rapport" },
 ] as const;
 
 type SectionId = (typeof SECTIONS)[number]["id"];
@@ -49,7 +49,7 @@ const OTHER_REQUIREMENTS = [
   { section: "projet", field: "projet_federateur", label: "Rédiger le projet fédérateur" },
   { section: "axes", field: "ajouter-axe", label: "Ajouter un axe de recherche" },
   { section: "doctorants", field: "ajouter-doctorant", label: "Ajouter un doctorant" },
-  { section: "competences", field: "domaines_expertise", label: "Renseigner au moins une compétence ou expertise" },
+  { section: "competences", field: "domaines_expertise", label: "Renseigner au moins une compétence" },
 ] as const;
 
 export default function CentreEditorPage() {
@@ -128,7 +128,7 @@ function CentreEditor() {
     try {
       tab.opener = null;
       tab.document.title = "Préparation de l’aperçu";
-      if (tab.document.body) tab.document.body.textContent = "Enregistrement de la fiche en cours…";
+      if (tab.document.body) tab.document.body.textContent = "Enregistrement de la fiche…";
 
       if (!(await beforeLeave())) {
         tab.close();
@@ -189,11 +189,14 @@ function CentreEditor() {
 
   // L'admin peut toujours modifier ; le responsable seulement en brouillon / en révision.
   const editable = isAdmin || centre.modifiable;
+  // With a single centre, "Mes centres" would only lead back to this page.
+  const plusieursCentres = (user?.centres.length ?? 0) > 1;
   const props = { centre, editable, onSaved, draftPrefix, registerDraft };
   const dernierCommentaire = centre.commentaires.find((c) => c.statut === "en_revision" && c.commentaire);
 
   return (
     <EspaceLayout beforeLeave={beforeLeave}>
+      {isAdmin || plusieursCentres ? (
       <div className="mb-4">
         <Link
           to={isAdmin ? `/admin/centres/${centre.id}` : "/espace-centre"}
@@ -207,6 +210,7 @@ function CentreEditor() {
           <ArrowLeft className="size-4" /> {isAdmin ? "Retour à la validation" : "Mes centres"}
         </Link>
       </div>
+      ) : null}
 
       <PageTitle
         title={
@@ -220,9 +224,10 @@ function CentreEditor() {
             <StatutBadge statut={centre.statut} />
             {centre.est_publie ? (
               <span>
-                Version en ligne depuis le {formatDate(centre.publie_at)} ·{" "}
+                En ligne depuis le {formatDate(centre.publie_at)} ·{" "}
                 <Link to={`/centres/${centre.slug}`} target="_blank" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-                  voir la page <ExternalLink className="size-3" />
+                  Voir la fiche publique <ExternalLink className="size-3" />
+                  <span className="sr-only">(nouvel onglet)</span>
                 </Link>
               </span>
             ) : (
@@ -239,8 +244,8 @@ function CentreEditor() {
                 title="Rouvrir la fiche pour modification ?"
                 description={
                   centre.statut === "soumis"
-                    ? "La demande de validation sera annulée. Pensez à soumettre de nouveau la fiche une fois vos modifications terminées."
-                    : "La version actuellement publiée reste en ligne. Vos modifications seront visibles après une nouvelle validation."
+                    ? "La demande de validation sera annulée. Soumettez de nouveau la fiche une fois vos modifications terminées."
+                    : "La version publiée reste en ligne. Vos modifications seront visibles après une nouvelle validation."
                 }
                 confirmLabel="Modifier ma fiche"
                 onConfirm={() => action(() => espaceApi.reouvrir(centre.id))}
@@ -253,7 +258,7 @@ function CentreEditor() {
             )
           ) : (
             <>
-              <Button variant="outline" onClick={() => void preview()}><Eye /> Aperçu public <ExternalLink aria-hidden="true" /><span className="sr-only">(nouvel onglet)</span></Button>
+              <Button variant="outline" onClick={() => void preview()}><Eye /> Aperçu <ExternalLink aria-hidden="true" /><span className="sr-only">(nouvel onglet)</span></Button>
               <Button variant="outline" onClick={async () => {
                 if (await beforeLeave()) navigate(`/admin/centres/${centre.id}`);
               }}>Décision de validation</Button>
@@ -267,8 +272,8 @@ function CentreEditor() {
           <Lock className="mt-0.5 size-4 shrink-0" />
           <p>
             {centre.statut === "soumis"
-              ? "La fiche est en cours de relecture par l’administration : elle est en lecture seule. Les annonces (section 8) restent modifiables."
-              : "La fiche est validée et publiée. Pour la mettre à jour, cliquez sur « Modifier ma fiche » puis soumettez-la de nouveau."}
+              ? "L’administration relit la fiche : elle est en lecture seule jusqu’à sa décision. Les annonces (section 8) restent modifiables."
+              : "La fiche est validée et publiée. Pour la mettre à jour, cliquez sur « Modifier ma fiche », puis soumettez-la de nouveau."}
           </p>
         </div>
       ) : null}
@@ -287,9 +292,9 @@ function CentreEditor() {
 
       {editable ? (
         <section aria-labelledby="dossier-checklist" className="mb-5 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4 text-sm">
-          <h2 id="dossier-checklist" className="font-semibold text-[var(--ink)]">Vérification avant envoi</h2>
+          <h2 id="dossier-checklist" className="font-semibold text-[var(--ink)]">À compléter avant l’envoi</h2>
           {centre.completude.peut_soumettre ? (
-            <p className="mt-1 text-emerald-800">Toutes les sections obligatoires sont remplies.</p>
+            <p className="mt-1 text-emerald-800">Toutes les sections obligatoires sont complètes. Vous pouvez ouvrir l’aperçu et soumettre la fiche.</p>
           ) : (
             <ul className="mt-2 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
               {centre.completude.champs_presentation_manquants.map((id) => (
@@ -335,7 +340,7 @@ function CentreEditor() {
             })}
           </ul>
           <p className="mt-3 hidden text-xs text-muted-foreground lg:block">
-            <CheckCircle2 className="mr-1 inline size-3 text-emerald-600" /> rempli ·{" "}
+            <CheckCircle2 className="mr-1 inline size-3 text-emerald-600" /> complète ·{" "}
             <Circle className="mx-1 inline size-3 text-amber-500" /> obligatoire
           </p>
         </nav>
