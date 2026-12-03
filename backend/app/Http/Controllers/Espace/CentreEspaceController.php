@@ -26,7 +26,8 @@ class CentreEspaceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = $user->isAdmin() ? Centre::query() : $user->centres();
+        // ?miens=1: only the centres the person manages, administrators included.
+        $query = $user->isAdmin() && ! $request->boolean('miens') ? Centre::query() : $user->centres();
 
         $centres = $query->withCount(['annonces', 'axes', 'membres', 'doctorants'])
             ->orderBy('nom')->get()

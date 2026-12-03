@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Centre;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Messages\MessageUca;
 use Illuminate\Notifications\Notification;
 
 class CentreSoumisNotification extends Notification
@@ -20,10 +20,11 @@ class CentreSoumisNotification extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): MessageUca
     {
-        return (new MailMessage)
+        return (new MessageUca)
             ->subject('Fiche à valider : '.$this->centre->nom)
+            ->eyebrow('Validation')
             ->greeting('Bonjour '.$notifiable->name.',')
             ->line('La fiche du centre « '.$this->centre->nom.' » vient d’être soumise pour validation.')
             ->action('Relire la fiche', config('centres.frontend_url').'/admin/centres/'.$this->centre->id)

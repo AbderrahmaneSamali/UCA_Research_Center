@@ -7,10 +7,9 @@ import { accord, compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
 
-type DocForm = Omit<DoctorantEdition, "id" | "date_premiere_inscription" | "co_directeur_these" | "laboratoire"> & {
-  date_premiere_inscription: string;
-  co_directeur_these: string;
-  laboratoire: string;
+/** Form state: every field is text; empty optional fields are sent as null. */
+type DocForm = {
+  [K in keyof Omit<DoctorantEdition, "id">]: string;
 };
 
 const vide: DocForm = {
@@ -39,11 +38,11 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
         : {
             nom: d.nom,
             prenom: d.prenom,
-            sujet_these: d.sujet_these,
+            sujet_these: d.sujet_these ?? "",
             date_premiere_inscription: d.date_premiere_inscription ?? "",
-            directeur_these: d.directeur_these,
+            directeur_these: d.directeur_these ?? "",
             co_directeur_these: d.co_directeur_these ?? "",
-            etablissement_inscription: d.etablissement_inscription,
+            etablissement_inscription: d.etablissement_inscription ?? "",
             laboratoire: d.laboratoire ?? "",
           },
     );
@@ -92,8 +91,8 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
       }
     >
       <Consigne>
-        Pour chaque doctorant, indiquez : nom et prénom, sujet de thèse, date de première inscription, direction et
-        codirection de thèse, établissement d’inscription, laboratoire de rattachement.
+        Seuls le nom et le prénom sont obligatoires. Complétez si possible le sujet de thèse, la date de première
+        inscription, la direction et la codirection de thèse, l’établissement d’inscription et le laboratoire.
       </Consigne>
       <div className="mt-4">
         {centre.doctorants.length === 0 ? (
@@ -123,16 +122,16 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
                     </div>
                   ) : null}
                 </div>
-                <p className="mt-1 text-muted-foreground">{d.sujet_these}</p>
+                <p className="mt-1 text-muted-foreground">{d.sujet_these || "Sujet de thèse non renseigné"}</p>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                   <dt className="text-muted-foreground">1ʳᵉ inscription</dt>
-                  <dd>{formatDate(d.date_premiere_inscription)}</dd>
+                  <dd>{d.date_premiere_inscription ? formatDate(d.date_premiere_inscription) : "—"}</dd>
                   <dt className="text-muted-foreground">Direction</dt>
-                  <dd>{d.directeur_these}</dd>
+                  <dd>{d.directeur_these || "—"}</dd>
                   <dt className="text-muted-foreground">Codirection</dt>
                   <dd>{d.co_directeur_these || "—"}</dd>
                   <dt className="text-muted-foreground">Établissement</dt>
-                  <dd>{d.etablissement_inscription}</dd>
+                  <dd>{d.etablissement_inscription || "—"}</dd>
                   <dt className="text-muted-foreground">Laboratoire</dt>
                   <dd>{d.laboratoire || "—"}</dd>
                 </dl>
@@ -155,19 +154,19 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Prénom" required error={errors.prenom}>
             <input className={inputClass} required value={form.prenom} onChange={set("prenom")} />
           </Field>
-          <Field label="Sujet de thèse" required error={errors.sujet_these} className="sm:col-span-2">
-            <textarea className={`${inputClass} min-h-20`} required value={form.sujet_these} onChange={set("sujet_these")} />
+          <Field label="Sujet de thèse" error={errors.sujet_these} className="sm:col-span-2">
+            <textarea className={`${inputClass} min-h-20`} value={form.sujet_these} onChange={set("sujet_these")} />
           </Field>
-          <Field label="Date de première inscription" required error={errors.date_premiere_inscription}>
-            <input className={inputClass} type="date" required value={form.date_premiere_inscription} onChange={set("date_premiere_inscription")} />
+          <Field label="Date de première inscription" error={errors.date_premiere_inscription}>
+            <input className={inputClass} type="date" value={form.date_premiere_inscription} onChange={set("date_premiere_inscription")} />
           </Field>
-          <Field label="Établissement d’inscription" required error={errors.etablissement_inscription}>
-            <input className={inputClass} required value={form.etablissement_inscription} onChange={set("etablissement_inscription")} />
+          <Field label="Établissement d’inscription" error={errors.etablissement_inscription}>
+            <input className={inputClass} value={form.etablissement_inscription} onChange={set("etablissement_inscription")} />
           </Field>
-          <Field label="Direction de thèse" required error={errors.directeur_these}>
-            <input className={inputClass} required value={form.directeur_these} onChange={set("directeur_these")} />
+          <Field label="Direction de thèse" error={errors.directeur_these}>
+            <input className={inputClass} value={form.directeur_these} onChange={set("directeur_these")} />
           </Field>
-          <Field label="Codirection de thèse (facultatif)" error={errors.co_directeur_these}>
+          <Field label="Codirection de thèse" error={errors.co_directeur_these}>
             <input className={inputClass} value={form.co_directeur_these} onChange={set("co_directeur_these")} />
           </Field>
           <Field label="Laboratoire de rattachement" error={errors.laboratoire} className="sm:col-span-2">

@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from "react";
-import { ExternalLink, LayoutDashboard, LogOut, Megaphone, School, Users } from "lucide-react";
+import { ExternalLink, LayoutDashboard, Link2, LogOut, Megaphone, School, UserRound, Users } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useCentresAuth } from "@/hooks/useCentresAuth";
@@ -11,6 +11,7 @@ const navAdmin = [
   { to: "/admin/centres", label: "Centres", icon: School },
   { to: "/admin/comptes", label: "Comptes", icon: Users },
   { to: "/admin/annonces", label: "Annonces", icon: Megaphone },
+  { to: "/admin/liens", label: "Liens", icon: Link2 },
 ];
 
 export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; beforeLeave?: () => Promise<boolean> }) {
@@ -22,10 +23,17 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
     void beforeLeave().then((ok) => { if (ok) navigate(to); });
   };
 
+  // An administrator who also manages centres gets the same link as a manager.
+  const mesCentres =
+    user && user.centres.length > 0
+      ? [{ to: "/espace-centre", label: user.centres.length > 1 ? "Mes centres" : "Mon centre", icon: School, end: false }]
+      : [];
   const nav =
     user?.role === "admin"
-      ? navAdmin
-      : [{ to: "/espace-centre", label: user && user.centres.length > 1 ? "Mes centres" : "Mon centre", icon: School, end: false }];
+      ? [...navAdmin, ...mesCentres]
+      : mesCentres.length > 0
+        ? mesCentres
+        : [{ to: "/espace-centre", label: "Mon centre", icon: School, end: false }];
 
   // The managers' area exists in French only, whatever the public site shows.
   useLangueDocument("fr");
@@ -68,10 +76,20 @@ export function EspaceLayout({ children, beforeLeave }: { children: ReactNode; b
                 <span className="sr-only">(nouvel onglet)</span>
               </Link>
             </Button>
-            <span className="hidden text-right text-xs leading-tight lg:block">
-              <span className="block font-medium text-[var(--ink)]">{user?.name}</span>
-              <span className="text-muted-foreground">{user?.email}</span>
-            </span>
+            <Button asChild variant="ghost" size="sm" className="h-auto py-1.5">
+              <NavLink
+                to="/mon-compte"
+                onClick={(event) => follow(event, "/mon-compte")}
+                aria-label={`Mon compte : ${user?.name ?? ""}`}
+                className={({ isActive }: { isActive: boolean }) => cn(isActive && "bg-[var(--secondary)]")}
+              >
+                <UserRound />
+                <span className="hidden text-left text-xs leading-tight lg:block">
+                  <span className="block font-medium text-[var(--ink)]">{user?.name}</span>
+                  <span className="font-normal text-muted-foreground">Mon compte</span>
+                </span>
+              </NavLink>
+            </Button>
             <Button
               variant="outline"
               size="sm"

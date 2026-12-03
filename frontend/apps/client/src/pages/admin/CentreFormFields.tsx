@@ -84,7 +84,7 @@ export function CentreFormFields({
       <fieldset className="space-y-2 sm:col-span-2">
         <legend className="text-sm font-medium">Responsables du centre</legend>
         {responsables.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Aucun compte de responsable. Créez-en un dans « Comptes ».</p>
+          <p className="text-xs text-muted-foreground">Aucun compte. Créez-en un dans « Comptes ».</p>
         ) : (
           <div className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-input bg-white p-2 sm:grid-cols-2">
             {responsables.map((u) => (
@@ -102,7 +102,9 @@ export function CentreFormFields({
                   }
                 />
                 <span>
-                  {u.name} <span className="text-xs text-muted-foreground">{u.email}</span>
+                  {u.name}
+                  {u.role === "admin" ? <span className="text-xs text-muted-foreground"> · administrateur</span> : null}{" "}
+                  <span className="text-xs text-muted-foreground">{u.email}</span>
                 </span>
               </label>
             ))}

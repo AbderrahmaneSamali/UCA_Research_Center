@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnonceAdminController;
 use App\Http\Controllers\Admin\CentreAdminController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LienAdminController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CentreMediaController;
@@ -111,7 +112,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/users/{user}', [UserController::class, 'show']);
     Route::put('/users/{user}', [UserController::class, 'update']);
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
-    Route::post('/users/{user}/invitation', [UserController::class, 'resendInvitation']);
+    Route::post('/users/{user}/acces', [UserController::class, 'envoyerAcces']);
 
     Route::get('/centres', [CentreAdminController::class, 'index']);
     Route::post('/centres', [CentreAdminController::class, 'store']);
@@ -123,4 +124,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     Route::get('/annonces', [AnnonceAdminController::class, 'index']);
     Route::put('/annonces/{annonce}/visibilite', [AnnonceAdminController::class, 'updateVisibilite']);
+
+    Route::get('/liens', [LienAdminController::class, 'index']);
+    Route::post('/liens', [LienAdminController::class, 'store']);
+    Route::post('/liens/principaux', [LienAdminController::class, 'retablir']);
+    Route::put('/liens/{lien}', [LienAdminController::class, 'update']);
+    Route::delete('/liens/{lien}', [LienAdminController::class, 'destroy']);
+    Route::post('/liens/{lien}/deplacer', [LienAdminController::class, 'deplacer']);
 });

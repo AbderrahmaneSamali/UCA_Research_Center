@@ -138,11 +138,11 @@ export type CentrePublic = Omit<CentreResume, "axes"> & {
   doctorants: {
     nom: string;
     prenom: string;
-    sujet_these: string;
+    sujet_these: string | null;
     annee_premiere_inscription: string | null;
-    directeur_these: string;
+    directeur_these: string | null;
     co_directeur_these: string | null;
-    etablissement_inscription: string;
+    etablissement_inscription: string | null;
     laboratoire: string | null;
   }[];
   competences: {
@@ -257,11 +257,11 @@ export type DoctorantEdition = {
   id: number;
   nom: string;
   prenom: string;
-  sujet_these: string;
+  sujet_these: string | null;
   date_premiere_inscription: string | null;
-  directeur_these: string;
+  directeur_these: string | null;
   co_directeur_these: string | null;
-  etablissement_inscription: string;
+  etablissement_inscription: string | null;
   laboratoire: string | null;
 };
 
@@ -323,7 +323,9 @@ export type CentreListeEspace = CentreResume & {
 type FicheResponse = { message?: string; data: CentreEdition };
 
 export const espaceApi = {
-  centres: () => laravelRequest<{ data: CentreListeEspace[] }>("/espace/centres"),
+  /** miens: only the centres the person manages (an administrator otherwise sees them all). */
+  centres: (miens = false) =>
+    laravelRequest<{ data: CentreListeEspace[] }>(miens ? "/espace/centres?miens=1" : "/espace/centres"),
   centre: (id: number) => laravelRequest<FicheResponse>(`/espace/centres/${id}`),
   apercu: (id: number, signal?: AbortSignal) => laravelRequest<{
     data: CentrePublic;
@@ -456,8 +458,8 @@ export const adminApi = {
   updateUser: (id: number, json: UserPayload) =>
     laravelRequest<{ message: string; data: CurrentUser }>(`/admin/users/${id}`, { method: "PUT", json }),
   deleteUser: (id: number) => laravelRequest<{ message: string }>(`/admin/users/${id}`, { method: "DELETE" }),
-  resendInvitation: (id: number) =>
-    laravelRequest<{ message: string; data: CurrentUser }>(`/admin/users/${id}/invitation`, { method: "POST" }),
+  envoyerAcces: (id: number) =>
+    laravelRequest<{ message: string; data: CurrentUser }>(`/admin/users/${id}/acces`, { method: "POST" }),
 
   centres: (params: { statut?: StatutCentre; q?: string } = {}) =>
     laravelRequest<{ data: CentreListeAdmin[] }>("/admin/centres", { query: params }),
@@ -481,7 +483,30 @@ export const adminApi = {
       method: "PUT",
       json: { masquee },
     }),
+
+  liens: () => laravelRequest<LiensReponse>("/admin/liens"),
+  creerLien: (json: LienPayload) => laravelRequest<LiensReponse & { message: string }>("/admin/liens", { method: "POST", json }),
+  modifierLien: (id: number, json: LienPayload) =>
+    laravelRequest<LiensReponse & { message: string }>(`/admin/liens/${id}`, { method: "PUT", json }),
+  supprimerLien: (id: number) => laravelRequest<LiensReponse & { message: string }>(`/admin/liens/${id}`, { method: "DELETE" }),
+  deplacerLien: (id: number, sens: "haut" | "bas") =>
+    laravelRequest<LiensReponse & { message: string }>(`/admin/liens/${id}/deplacer`, { method: "POST", json: { sens } }),
+  retablirLiens: () => laravelRequest<LiensReponse & { message: string }>("/admin/liens/principaux", { method: "POST" }),
 };
+
+/** A link on the admin « Liens » page: a page of the portal (a path) or another site. */
+export type Lien = {
+  id: number;
+  rubrique: string;
+  libelle: string;
+  url: string;
+  description: string | null;
+  position: number;
+  interne: boolean;
+  principal: boolean;
+};
+export type LienPayload = Pick<Lien, "rubrique" | "libelle" | "url" | "description">;
+export type LiensReponse = { data: Lien[]; rubriques: string[]; principaux_manquants: number };
 
 /* ------------------------------------------------------------------ */
 /* Utilitaires                                                         */

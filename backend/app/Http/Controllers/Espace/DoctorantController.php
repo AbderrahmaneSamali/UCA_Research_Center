@@ -15,13 +15,14 @@ class DoctorantController extends Controller
     protected function regles(): array
     {
         return [
+            // Only the name and first name are required.
             'nom' => ['required', 'string', 'max:120'],
             'prenom' => ['required', 'string', 'max:120'],
-            'sujet_these' => ['required', 'string', 'max:1000'],
-            'date_premiere_inscription' => ['required', 'date', 'before_or_equal:today'],
-            'directeur_these' => ['required', 'string', 'max:255'],
+            'sujet_these' => ['nullable', 'string', 'max:1000'],
+            'date_premiere_inscription' => ['nullable', 'date', 'before_or_equal:today'],
+            'directeur_these' => ['nullable', 'string', 'max:255'],
             'co_directeur_these' => ['nullable', 'string', 'max:255'],
-            'etablissement_inscription' => ['required', 'string', 'max:255'],
+            'etablissement_inscription' => ['nullable', 'string', 'max:255'],
             'laboratoire' => ['nullable', 'string', 'max:255'],
         ];
     }

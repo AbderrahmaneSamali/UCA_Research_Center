@@ -1,0 +1,11 @@
+# Automatic HTTPS in front of the portal (docker compose profile "https").
+# The address comes from UCA_PUBLIC_URL in .env, e.g. https://centres.uca.ac.ma:
+# Caddy obtains and renews the Let's Encrypt certificate by itself.
+{$UCA_PUBLIC_URL} {
+	encode zstd gzip
+	# Videos and reports can reach 50 MB (docker/uploads.ini).
+	request_body {
+		max_size 60MB
+	}
+	reverse_proxy portal:80
+}

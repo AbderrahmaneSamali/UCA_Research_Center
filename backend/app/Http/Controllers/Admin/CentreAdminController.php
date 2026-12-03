@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Centre;
+use App\Models\User;
 use App\Notifications\StatutCentreNotification;
 use App\Support\CentreSerializer;
 use App\Support\Fichiers;
@@ -69,7 +70,8 @@ class CentreAdminController extends Controller
             'est_visible' => ['sometimes', 'boolean'],
             'ordre' => ['sometimes', 'integer', 'min:0'],
             'responsable_ids' => ['nullable', 'array'],
-            'responsable_ids.*' => ['integer', Rule::exists('users', 'id')->where('role', 'responsable')],
+            // Managers may be responsables or administrators.
+            'responsable_ids.*' => ['integer', Rule::exists('users', 'id')],
         ];
     }
 
@@ -77,17 +79,18 @@ class CentreAdminController extends Controller
     {
         $data = $request->validate($this->regles());
 
-        $centre = DB::transaction(function () use ($data) {
+        $attaches = [];
+        $centre = DB::transaction(function () use ($data, &$attaches) {
             $centre = new Centre(collect($data)->except(['responsable_ids', 'slug'])->all());
             $centre->slug = $this->slugUnique($data['slug'] ?? $data['acronyme'] ?? $data['nom']);
             $centre->save();
-            $centre->responsables()->sync($data['responsable_ids'] ?? []);
+            $attaches = $centre->responsables()->sync($data['responsable_ids'] ?? [])['attached'];
 
             return $centre;
         });
 
         return response()->json([
-            'message' => 'Centre créé.',
+            'message' => 'Centre créé.'.$this->notifierAffectations($centre, $attaches),
             'data' => CentreSerializer::edition($centre->fresh()),
         ], 201);
     }
@@ -105,19 +108,20 @@ class CentreAdminController extends Controller
     {
         $data = $request->validate($this->regles($centre));
 
-        DB::transaction(function () use ($centre, $data) {
+        $attaches = [];
+        DB::transaction(function () use ($centre, $data, &$attaches) {
             $centre->fill(collect($data)->except(['responsable_ids', 'slug'])->all());
             if (! empty($data['slug']) && $data['slug'] !== $centre->slug) {
                 $centre->slug = $this->slugUnique($data['slug'], $centre->id);
             }
             $centre->save();
             if (array_key_exists('responsable_ids', $data)) {
-                $centre->responsables()->sync($data['responsable_ids'] ?? []);
+                $attaches = $centre->responsables()->sync($data['responsable_ids'] ?? [])['attached'];
             }
         });
 
         return response()->json([
-            'message' => 'Centre mis à jour.',
+            'message' => 'Centre mis à jour.'.$this->notifierAffectations($centre, $attaches),
             'data' => CentreSerializer::edition($centre->fresh()),
         ]);
     }
@@ -209,6 +213,23 @@ class CentreAdminController extends Controller
             'message' => 'Le centre n’apparaît plus sur le site.',
             'data' => CentreSerializer::edition($centre->fresh()),
         ]);
+    }
+
+    /**
+     * Prévient par e-mail les responsables qui viennent de recevoir ce centre.
+     * Renvoie une phrase à ajouter au message de l'admin si un envoi a échoué.
+     *
+     * @param  array<int|string>  $userIds
+     */
+    protected function notifierAffectations(Centre $centre, array $userIds): string
+    {
+        $echecs = User::whereIn('id', $userIds)->get()
+            ->reject(fn (User $user) => $user->notifierAffectation([$centre->id]))
+            ->pluck('email');
+
+        return $echecs->isEmpty()
+            ? ''
+            : ' L’e-mail d’affectation n’a pas pu être envoyé à '.$echecs->implode(', ').'.';
     }
 
     protected function slugUnique(string $source, ?int $ignoreId = null): string

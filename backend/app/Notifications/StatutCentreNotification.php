@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Centre;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Messages\MessageUca;
 use Illuminate\Notifications\Notification;
 
 class StatutCentreNotification extends Notification
@@ -20,20 +20,22 @@ class StatutCentreNotification extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): MessageUca
     {
-        $mail = (new MailMessage)->greeting('Bonjour '.$notifiable->name.',');
+        $mail = (new MessageUca)->greeting('Bonjour '.$notifiable->name.',');
 
         if ($this->centre->statut === Centre::STATUT_VALIDE) {
             $mail->subject('Fiche validée : '.$this->centre->nom)
+                ->eyebrow('Fiche publiée')
                 ->line('La fiche du centre « '.$this->centre->nom.' » a été validée. Elle est maintenant publiée sur le site.');
         } else {
             $mail->subject('Modifications demandées : '.$this->centre->nom)
+                ->eyebrow('Modifications demandées')
                 ->line('L’administration demande des modifications sur la fiche du centre « '.$this->centre->nom.' ».');
         }
 
         if ($this->commentaire) {
-            $mail->line('Commentaire : '.$this->commentaire);
+            $mail->encadre('Commentaire de l’administration', [$this->commentaire]);
         }
 
         return $mail

@@ -88,15 +88,16 @@ function CentreEditor() {
     refetchOnWindowFocus: true,
   });
   const centre = data?.data;
+  const centreCharge = centre?.id;
 
   useEffect(() => {
-    if (!centre) return;
+    if (centreCharge === undefined) return;
     try { localStorage.setItem(preference, section); } catch { /* Storage may be unavailable. */ }
     if (field) {
       const target = document.getElementById(field);
       if (target && sectionPanel.current?.contains(target)) target.focus();
     }
-  }, [centre?.id, section, field, preference]);
+  }, [centreCharge, section, field, preference]);
 
   const beforeLeave = async () => {
     const ok = activeDraft.current ? await activeDraft.current() : true;

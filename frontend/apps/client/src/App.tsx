@@ -15,11 +15,13 @@ import LoginPage from "./pages/compte/LoginPage";
 import ForgotPasswordPage from "./pages/compte/ForgotPasswordPage";
 import SetPasswordPage from "./pages/compte/SetPasswordPage";
 import MesCentresPage from "./pages/espace/MesCentresPage";
+import MonComptePage from "./pages/espace/MonComptePage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import AdminCentresPage from "./pages/admin/AdminCentresPage";
 import AdminCentreDetailPage from "./pages/admin/AdminCentreDetailPage";
 import AdminComptesPage from "./pages/admin/AdminComptesPage";
 import AdminAnnoncesPage from "./pages/admin/AdminAnnoncesPage";
+import AdminLiensPage from "./pages/admin/AdminLiensPage";
 
 const CentreEditorPage = lazy(() => import("./pages/espace/CentreEditorPage"));
 const ApercuDossierPage = lazy(() => import("./pages/espace/ApercuDossierPage"));
@@ -66,6 +68,14 @@ const App = () => (
                 </RequireRole>
               }
             />
+            <Route
+              path="/mon-compte"
+              element={
+                <RequireRole roles={["responsable", "admin"]}>
+                  <MonComptePage />
+                </RequireRole>
+              }
+            />
             <Route path="/espace-centre/:id/apercu" element={
               <RequireRole roles={["responsable", "admin"]}>
                 <Suspense fallback={<p role="status" className="p-6">Chargement de l’aperçu…</p>}><ApercuDossierPage /></Suspense>
@@ -78,6 +88,7 @@ const App = () => (
             <Route path="/admin/centres/:id" element={<RequireRole roles={["admin"]}><AdminCentreDetailPage /></RequireRole>} />
             <Route path="/admin/comptes" element={<RequireRole roles={["admin"]}><AdminComptesPage /></RequireRole>} />
             <Route path="/admin/annonces" element={<RequireRole roles={["admin"]}><AdminAnnoncesPage /></RequireRole>} />
+            <Route path="/admin/liens" element={<RequireRole roles={["admin"]}><AdminLiensPage /></RequireRole>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

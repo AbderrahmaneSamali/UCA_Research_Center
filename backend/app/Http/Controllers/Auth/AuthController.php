@@ -75,11 +75,26 @@ class AuthController extends Controller
         $user = $request->user();
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', PasswordRule::defaults()],
+            'password' => ['required', 'confirmed', 'different:current_password', PasswordRule::defaults()],
+        ], [
+            'current_password.required' => 'Saisissez votre mot de passe actuel.',
+            'current_password.current_password' => 'Le mot de passe actuel est incorrect.',
+            'password.required' => 'Saisissez le nouveau mot de passe.',
+            'password.confirmed' => 'Les deux mots de passe ne correspondent pas.',
+            'password.different' => 'Le nouveau mot de passe doit être différent de l’actuel.',
+            'password.min' => 'Le mot de passe doit contenir au moins 10 caractères.',
+            'password.letters' => 'Le mot de passe doit contenir des lettres.',
+            'password.mixed' => 'Le mot de passe doit contenir une majuscule et une minuscule.',
+            'password.numbers' => 'Le mot de passe doit contenir un chiffre.',
         ]);
-        $user->forceFill(['password' => $request->input('password')])->save();
+        $user->forceFill(['password' => $request->input('password'), 'password_set_at' => now()])->save();
 
-        return response()->json(['message' => 'Mot de passe modifié.']);
+        // Other sessions opened with the old password are closed; this one stays.
+        $courant = $user->currentAccessToken();
+        $courantId = $courant instanceof \Laravel\Sanctum\PersonalAccessToken ? $courant->getKey() : null;
+        $user->tokens()->when($courantId, fn ($q, $id) => $q->whereKeyNot($id))->delete();
+
+        return response()->json(['message' => 'Mot de passe modifié. Vos autres sessions ont été fermées.']);
     }
 
     public function forgotPassword(Request $request): JsonResponse

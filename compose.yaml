@@ -3,31 +3,43 @@ name: uca-centres
 services:
   portal:
     build: .
+    restart: unless-stopped
     ports:
-      - "127.0.0.1:${UCA_PORT:-3200}:80"
+      # Only this server can reach the portal directly; visitors go through
+      # the reverse proxy (the built-in https service or the server's own).
+      - "${UCA_BIND:-127.0.0.1}:${UCA_PORT:-3200}:80"
     environment:
       APP_NAME: Centres thématiques UCA
-      APP_ENV: local
+      APP_ENV: ${UCA_APP_ENV:-production}
       APP_DEBUG: "false"
-      APP_KEY: ${UCA_APP_KEY:?Run .\setup.ps1 first}
-      APP_URL: http://127.0.0.1:${UCA_PORT:-3200}
-      FRONTEND_URL: http://127.0.0.1:${UCA_PORT:-3200}
+      APP_KEY: ${UCA_APP_KEY:?Lancez d’abord ./setup.sh (Linux) ou .\setup.ps1 (Windows)}
+      # Address that links in emails point to. Set UCA_PUBLIC_URL to the public
+      # address when the portal is deployed.
+      APP_URL: ${UCA_PUBLIC_URL:-http://127.0.0.1:${UCA_PORT:-3200}}
+      FRONTEND_URL: ${UCA_PUBLIC_URL:-http://127.0.0.1:${UCA_PORT:-3200}}
       DB_CONNECTION: mysql
       DB_HOST: database
       DB_DATABASE: centres_uca
       DB_USERNAME: centres
-      DB_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      DB_PASSWORD: ${UCA_DB_PASSWORD:?Lancez d’abord ./setup.sh (Linux) ou .\setup.ps1 (Windows)}
       LOG_CHANNEL: stderr
+      # Proxies allowed to pass on the visitor's address (X-Forwarded-For).
+      TRUSTED_PROXIES: ${UCA_TRUSTED_PROXIES:-127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
       SESSION_DRIVER: database
       CACHE_STORE: database
       QUEUE_CONNECTION: sync
       FILESYSTEM_DISK: public
+      # Outgoing mail. Without UCA_SMTP_* in .env, mail goes to Mailpit.
       MAIL_MAILER: smtp
-      MAIL_HOST: mail
-      MAIL_PORT: "1025"
-      MAIL_FROM_ADDRESS: no-reply@uca.ac.ma
-      ADMIN_EMAIL: admin.demo@uca.ac.ma
-      ADMIN_PASSWORD: ${UCA_ADMIN_PASSWORD:?Run .\setup.ps1 first}
+      MAIL_HOST: ${UCA_SMTP_HOST:-mail}
+      MAIL_PORT: ${UCA_SMTP_PORT:-587}
+      MAIL_USERNAME: ${UCA_SMTP_USER:-}
+      MAIL_PASSWORD: ${UCA_SMTP_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${UCA_MAIL_FROM:-no-reply@uca.ac.ma}
+      MAIL_FROM_NAME: ${UCA_MAIL_FROM_NAME:-Centres thématiques de recherche}
+      ADMIN_EMAIL: ${UCA_ADMIN_EMAIL:-admin.demo@uca.ac.ma}
+      ADMIN_NAME: ${UCA_ADMIN_NAME:-Administrateur du portail}
+      ADMIN_PASSWORD: ${UCA_ADMIN_PASSWORD:?Lancez d’abord ./setup.sh (Linux) ou .\setup.ps1 (Windows)}
     depends_on:
       database:
         condition: service_healthy
@@ -45,10 +57,11 @@ services:
 
   database:
     image: mysql:8.4
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: centres_uca
       MYSQL_USER: centres
-      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Lancez d’abord ./setup.sh (Linux) ou .\setup.ps1 (Windows)}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     volumes:
       - mysql:/var/lib/mysql
@@ -61,14 +74,39 @@ services:
       timeout: 4s
       retries: 30
 
+  # Test inbox: catches the emails while no SMTP server is configured.
   mail:
     image: axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    restart: unless-stopped
     ports:
       - "127.0.0.1:${UCA_MAIL_PORT:-8026}:8025"
     environment:
       MP_DATABASE: /data/mail.db
+      # Same port as most SMTP servers, so UCA_SMTP_PORT=587 works either way.
+      MP_SMTP_BIND_ADDR: 0.0.0.0:587
     volumes:
       - mail:/data
+
+  # Automatic HTTPS (Let's Encrypt) in front of the portal. Turned on by
+  # COMPOSE_PROFILES=https in .env, for a server with no web server of its own.
+  https:
+    profiles: [https]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # setup.sh / setup.ps1 refuse to start this service without it.
+      UCA_PUBLIC_URL: ${UCA_PUBLIC_URL:-}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      portal:
+        condition: service_healthy
 
   database-test:
     profiles: [test]
@@ -76,7 +114,7 @@ services:
     environment:
       MYSQL_DATABASE: centres_uca_test
       MYSQL_USER: centres
-      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Lancez d’abord ./setup.sh (Linux) ou .\setup.ps1 (Windows)}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     tmpfs:
       - /var/lib/mysql
@@ -95,3 +133,5 @@ volumes:
   mysql:
   uploads:
   mail:
+  caddy_data:
+  caddy_config:

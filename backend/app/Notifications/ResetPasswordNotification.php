@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use App\Support\Duree;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Messages\MessageUca;
 use Illuminate\Notifications\Notification;
 
 class ResetPasswordNotification extends Notification
@@ -20,15 +20,16 @@ class ResetPasswordNotification extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): MessageUca
     {
         $url = config('centres.frontend_url').config('centres.reset_password_path').'?'.http_build_query([
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
         ]);
 
-        return (new MailMessage)
-            ->subject('Réinitialisation de votre mot de passe — Centres thématiques UCA')
+        return (new MessageUca)
+            ->subject('Réinitialisation de votre mot de passe — Centres thématiques de recherche UCA')
+            ->eyebrow('Mot de passe')
             ->greeting('Bonjour '.$notifiable->name.',')
             ->line('Vous avez demandé à réinitialiser votre mot de passe.')
             ->action('Choisir un nouveau mot de passe', $url)

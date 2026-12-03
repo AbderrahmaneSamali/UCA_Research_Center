@@ -7,7 +7,7 @@ import { compte } from "@/components/research/format";
 import { espaceApi } from "@/lib/centres-api";
 
 export default function MesCentresPage() {
-  const { data, isLoading, error } = useQuery({ queryKey: ["espace-centres"], queryFn: espaceApi.centres });
+  const { data, isLoading, error } = useQuery({ queryKey: ["espace-centres", "miens"], queryFn: () => espaceApi.centres(true) });
   const centres = data?.data ?? [];
 
   if (!isLoading && centres.length === 1) return <Navigate replace to={`/espace-centre/${centres[0].id}`} />;

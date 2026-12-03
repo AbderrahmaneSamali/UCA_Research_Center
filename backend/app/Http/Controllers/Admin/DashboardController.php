@@ -24,7 +24,8 @@ class DashboardController extends Controller
             ],
             'comptes' => [
                 'admins' => User::where('role', 'admin')->count(),
-                'responsables' => User::where('role', 'responsable')->count(),
+                // Everyone who manages at least one centre, administrators included.
+                'responsables' => User::whereHas('centres')->count(),
                 'invitations_en_attente' => User::whereNull('password')->where('is_active', true)->count(),
             ],
             'annonces' => [

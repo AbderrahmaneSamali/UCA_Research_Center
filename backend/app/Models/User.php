@@ -2,7 +2,11 @@
 
 namespace App\Models;
 
+use App\Notifications\AccesCompteNotification;
+use App\Notifications\AffectationCentreNotification;
 use App\Notifications\InvitationNotification;
+use App\Support\MotDePasse;
+use Illuminate\Support\Facades\DB;
 use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -77,6 +81,66 @@ class User extends Authenticatable
         $token = Password::broker('invitations')->createToken($this);
         $this->notify(new InvitationNotification($token));
         $this->forceFill(['invitation_sent_at' => now()])->save();
+    }
+
+    /**
+     * Génère le mot de passe du compte, une seule fois, et l'envoie par e-mail
+     * avec l'adresse de connexion. Un compte qui a déjà un mot de passe le
+     * garde : la personne le change depuis « Mon compte » ou avec « Mot de
+     * passe oublié ». Si l'e-mail ne part pas, rien n'est enregistré et
+     * l'exception remonte.
+     */
+    public function envoyerAcces(): void
+    {
+        if ($this->hasPassword()) {
+            throw new \LogicException('Ce compte a déjà un mot de passe.');
+        }
+
+        $motDePasse = MotDePasse::generer();
+
+        DB::transaction(function () use ($motDePasse) {
+            $this->forceFill([
+                'password' => $motDePasse,
+                'password_set_at' => now(),
+                'invitation_sent_at' => now(),
+            ])->save();
+            $this->notify(new AccesCompteNotification($motDePasse));
+        });
+    }
+
+    /**
+     * Prévient le responsable des centres qui viennent de lui être confiés.
+     * Un compte qui n'a pas encore de mot de passe reçoit à la place ses
+     * identifiants, avec la liste de ses centres. Renvoie false si l'e-mail
+     * n'a pas pu partir (l'erreur est journalisée) : l'affectation, elle, est
+     * enregistrée.
+     *
+     * @param  array<int|string>  $centreIds
+     */
+    public function notifierAffectation(array $centreIds): bool
+    {
+        if ($centreIds === [] || ! $this->is_active) {
+            return true;
+        }
+
+        try {
+            if (! $this->hasPassword()) {
+                $this->envoyerAcces();
+
+                return true;
+            }
+
+            $centres = Centre::whereIn('id', $centreIds)->orderBy('nom')->get();
+            if ($centres->isNotEmpty()) {
+                $this->notify(new AffectationCentreNotification($centres));
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     public function sendPasswordResetNotification($token): void

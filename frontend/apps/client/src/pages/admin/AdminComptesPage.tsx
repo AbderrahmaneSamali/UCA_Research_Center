@@ -16,7 +16,7 @@ const vide: UserForm = { name: "", email: "", telephone: "", role: "responsable"
 
 const etats: Record<CurrentUser["etat"], { label: string; cls: string }> = {
   actif: { label: "Actif", cls: "bg-emerald-50 text-emerald-800" },
-  invitation_en_attente: { label: "Invitation envoyée", cls: "bg-amber-50 text-amber-800" },
+  invitation_en_attente: { label: "Sans mot de passe", cls: "bg-amber-50 text-amber-800" },
   desactive: { label: "Désactivé", cls: "bg-stone-100 text-stone-600" },
 };
 
@@ -66,7 +66,7 @@ export default function AdminComptesPage() {
     const payload = {
       ...form,
       telephone: form.telephone || null,
-      centre_ids: form.role === "responsable" ? form.centre_ids : [],
+      centre_ids: form.centre_ids,
     };
     try {
       const res = editing === "new" ? await adminApi.createUser(payload) : await adminApi.updateUser(editing.id, payload);
@@ -94,7 +94,7 @@ export default function AdminComptesPage() {
     <EspaceLayout>
       <PageTitle
         title="Comptes"
-        subtitle="Chaque nouveau compte reçoit par e-mail un lien pour créer son mot de passe."
+        subtitle="Chaque nouveau compte reçoit par e-mail son adresse de connexion et un mot de passe généré automatiquement."
         actions={
           <Button onClick={() => ouvrir("new")}>
             <UserPlus /> Créer un compte
@@ -140,19 +140,30 @@ export default function AdminComptesPage() {
                   </td>
                   <td className="px-4 py-3">{u.role === "admin" ? "Administrateur" : "Responsable"}</td>
                   <td className="px-4 py-3 text-xs">
-                    {u.role === "admin" ? "Tous" : u.centres.length === 0 ? <span className="text-amber-700">Aucun</span> : u.centres.map((c) => nomCourt(c)).join(", ")}
+                    {u.role === "admin" ? (
+                      <>
+                        Tous
+                        {u.centres.length > 0 ? (
+                          <span className="block text-muted-foreground">Responsable de {u.centres.map((c) => nomCourt(c)).join(", ")}</span>
+                        ) : null}
+                      </>
+                    ) : u.centres.length === 0 ? (
+                      <span className="text-amber-700">Aucun</span>
+                    ) : (
+                      u.centres.map((c) => nomCourt(c)).join(", ")
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs ${etats[u.etat].cls}`}>{etats[u.etat].label}</span>
-                    {u.etat === "invitation_en_attente" ? (
-                      <span className="block pt-1 text-xs text-muted-foreground">le {formatDate(u.invitation_sent_at)}</span>
+                    {u.invitation_sent_at ? (
+                      <span className="block pt-1 text-xs text-muted-foreground">Identifiants envoyés le {formatDate(u.invitation_sent_at)}</span>
                     ) : null}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(u.last_login_at, true)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     {u.etat === "invitation_en_attente" ? (
-                      <Button size="sm" variant="ghost" onClick={() => run(() => adminApi.resendInvitation(u.id))}>
-                        <MailPlus /> Renvoyer l’invitation
+                      <Button size="sm" variant="ghost" onClick={() => run(() => adminApi.envoyerAcces(u.id))}>
+                        <MailPlus /> Envoyer les identifiants
                       </Button>
                     ) : null}
                     <Button size="icon-sm" variant="ghost" aria-label={`Modifier le compte de ${u.name}`} onClick={() => ouvrir(u)}>
@@ -184,14 +195,23 @@ export default function AdminComptesPage() {
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
         title={editing === "new" ? "Créer un compte" : "Modifier le compte"}
-        description={editing === "new" ? "Aucun mot de passe à saisir : un e-mail d’invitation est envoyé automatiquement." : undefined}
+        description={editing === "new" ? "Aucun mot de passe à saisir : un mot de passe sûr est généré et envoyé par e-mail avec l’adresse de connexion." : undefined}
       >
         <form className="space-y-4" onSubmit={save}>
           <Field label="Nom complet" required error={errors.name}>
             <input className={inputClass} required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
-          <Field label="Adresse e-mail" required error={errors.email}>
-            <input className={inputClass} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Field label="Adresse e-mail" required hint="Adresse de l’Université, se terminant par @uca.ac.ma." error={errors.email}>
+            <input
+              className={inputClass}
+              type="email"
+              required
+              placeholder="prenom.nom@uca.ac.ma"
+              pattern=".+@uca\.ac\.ma"
+              title="Adresse se terminant par @uca.ac.ma"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
           </Field>
           <Field label="Téléphone" error={errors.telephone}>
             <input className={inputClass} value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} />
@@ -202,30 +222,35 @@ export default function AdminComptesPage() {
               <option value="admin">Administrateur</option>
             </select>
           </Field>
-          {form.role === "responsable" ? (
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Centres gérés</legend>
-              <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-input bg-white p-2">
-                {(centres?.data ?? []).map((c) => (
-                  <label key={c.id} className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted">
-                    <input
-                      type="checkbox"
-                      checked={form.centre_ids.includes(c.id)}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          centre_ids: e.target.checked ? [...form.centre_ids, c.id] : form.centre_ids.filter((x) => x !== c.id),
-                        })
-                      }
-                    />
-                    {c.acronyme ? `${c.acronyme} — ` : ""}
-                    {c.nom}
-                  </label>
-                ))}
-                {(centres?.data ?? []).length === 0 ? <p className="p-2 text-xs text-muted-foreground">Aucun centre. Créez-en un dans « Centres ».</p> : null}
-              </div>
-            </fieldset>
-          ) : null}
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">
+              {form.role === "admin" ? "Centres dont la personne est aussi responsable" : "Centres gérés"}
+            </legend>
+            {form.role === "admin" ? (
+              <p className="text-xs text-muted-foreground">
+                Facultatif. Un administrateur peut déjà modifier tous les centres ; cochez ceux dont il est responsable pour qu’il reçoive leurs e-mails et les retrouve dans « Mes centres ».
+              </p>
+            ) : null}
+            <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-input bg-white p-2">
+              {(centres?.data ?? []).map((c) => (
+                <label key={c.id} className="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted">
+                  <input
+                    type="checkbox"
+                    checked={form.centre_ids.includes(c.id)}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        centre_ids: e.target.checked ? [...form.centre_ids, c.id] : form.centre_ids.filter((x) => x !== c.id),
+                      })
+                    }
+                  />
+                  {c.acronyme ? `${c.acronyme} — ` : ""}
+                  {c.nom}
+                </label>
+              ))}
+              {(centres?.data ?? []).length === 0 ? <p className="p-2 text-xs text-muted-foreground">Aucun centre. Créez-en un dans « Centres ».</p> : null}
+            </div>
+          </fieldset>
           {editing !== "new" && editing?.id !== moi?.id ? (
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
@@ -237,7 +262,7 @@ export default function AdminComptesPage() {
               Annuler
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Enregistrement…" : editing === "new" ? "Créer et envoyer l’invitation" : "Enregistrer"}
+              {busy ? "Enregistrement…" : editing === "new" ? "Créer et envoyer les identifiants" : "Enregistrer"}
             </Button>
           </div>
         </form>

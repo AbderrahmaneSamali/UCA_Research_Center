@@ -5,14 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Field, inputClass, useFieldErrors } from "@/components/espace/form";
 import { authApi } from "@/lib/centres-api";
 import { useLangue } from "@/lib/i18n";
+import { REGLES_MOT_DE_PASSE, respecteLesRegles } from "@/lib/mot-de-passe";
 import { AuthLayout } from "./AuthLayout";
-
-/** Same rules as the backend; labels come from the dictionary, in this order. */
-const regles = [
-  (p: string) => p.length >= 10,
-  (p: string) => /[a-z]/.test(p) && /[A-Z]/.test(p),
-  (p: string) => /\d/.test(p),
-];
 
 /**
  * Sert pour les deux liens reçus par email :
@@ -43,7 +37,7 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
       .catch(() => setCheck({ valide: false, name: null }));
   }, [token, email]);
 
-  const reglesOk = regles.every((test) => test(password));
+  const reglesOk = respecteLesRegles(password);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -114,7 +108,7 @@ export default function SetPasswordPage({ mode }: { mode: "invitation" | "reinit
           />
         </Field>
         <ul className="space-y-1 text-xs">
-          {regles.map((test, i) => {
+          {REGLES_MOT_DE_PASSE.map((test, i) => {
             const ok = test(password);
             const label = t.auth.rules[i];
             return (

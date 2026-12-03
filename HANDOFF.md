@@ -26,7 +26,7 @@ Extract the ZIP and open its `uca-centres` folder. With Docker Desktop running, 
 node demo/create-draft.mjs
 ```
 
-The setup generates a new local `.env` and initializes the admin account. The second command recreates the fictional Oasis dossier, including its logo, video and draft announcement, and prints its editor URL. It can be opened as the admin. To exercise the responsable workspace on a fresh copy, create a demo responsable from **Administration → Comptes**, assign the Oasis centre, and use the invitation captured by Mailpit. The live database on the original computer is separate from this portable fixture.
+The setup generates a new local `.env` and initializes the admin account. The second command recreates the fictional Oasis dossier, including its logo, video and draft announcement, and prints its editor URL. It can be opened as the admin. To exercise the responsable workspace on a fresh copy, create a demo responsable from **Administration → Comptes**, assign the Oasis centre, and sign in with the generated password from the email captured by Mailpit. The live database on the original computer is separate from this portable fixture.
 
 ## Current workflows
 

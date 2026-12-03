@@ -25,7 +25,7 @@ export default function AdminCentresPage() {
   });
   const { data: users } = useQuery({
     queryKey: ["admin", "users", "responsable"],
-    queryFn: () => adminApi.users({ role: "responsable" }),
+    queryFn: () => adminApi.users(),
   });
 
   const [open, setOpen] = useState(false);

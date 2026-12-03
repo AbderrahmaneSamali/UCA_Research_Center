@@ -47,7 +47,7 @@ export default function AdminCentreDetailPage() {
   const { data, isLoading, error } = useQuery({ queryKey: key, queryFn: () => adminApi.centre(centreId) });
   const { data: users } = useQuery({
     queryKey: ["admin", "users", "responsable"],
-    queryFn: () => adminApi.users({ role: "responsable" }),
+    queryFn: () => adminApi.users(),
   });
   const centre = data?.data;
 

@@ -409,10 +409,10 @@ export function CenterDetailContent({
                     {d.laboratoire ? <small>{d.laboratoire}</small> : null}
                   </td>
                   <td data-label={t.centre.thesis} className="data-table__wide">
-                    {d.sujet_these}
+                    {d.sujet_these || "—"}
                   </td>
                   <td data-label={t.centre.supervision}>
-                    {d.directeur_these}
+                    {d.directeur_these || (d.co_directeur_these ? null : "—")}
                     {d.co_directeur_these ? <small>{t.centre.coSupervision(d.co_directeur_these)}</small> : null}
                   </td>
                   <td data-label={t.centre.enrolment}>

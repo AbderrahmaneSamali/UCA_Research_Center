@@ -9,3 +9,5 @@
 backend/storage/logs/*.log
 backend/public/storage
 *.zip
+sauvegardes
+.claude

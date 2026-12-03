@@ -2,9 +2,11 @@
 
 Le dépôt réunit le frontend React de `front_Centres_partage.zip` et l’API Laravel 12 de `Back_centres_partage.zip`. Apache sert les pages React, l’API Sanctum et les fichiers sur la même origine. MySQL 8.4 stocke les données du portail.
 
+**Mise en ligne sur un serveur : voir [DEPLOIEMENT.md](DEPLOIEMENT.md).**
+
 ## Démarrage local
 
-Démarrer Docker Desktop, ouvrir PowerShell dans ce dossier et exécuter `./setup.ps1 -Demo`. Omettre `-Demo` pour créer uniquement le premier compte administrateur. Le script génère le fichier local `.env` au premier démarrage et conserve ses valeurs aux démarrages suivants.
+Démarrer Docker, ouvrir un terminal dans ce dossier et exécuter `./setup.ps1 -Demo` (Windows) ou `./setup.sh --demo` (Linux, macOS). Omettre l’option de démonstration pour créer uniquement le premier compte administrateur. Le script crée `.env` à partir de `.env.example` au premier démarrage, en générant ses secrets, puis conserve ce fichier aux démarrages suivants. Il se termine par `php artisan centres:verifier`, qui signale ce qui reste à configurer.
 
 | Espace | Adresse locale |
 | --- | --- |
@@ -13,11 +15,13 @@ Démarrer Docker Desktop, ouvrir PowerShell dans ce dossier et exécuter `./setu
 | Espace responsable | http://127.0.0.1:3200/espace-centre |
 | Courriels de test | http://127.0.0.1:8026/ |
 
-Le premier compte est `admin.demo@uca.ac.ma`. Son mot de passe initial est la valeur de `UCA_ADMIN_PASSWORD` dans `.env`. Depuis **Administration → Comptes**, créer un responsable et lui attribuer un centre. Le courriel d’invitation arrive dans Mailpit. Le lien ouvre la page de création de mot de passe de ce portail.
+Le premier compte est `admin.demo@uca.ac.ma`. Son mot de passe initial est la valeur de `UCA_ADMIN_PASSWORD` dans `.env`. Depuis **Administration → Comptes**, créer un responsable et lui attribuer un centre. Il reçoit par e-mail son adresse de connexion et un mot de passe robuste, généré une seule fois. Il peut ensuite le changer depuis **Mon compte**, ou le réinitialiser avec « Mot de passe oublié ». Un compte déjà actif à qui l’on confie un nouveau centre, depuis **Comptes** ou depuis la fiche du centre, reçoit un e-mail qui le lui annonce, sans mot de passe. Un administrateur peut aussi être responsable de centres : il les retrouve sous **Mes centres**. Pour un doctorant, seuls le nom et le prénom sont obligatoires. La page **Administration → Liens** regroupe par rubrique les adresses des pages principales (connexion, mot de passe oublié, site public, administration, espace responsable) : on peut les copier, les ouvrir, les réordonner, en ajouter d’autres, et rétablir celles qui ont été supprimées.
 
 Si l’instance a été vérifiée avec le compte `responsable.demo@uca.ac.ma`, son mot de passe de démonstration se trouve dans `UCA_RESPONSABLE_PASSWORD` dans le même fichier.
 
-Les courriels sont capturés par Mailpit en local. Les volumes Docker `mysql`, `uploads`, `videos`, `logos` et `mail` conservent la base, les pièces jointes, les vidéos, les logos et la boîte de test après un arrêt. Pour arrêter le portail, exécuter `docker compose stop`. Pour le relancer après une modification, exécuter `./setup.ps1`.
+Les e-mails partent par le serveur SMTP défini dans `.env` (`UCA_SMTP_HOST`, `UCA_SMTP_PORT`, `UCA_SMTP_USER`, `UCA_SMTP_PASSWORD`, `UCA_MAIL_FROM`, `UCA_MAIL_FROM_NAME`). Sans ces variables, ils sont capturés par Mailpit. Seules les adresses `@uca.ac.ma` peuvent avoir un compte, et aucun e-mail ne part vers une autre adresse. Les liens des e-mails pointent vers `UCA_PUBLIC_URL` : à définir avec l’adresse publique lors du déploiement, sinon ils pointent vers `http://127.0.0.1`.
+
+Les volumes Docker `mysql`, `uploads`, `videos`, `logos` et `mail` conservent la base, les pièces jointes, les vidéos, les logos et la boîte de test après un arrêt. Pour arrêter le portail, exécuter `docker compose stop`. Pour le relancer après une modification, exécuter `./setup.ps1` ou `./setup.sh`. `./sauvegarder.sh` sauvegarde la base, les fichiers déposés et `.env`.
 
 ## Préparer et soumettre une fiche
 

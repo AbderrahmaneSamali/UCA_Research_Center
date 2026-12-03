@@ -3,8 +3,9 @@
 namespace App\Notifications;
 
 use App\Support\Duree;
+use App\Models\Centre;
+use App\Notifications\Messages\MessageUca;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class InvitationNotification extends Notification
@@ -20,26 +21,28 @@ class InvitationNotification extends Notification
         return ['mail'];
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): MessageUca
     {
         $url = config('centres.frontend_url').config('centres.set_password_path').'?'.http_build_query([
             'token' => $this->token,
             'email' => $notifiable->getEmailForPasswordReset(),
         ]);
 
-        $centres = $notifiable->centres()->pluck('nom')->implode(', ');
+        $centres = $notifiable->centres()->orderBy('nom')->get();
+        $intro = 'Un compte a été créé pour vous sur le portail des centres thématiques de recherche de l’Université Cadi Ayyad.';
 
-        $mail = (new MailMessage)
-            ->subject('Votre compte sur le portail des centres thématiques — UCA')
+        return (new MessageUca)
+            ->subject('Activez votre compte — Centres thématiques de recherche UCA')
+            ->eyebrow('Invitation')
             ->greeting('Bonjour '.$notifiable->name.',')
-            ->line('Un compte a été créé pour vous sur le portail des centres thématiques de l’Université Cadi Ayyad.');
-
-        if ($centres !== '') {
-            $mail->line('Vous êtes responsable de : '.$centres.'.');
-        }
-
-        return $mail
-            ->line('Pour activer votre compte, choisissez votre mot de passe :')
+            ->line($centres->isEmpty()
+                ? $intro
+                : $intro.' Vous y gérez la fiche '.($centres->count() === 1 ? 'du centre suivant :' : 'des centres suivants :'))
+            ->encadre(
+                $centres->count() === 1 ? 'Centre de recherche' : 'Centres de recherche',
+                $centres->map(fn (Centre $c) => AffectationCentreNotification::nomComplet($c)),
+            )
+            ->line('Pour activer votre compte, choisissez votre mot de passe.')
             ->action('Créer mon mot de passe', $url)
             ->line('Ce lien est valable '.Duree::lisible((int) config('auth.passwords.invitations.expire')).'. Passé ce délai, demandez à l’administration du portail de vous renvoyer une invitation.')
             ->salutation('Le service de la recherche — Université Cadi Ayyad');
