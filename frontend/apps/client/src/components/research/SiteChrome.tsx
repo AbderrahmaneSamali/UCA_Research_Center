@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { espaceHome, useCentresAuth } from "@/hooks/useCentresAuth";
 import { usePublicCentres } from "@/hooks/usePublicData";
@@ -78,8 +78,26 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  // The mobile menu covers the page: close it with Escape, freeze the page behind it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   return (
     <div className="site-frame">
+      <a className="skip-link" href="#contenu">
+        Aller au contenu
+      </a>
       <header className="site-header">
         <div className="site-header__inner">
           <Link
@@ -134,11 +152,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               Actualités
             </NavLink>
             <Link
-              className="header-cta"
+              className="button button--primary header-cta"
               to={user ? espaceHome(user) : "/connexion"}
               onClick={() => setMenuOpen(false)}
             >
-              {user ? "Mon espace" : "Espace responsables"} <ArrowUpRight size={15} aria-hidden="true" />
+              {user ? "Mon espace" : "Espace responsables"}
             </Link>
           </nav>
         </div>
@@ -157,7 +175,7 @@ function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__main page-container">
         <div className="site-footer__intro">
-          <Link className="brand-lockup brand-lockup--footer" to="/">
+          <Link className="brand-lockup" to="/">
             <img
               className="brand-lockup__image"
               data-image-slot="brand.universite-cadi-ayyad"
@@ -169,26 +187,21 @@ function SiteFooter() {
               <span className="brand-lockup__descriptor">Université Cadi Ayyad · Marrakech</span>
             </span>
           </Link>
-          <p>
-            Des idées, des méthodes et des regards pour penser les défis
-            contemporains.
-          </p>
+          <p>Le portail des centres thématiques de recherche : fiches des centres, équipes, axes et actualités.</p>
         </div>
-        <div className="site-footer__links">
-          <span className="eyebrow">Explorer</span>
+        <nav className="site-footer__links" aria-label="Plan du site">
           <Link to="/centres">Les centres</Link>
-          {centres.slice(0, 6).map((centre) => (
+          {centres.slice(0, 5).map((centre) => (
             <Link key={centre.slug} to={`/centres/${centre.slug}`}>
               {centre.acronyme || centre.nom}
             </Link>
           ))}
           <Link to="/actualites">Actualités</Link>
           <Link to="/connexion">Espace responsables</Link>
-        </div>
+        </nav>
       </div>
       <div className="site-footer__bottom page-container">
-        <span>© {new Date().getFullYear()} Université Cadi Ayyad · Marrakech</span>
-        <span>Centres thématiques de recherche</span>
+        <span>© {new Date().getFullYear()} Université Cadi Ayyad, Marrakech</span>
       </div>
     </footer>
   );

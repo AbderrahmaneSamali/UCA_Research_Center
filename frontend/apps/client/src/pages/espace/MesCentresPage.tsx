@@ -31,7 +31,7 @@ export default function MesCentresPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wide text-[var(--clay)]">{c.acronyme}</span>
-                <h2 className="font-heading text-lg font-semibold text-[var(--ink)]">{c.nom}</h2>
+                <h2 className="font-heading text-lg font-medium text-[var(--ink)]">{c.nom}</h2>
               </div>
               <StatutBadge statut={c.statut} short />
             </div>

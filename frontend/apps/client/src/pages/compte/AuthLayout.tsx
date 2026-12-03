@@ -19,7 +19,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
       </header>
       <main className="flex flex-1 items-center justify-center px-5 py-12">
         <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-7 shadow-sm">
-          <h1 className="font-heading text-2xl font-semibold text-[var(--ink)]">{title}</h1>
+          <h1 className="font-heading text-2xl font-medium text-[var(--ink)]">{title}</h1>
           {subtitle ? <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p> : null}
           <div className="mt-6">{children}</div>
         </div>

@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, FileText, Info } from "lucide-react";
+import { ArrowRight, CalendarDays, ExternalLink, FileText, Info } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { BulletList, hasText, RichText } from "../../components/research/RichText";
+import { casseNom, nomAffiche } from "../../components/research/format";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicCentre, usePublicCentres } from "../../hooks/usePublicData";
 import { LaravelApiError } from "../../lib/api";
 import { apiUrl } from "../../lib/api-base";
 import {
   formatDate,
-  nomComplet,
   TYPES_PARTENARIAT,
   type CentrePublic,
   type TypePartenariat,
 } from "../../lib/centres-api";
 
-const deux = (n: number) => String(n).padStart(2, "0");
 const pluriel = (n: number, singulier: string, plurielForme = `${singulier}s`) =>
   `${n} ${n > 1 ? plurielForme : singulier}`;
 
@@ -38,7 +37,6 @@ type Mode = "public" | "preview";
 type SectionDef = {
   id: string;
   label: string;
-  eyebrow: string;
   description?: string;
   empty: boolean;
   content: () => ReactNode;
@@ -69,12 +67,14 @@ function PersonCard({
   name,
   meta,
   details,
+  axis,
   tag,
   link,
 }: {
   name: string;
   meta?: string;
   details?: (string | null | undefined)[];
+  axis?: string | null;
   tag?: string | null;
   link?: string | null;
 }) {
@@ -88,6 +88,7 @@ function PersonCard({
           {line}
         </p>
       ))}
+      {axis ? <p className="person-card__detail person-card__detail--axis">Axe : {axis}</p> : null}
       {tag || link ? (
         <div className="person-card__footer">
           {tag ? <span className="tag tag--accent">{tag}</span> : <span />}
@@ -113,16 +114,14 @@ function AxisCard({ axis, index }: { axis: CentrePublic["axes"][number]; index: 
   return (
     <li className="axis-card">
       <div className="axis-card__header">
-        <span className="axis-card__number" aria-hidden="true">
-          {deux(index + 1)}
-        </span>
+        <span className="axis-card__number">Axe {index + 1}</span>
         <h3>{axis.intitule}</h3>
       </div>
       {blocks.length > 0 ? (
         <div className={`axis-card__body${blocks.length === 1 ? " axis-card__body--single" : ""}`}>
           {blocks.map((block) => (
             <div className="axis-card__block" key={block.label}>
-              <span className="eyebrow">{block.label}</span>
+              <span className="block-label">{block.label}</span>
               <BulletList items={block.items} />
             </div>
           ))}
@@ -132,20 +131,14 @@ function AxisCard({ axis, index }: { axis: CentrePublic["axes"][number]; index: 
         <div className="axis-card__people">
           {axis.coordinateurs.length > 0 ? (
             <div>
-              <span className="eyebrow">Coordination</span>
-              <ul className="chip-list" aria-label="Coordination de l’axe">
-                {axis.coordinateurs.map((c, i) => (
-                  <li className="tag tag--accent" key={`${i}-${nomComplet(c)}`}>
-                    {nomComplet(c)}
-                  </li>
-                ))}
-              </ul>
+              <span className="block-label">Coordination</span>
+              <p className="axis-card__names">{axis.coordinateurs.map((c) => nomAffiche(c)).join(", ")}</p>
             </div>
           ) : null}
           {axis.membres.length > 0 ? (
             <div>
-              <span className="eyebrow">Membres · {axis.membres.length}</span>
-              <p className="axis-card__names">{axis.membres.join(" · ")}</p>
+              <span className="block-label">Membres ({axis.membres.length})</span>
+              <p className="axis-card__names">{axis.membres.map((m) => casseNom(m)).join(", ")}</p>
             </div>
           ) : null}
         </div>
@@ -165,10 +158,11 @@ function MemberDirectory({ membres }: { membres: CentrePublic["membres"] }) {
         {visible.map((m, i) => (
           <PersonCard
             key={`${i}-${m.nom}-${m.prenom}`}
-            name={nomComplet(m)}
+            name={nomAffiche(m)}
             meta={[m.grade, m.etablissement].filter(Boolean).join(" · ")}
-            details={[m.laboratoire, m.axe_principal ? `Axe : ${m.axe_principal}` : null]}
-            tag={m.statut === "associe" ? "Membre associé" : "Membre permanent"}
+            details={[m.laboratoire]}
+            axis={m.axe_principal}
+            tag={m.statut === "associe" ? "Membre associé" : null}
             link={m.open_research_url}
           />
         ))}
@@ -176,7 +170,7 @@ function MemberDirectory({ membres }: { membres: CentrePublic["membres"] }) {
       {hidden > 0 ? (
         <div className="list-more">
           <button
-            className="button button--outline"
+            className="button button--secondary"
             type="button"
             aria-expanded={all}
             onClick={() => {
@@ -244,7 +238,7 @@ export default function CenterDetailPage() {
   if (isLoading || !center) {
     return (
       <SiteLayout>
-        <main className="page-enter page-container section-space">
+        <main className="page-container section-space" id="contenu">
           <p className="result-count" role={error ? "alert" : "status"}>
             {error ? `Impossible de charger la fiche : ${(error as Error).message}` : "Chargement de la fiche…"}
           </p>
@@ -294,7 +288,6 @@ export function CenterDetailContent({
     {
       id: "presentation",
       label: "Présentation",
-      eyebrow: "Le centre",
       empty: presentationRows.length === 0 && center.mots_cles.length === 0,
       content: () => (
         <div className="center-article">
@@ -322,18 +315,17 @@ export function CenterDetailContent({
     {
       id: "gouvernance",
       label: "Gouvernance",
-      eyebrow: "Coordination scientifique",
       description: "Coordinatrices et coordinateurs des axes de recherche du centre.",
       empty: center.gouvernance.length === 0,
       content: () => (
         <ul className="person-grid">
           {center.gouvernance.map((p, i) => (
             <PersonCard
-              key={`${i}-${nomComplet(p)}`}
-              name={nomComplet(p)}
+              key={`${i}-${p.nom}-${p.prenom}`}
+              name={nomAffiche(p)}
               meta={[p.grade, p.etablissement].filter(Boolean).join(" · ")}
               details={[p.expertise]}
-              tag={p.axe}
+              axis={p.axe}
             />
           ))}
         </ul>
@@ -342,7 +334,6 @@ export function CenterDetailContent({
     {
       id: "projet",
       label: "Projet fédérateur",
-      eyebrow: "Fil conducteur",
       empty: !hasText(center.projet_federateur),
       content: () => (
         <div className="center-lead">
@@ -353,7 +344,6 @@ export function CenterDetailContent({
     {
       id: "axes",
       label: "Axes de recherche",
-      eyebrow: "Programme scientifique",
       description:
         center.axes.length > 0
           ? `${pluriel(center.axes.length, "axe")} : objectifs, problématiques et coordination.`
@@ -370,7 +360,6 @@ export function CenterDetailContent({
     {
       id: "chercheurs",
       label: "Chercheurs",
-      eyebrow: "Équipe",
       description: `${pluriel(stats.chercheurs, "membre")}${
         permanents !== undefined && stats.chercheurs > 0
           ? `, dont ${pluriel(permanents, "permanent")}`
@@ -382,7 +371,6 @@ export function CenterDetailContent({
     {
       id: "doctorants",
       label: "Doctorants",
-      eyebrow: "Formation par la recherche",
       description: `${pluriel(stats.doctorants, "doctorant")} ${stats.doctorants > 1 ? "rattachés" : "rattaché"} au centre.`,
       empty: center.doctorants.length === 0,
       content: () => (
@@ -403,7 +391,7 @@ export function CenterDetailContent({
               {center.doctorants.map((d, i) => (
                 <tr key={`${i}-${d.nom}-${d.prenom}`}>
                   <td data-label="Doctorant·e">
-                    <strong>{nomComplet(d)}</strong>
+                    <strong>{nomAffiche(d)}</strong>
                     {d.laboratoire ? <small>{d.laboratoire}</small> : null}
                   </td>
                   <td data-label="Sujet de thèse" className="data-table__wide">
@@ -427,7 +415,6 @@ export function CenterDetailContent({
     {
       id: "competences",
       label: "Compétences",
-      eyebrow: "Savoir-faire",
       empty: competences.length === 0,
       content: () => (
         <div className="center-panel-grid">
@@ -443,7 +430,6 @@ export function CenterDetailContent({
     {
       id: "partenariat",
       label: "Partenariats",
-      eyebrow: "Réseau",
       empty: partenariats.length === 0,
       content: () => (
         <div className={`center-panel-grid${partenariats.length === 3 ? " center-panel-grid--three" : ""}`}>
@@ -462,7 +448,6 @@ export function CenterDetailContent({
     {
       id: "production",
       label: "Production scientifique",
-      eyebrow: "Résultats",
       empty: !hasText(center.rapport.description) && !center.rapport.fichier_url,
       content: () => (
         <article className="center-panel center-report">
@@ -472,7 +457,7 @@ export function CenterDetailContent({
           <RichText text={center.rapport.description} />
           {center.rapport.fichier_url ? (
             <div>
-              <a className="button button--outline" href={center.rapport.fichier_url} target="_blank" rel="noopener noreferrer">
+              <a className="button button--secondary" href={center.rapport.fichier_url} target="_blank" rel="noopener noreferrer">
                 <FileText size={17} aria-hidden="true" /> Télécharger le rapport (PDF)
               </a>
             </div>
@@ -483,7 +468,6 @@ export function CenterDetailContent({
     {
       id: "actualites",
       label: "Actualités",
-      eyebrow: "Vie du centre",
       empty: center.annonces.length === 0,
       content: () => (
         <>
@@ -513,7 +497,7 @@ export function CenterDetailContent({
             ))}
           </div>
           <div className="section-action">
-            <Link className="button button--outline" to={`/actualites?centre=${center.slug}`}>
+            <Link className="text-link" to={`/actualites?centre=${center.slug}`}>
               Toutes les actualités du centre <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -543,6 +527,12 @@ export function CenterDetailContent({
     }
   }, [active]);
 
+  const heroStats = [
+    { value: stats.chercheurs, label: stats.chercheurs > 1 ? "chercheurs" : "chercheur" },
+    { value: stats.doctorants, label: stats.doctorants > 1 ? "doctorants" : "doctorant" },
+    { value: stats.axes, label: stats.axes > 1 ? "axes de recherche" : "axe de recherche" },
+  ].filter((stat) => stat.value > 0);
+
   const identity = (
     <>
       {center.acronyme ? <span className="center-detail-acronym">{center.acronyme}</span> : null}
@@ -551,7 +541,7 @@ export function CenterDetailContent({
   );
 
   return (
-    <main className="page-enter" id="contenu">
+    <main id="contenu">
       <section
         className={[
           "center-detail-hero page-container",
@@ -573,7 +563,6 @@ export function CenterDetailContent({
         </nav>
         <div className="center-detail-hero__grid">
           <div className="center-detail-hero__copy">
-            <span className="eyebrow eyebrow--with-rule">Centre thématique de recherche</span>
             {logo ? (
               <div className="center-detail-identity">
                 <div className="center-detail-logo">
@@ -584,22 +573,19 @@ export function CenterDetailContent({
             ) : (
               identity
             )}
-            {hasText(center.resume) ? <p className="center-detail-hero__lead">{center.resume}</p> : null}
-            <ul className="center-detail-stats" aria-label="Repères du centre">
-              <CenterStat label={stats.chercheurs === 1 ? "Chercheur" : "Chercheurs"} value={stats.chercheurs} />
-              <CenterStat label={stats.doctorants === 1 ? "Doctorant" : "Doctorants"} value={stats.doctorants} />
-              <CenterStat label={stats.axes === 1 ? "Axe" : "Axes"} value={stats.axes} />
-            </ul>
-            {center.descripteur ? (
-              <p className="center-detail-hero__meta">
-                <span className={`accent-orb accent-orb--${center.accent}`} aria-hidden="true" />
-                {center.descripteur}
-              </p>
+            {hasText(center.resume) ? <p className="lead center-detail-hero__lead">{center.resume}</p> : null}
+            {heroStats.length > 0 ? (
+              <ul className="center-detail-stats" aria-label="Le centre en chiffres">
+                {heroStats.map((stat) => (
+                  <CenterStat key={stat.label} label={stat.label} value={stat.value} />
+                ))}
+              </ul>
             ) : null}
-            {mode === "public" ? (
-              <Link className="text-link center-detail-hero__back" to="/centres">
-                <ArrowLeft size={16} aria-hidden="true" /> Retour aux centres
-              </Link>
+            {center.descripteur || center.publie_at ? (
+              <p className="center-detail-hero__meta">
+                {center.descripteur ? <span>{center.descripteur}</span> : null}
+                {center.publie_at ? <span>Fiche mise à jour le {formatDate(center.publie_at)}</span> : null}
+              </p>
             ) : null}
           </div>
           <figure className="center-cover">
@@ -610,12 +596,6 @@ export function CenterDetailContent({
                 <span className="center-cover__photo center-card__image--empty" aria-hidden="true" />
               )}
             </div>
-            {center.publie_at ? (
-              <figcaption>
-                <span>{center.acronyme ?? "Fiche du centre"}</span>
-                <span>Mise à jour le {formatDate(center.publie_at)}</span>
-              </figcaption>
-            ) : null}
           </figure>
         </div>
       </section>
@@ -624,7 +604,6 @@ export function CenterDetailContent({
         <section className="center-video page-container" aria-labelledby="video-intro-title">
           <div className="center-video__card">
             <div className="center-video__copy">
-              <span className="eyebrow">En images</span>
               <h2 id="video-intro-title">Le centre en vidéo</h2>
               {hasText(center.video_intro.transcription) ? (
                 <details className="disclosure">
@@ -670,7 +649,6 @@ export function CenterDetailContent({
           >
             <div className="page-container">
               <SectionHeading
-                eyebrow={section.eyebrow}
                 title={section.label}
                 description={section.empty ? undefined : section.description}
                 id={titleId}
@@ -682,21 +660,20 @@ export function CenterDetailContent({
       })}
 
       {relatedCenter ? (
-        <section className="related-center page-container" aria-label="Continuer l’exploration">
-          <div className="related-center__label">
-            <span className="eyebrow">Continuer l’exploration</span>
-            <span>Un autre regard, un autre terrain.</span>
+        <section className="related-center" aria-label="Autre centre">
+          <div className="related-center__inner page-container">
+            <Link className="related-center__link" to={`/centres/${relatedCenter.slug}`}>
+              <small>Centre suivant</small>
+              <span>
+                {relatedCenter.nom}
+                {relatedCenter.acronyme && !relatedCenter.nom.includes(relatedCenter.acronyme) ? ` (${relatedCenter.acronyme})` : ""}
+                <ArrowRight size={22} aria-hidden="true" />
+              </span>
+            </Link>
+            <Link className="text-link" to="/centres">
+              Tous les centres <ArrowRight size={16} aria-hidden="true" />
+            </Link>
           </div>
-          <Link className="related-center__link" to={`/centres/${relatedCenter.slug}`}>
-            <span>
-              {relatedCenter.acronyme ? <small>{relatedCenter.acronyme}</small> : null}
-              {relatedCenter.nom}
-            </span>
-            <ArrowUpRight size={21} aria-hidden="true" />
-          </Link>
-          <Link className="text-link" to="/centres">
-            Tous les centres <ArrowRight size={16} aria-hidden="true" />
-          </Link>
         </section>
       ) : null}
     </main>

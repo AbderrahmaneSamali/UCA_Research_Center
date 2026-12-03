@@ -9,7 +9,7 @@ function Stat({ label, value, hint, to }: { label: string; value: number | strin
   const body = (
     <div className="h-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 transition hover:border-[var(--clay)]">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 font-heading text-3xl font-semibold text-[var(--ink)]">{value}</p>
+      <p className="mt-1 font-heading text-3xl font-medium text-[var(--ink)]">{value}</p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
@@ -43,7 +43,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <section>
-            <h2 className="mb-3 font-heading text-lg font-semibold text-[var(--ink)]">Fiches en attente de validation</h2>
+            <h2 className="mb-3 font-heading text-lg font-medium text-[var(--ink)]">Fiches en attente de validation</h2>
             {data.a_valider.length === 0 ? (
               <EmptyState>Aucune fiche en attente.</EmptyState>
             ) : (

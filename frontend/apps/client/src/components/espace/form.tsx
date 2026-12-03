@@ -143,7 +143,7 @@ export function SectionCard({
     <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xs sm:p-6">
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-heading text-lg font-semibold text-[var(--ink)]">{title}</h2>
+          <h2 className="font-heading text-lg font-medium text-[var(--ink)]">{title}</h2>
           {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {actions}

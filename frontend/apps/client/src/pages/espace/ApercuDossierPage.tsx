@@ -72,7 +72,7 @@ export default function ApercuDossierPage() {
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-amber-900">
               <Eye className="size-3.5" aria-hidden="true" /> Aperçu privé
             </p>
-            <h2 id="titre-apercu" className="mt-1.5 font-heading text-xl font-semibold tracking-tight text-[var(--ink)]">
+            <h2 id="titre-apercu" className="mt-1.5 font-heading text-xl font-medium tracking-tight text-[var(--ink)]">
               Aperçu de la page publique
             </h2>
             <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-[var(--ink-soft)]">

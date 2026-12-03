@@ -96,7 +96,7 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wide text-[var(--clay)]">Axe {index + 1}</span>
-                  <h3 className="font-heading text-base font-semibold text-[var(--ink)]">{axe.intitule}</h3>
+                  <h3 className="font-heading text-base font-medium text-[var(--ink)]">{axe.intitule}</h3>
                 </div>
                 {editable ? (
                   <div className="flex gap-1">

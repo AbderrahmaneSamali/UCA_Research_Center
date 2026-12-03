@@ -15,10 +15,10 @@ const NotFound = () => {
 
   return (
     <SiteLayout>
-      <main className="not-found page-container">
+      <main className="not-found page-container" id="contenu">
         <span className="eyebrow">Erreur 404</span>
-        <h1>Cette page<br /><em>reste à trouver.</em></h1>
-        <p>Le lien a peut-être changé. Repartez de l’accueil et poursuivez l’exploration.</p>
+        <h1>Page introuvable</h1>
+        <p>Cette adresse ne correspond à aucune page. Le lien a peut-être changé : repartez de l’accueil ou de la liste des centres.</p>
         <Link className="button button--primary" to="/">
           <ArrowLeft size={16} aria-hidden="true" /> Revenir à l’accueil
         </Link>

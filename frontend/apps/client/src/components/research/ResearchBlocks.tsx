@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { CentreResume } from "../../lib/centres-api";
 
@@ -6,90 +7,67 @@ export function SectionHeading({
   eyebrow,
   title,
   description,
-  align = "left",
   id,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
-  description?: string;
-  align?: "left" | "center";
+  description?: ReactNode;
   id?: string;
 }) {
   return (
-    <div className={`section-heading section-heading--${align}`}>
-      <span className="eyebrow">{eyebrow}</span>
+    <div className="section-heading">
+      {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
       <h2 id={id}>{title}</h2>
       {description ? <p>{description}</p> : null}
     </div>
   );
 }
 
-export function CenterCard({
-  center,
-  index,
-}: {
-  center: CentreResume;
-  index: string;
-}) {
+/** A centre in a grid. The title link covers the whole card. */
+export function CenterCard({ center, headingLevel = 3 }: { center: CentreResume; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <article className={`center-card center-card--${center.accent}`}>
-      <Link
-        className="center-card__image-link"
-        to={`/centres/${center.slug}`}
-        aria-label={`Découvrir le centre ${center.nom}`}
-      >
+    <article className="center-card">
+      <div className="center-card__media">
         {center.image_url ? (
           <img
             className="center-card__image"
             src={center.image_url}
             alt={center.image_alt ?? ""}
             width="720"
-            height="540"
+            height="450"
             loading="lazy"
           />
         ) : (
-          <span className="center-card__image center-card__image--empty" aria-hidden="true" />
+          <span className="center-card__image--empty" aria-hidden="true" />
         )}
-        <span className="center-card__index">{index}</span>
-      </Link>
+      </div>
       <div className="center-card__body">
-        <div className="center-card__meta">
-          <span className="eyebrow">{center.descripteur}</span>
-          {center.acronyme ? <span className="center-card__acronym">{center.acronyme}</span> : null}
-        </div>
-        <h3>{center.nom}</h3>
-        {center.resume ? <p>{center.resume}</p> : null}
-        {center.mots_cles.length > 0 ? (
-          <div className="center-card__keywords" aria-label="Thèmes">
-            {center.mots_cles.slice(0, 3).map((keyword) => (
-              <span className="keyword-chip" key={keyword}>
-                {keyword}
-              </span>
-            ))}
+        {center.descripteur || center.acronyme ? (
+          <div className="center-card__meta">
+            {center.descripteur ? <span>{center.descripteur}</span> : <span />}
+            {center.acronyme ? <span className="center-card__acronym">{center.acronyme}</span> : null}
           </div>
         ) : null}
-        <Link className="text-link" to={`/centres/${center.slug}`}>
-          Découvrir le centre <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        <Heading>
+          <Link className="card-link" to={`/centres/${center.slug}`}>
+            {center.nom}
+          </Link>
+        </Heading>
+        {center.resume ? <p>{center.resume}</p> : null}
+        {center.mots_cles.length > 0 ? (
+          <ul className="chip-list center-card__keywords" aria-label="Thèmes">
+            {center.mots_cles.slice(0, 4).map((keyword) => (
+              <li className="keyword-chip" key={keyword}>
+                {keyword}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <span className="text-link center-card__more" aria-hidden="true">
+          Consulter la fiche <ArrowRight size={16} />
+        </span>
       </div>
     </article>
-  );
-}
-
-export function DemoLabel({ children = "Exemple démo" }: { children?: string }) {
-  return <span className="demo-label">{children}</span>;
-}
-
-export function EyebrowLink({
-  to,
-  children,
-}: {
-  to: string;
-  children: string;
-}) {
-  return (
-    <Link className="eyebrow-link" to={to}>
-      {children} <ArrowUpRight size={14} aria-hidden="true" />
-    </Link>
   );
 }

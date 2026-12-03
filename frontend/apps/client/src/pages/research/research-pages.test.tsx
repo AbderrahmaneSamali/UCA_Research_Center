@@ -131,11 +131,17 @@ describe("site public alimenté par l'API", () => {
     );
 
     expect(await screen.findByRole("heading", { name: "Intelligence artificielle" })).toBeTruthy();
-    expect(screen.getByText(/2 centres · 6 chercheurs · 2 doctorants/)).toBeTruthy();
+    const facts = screen.getByRole("list", { name: "Le réseau en chiffres" });
+    expect(within(facts).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "2centres",
+      "6chercheurs",
+      "2doctorants",
+      "2axes de recherche",
+    ]);
     expect(await screen.findByRole("heading", { name: "Séminaire sur l’explicabilité" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("link", { name: /Explorer les centres/ }));
-    expect(await screen.findByRole("heading", { name: /Nos centres\./ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Les centres de recherche" })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "Défis contemporains & territoires" })).toBeTruthy();
   });
 
@@ -174,7 +180,7 @@ describe("site public alimenté par l'API", () => {
         <Route path="/centres/:slug" element={<CenterDetailPage />} />
       </>,
     );
-    expect(await screen.findByRole("heading", { name: /Nos centres\./ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Les centres de recherche" })).toBeTruthy();
   });
 
   it("ouvre une annonce dans la fenêtre de lecture puis la ferme", async () => {

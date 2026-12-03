@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
-import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicAnnonces, usePublicCentres } from "../../hooks/usePublicData";
 import { RichText } from "../../components/research/RichText";
@@ -12,24 +11,24 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
   return (
     <article className={`story-card${story.photo_url ? " story-card--featured" : ""}`}>
       {story.photo_url ? (
-        <button className="story-card__image-button" type="button" onClick={() => onOpen(story)} aria-label={`Lire : ${story.titre}`}>
+        <div className="story-card__media">
           <img className="story-card__image" src={story.photo_url} alt={story.photo_alt ?? ""} loading="lazy" />
-        </button>
+        </div>
       ) : null}
       <div className="story-card__content">
         <div className="story-meta">
           <span>{story.type_label}</span>
           {story.date_evenement ? (
             <span>
-              <CalendarDays size={13} aria-hidden="true" /> {formatDate(story.date_evenement)}
+              <CalendarDays size={14} aria-hidden="true" /> {formatDate(story.date_evenement)}
             </span>
           ) : null}
         </div>
         <h3>{story.titre}</h3>
         {story.resume ? <p>{story.resume}</p> : null}
         <div className="story-card__footer">
-          <span>{story.centre?.acronyme ?? story.centre?.nom ?? "Recherche"}</span>
-          <button className="text-link text-link--button" type="button" onClick={() => onOpen(story)}>
+          <span>{story.centre?.acronyme ?? story.centre?.nom ?? "Tous les centres"}</span>
+          <button className="text-link" type="button" onClick={() => onOpen(story)}>
             Lire <ArrowRight size={16} aria-hidden="true" />
           </button>
         </div>
@@ -93,49 +92,41 @@ export default function NewsPage() {
 
   return (
     <SiteLayout>
-      <main className="page-enter">
-        <section className="interior-hero interior-hero--journal page-container">
+      <main id="contenu">
+        <section className="page-hero page-container" aria-labelledby="news-title">
           <nav className="breadcrumbs" aria-label="Fil d’Ariane">
             <Link to="/">Accueil</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Actualités</span>
           </nav>
-          <div className="interior-hero__body">
-            <div>
-              <span className="eyebrow eyebrow--with-rule">Actualités des centres</span>
-              <h1>
-                Des idées à<br />
-                <em>faire circuler.</em>
-              </h1>
-            </div>
-            <p>Séminaires, conférences, appels à projets, distinctions et nouvelles des équipes de recherche.</p>
-          </div>
+          <h1 className="page-title" id="news-title">
+            Actualités
+          </h1>
+          <p className="lead">Séminaires, conférences, appels à projets, distinctions et nouvelles des équipes de recherche.</p>
         </section>
 
-        <section className="news-section section-space page-container" aria-labelledby="news-title">
-          <div className="news-section__top">
-            <SectionHeading eyebrow="Lire, participer, candidater" title="Toutes les annonces." id="news-title" />
-            <div className="news-filter" role="group" aria-label="Filtrer par type">
-              <button className={`filter-pill${!type ? " is-active" : ""}`} type="button" aria-pressed={!type} onClick={() => setParam("type", null)}>
+        <section className="page-container" aria-label="Filtrer les annonces">
+          <div className="toolbar">
+            <div className="toolbar__row" role="group" aria-label="Filtrer par type">
+              <span className="toolbar__label">Type</span>
+              <button className="filter-pill" type="button" aria-pressed={!type} onClick={() => setParam("type", null)}>
                 Tout
               </button>
               {(Object.keys(TYPES_ANNONCE) as TypeAnnonce[]).map((t) => (
                 <button
-                  className={`filter-pill${type === t ? " is-active" : ""}`}
+                  className="filter-pill"
                   type="button"
                   key={t}
                   aria-pressed={type === t}
-                  onClick={() => setParam("type", t)}
+                  onClick={() => setParam("type", type === t ? null : t)}
                 >
                   {TYPES_ANNONCE[t]}
                 </button>
               ))}
             </div>
-          </div>
-          <div className="news-centre-filter">
-            <label>
-              <span className="eyebrow">Centre</span>
-              <select value={centre} onChange={(e) => setParam("centre", e.target.value || null)}>
+            <label className="select-field">
+              <span className="toolbar__label">Centre</span>
+              <select name="centre" value={centre} onChange={(e) => setParam("centre", e.target.value || null)}>
                 <option value="">Tous les centres</option>
                 {(centresData?.data ?? []).map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -144,11 +135,23 @@ export default function NewsPage() {
                 ))}
               </select>
             </label>
+          </div>
+        </section>
+
+        <section className="page-container listing-section" aria-labelledby="news-results">
+          <div className="listing-head">
+            <h2 className="sr-only" id="news-results">
+              Annonces
+            </h2>
             <p className="result-count" aria-live="polite">
-              {isLoading && page === 1 ? "Chargement…" : `${total} annonce${total > 1 ? "s" : ""}`}
+              {isLoading && page === 1 ? "Chargement…" : `${total} ${total > 1 ? "annonces" : "annonce"}`}
             </p>
           </div>
-          {error ? <p className="result-count" role="alert">Impossible de charger les annonces : {(error as Error).message}</p> : null}
+          {error ? (
+            <p className="result-count" role="alert">
+              Impossible de charger les annonces : {(error as Error).message}. Rechargez la page pour réessayer.
+            </p>
+          ) : null}
           {cumul.length > 0 ? (
             <div className="story-grid">
               {cumul.map((story) => (
@@ -157,30 +160,20 @@ export default function NewsPage() {
             </div>
           ) : !isLoading && !error ? (
             <div className="empty-state" role="status">
-              <span className="eyebrow">Aucune annonce dans cette sélection</span>
-              <p>Essayez un autre type ou un autre centre.</p>
-              <button className="button button--outline" type="button" onClick={() => setParams({})}>
+              <h3>Aucune annonce dans cette sélection</h3>
+              <p>Choisissez un autre type ou un autre centre.</p>
+              <button className="button button--secondary" type="button" onClick={() => setParams({})}>
                 Voir toutes les annonces
               </button>
             </div>
           ) : null}
           {hasMore ? (
-            <div className="section-action">
-              <button className="button button--outline" type="button" onClick={() => setPage((p) => p + 1)}>
+            <div className="list-more">
+              <button className="button button--secondary" type="button" onClick={() => setPage((p) => p + 1)}>
                 Afficher plus d’annonces
               </button>
             </div>
           ) : null}
-        </section>
-
-        <section className="journal-cta page-container">
-          <div>
-            <span className="eyebrow">Poursuivre la découverte</span>
-            <h2>Des idées aux centres de recherche.</h2>
-          </div>
-          <Link className="button button--outline" to="/centres">
-            Explorer les centres <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
         </section>
 
         <dialog
