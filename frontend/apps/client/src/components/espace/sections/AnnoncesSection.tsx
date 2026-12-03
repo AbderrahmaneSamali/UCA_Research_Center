@@ -1,0 +1,269 @@
+import { useState, type FormEvent } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarDays, EyeOff, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  espaceApi,
+  formatDate,
+  TYPES_ANNONCE,
+  type AnnonceGestion,
+  type CentreEdition,
+  type TypeAnnonce,
+} from "@/lib/centres-api";
+import { ConfirmAction, FormDialog } from "../dialogs";
+import { EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
+
+type AnnonceForm = {
+  type: TypeAnnonce;
+  titre: string;
+  resume: string;
+  description: string;
+  date_evenement: string;
+  lieu: string;
+  lien_externe: string;
+  photo_alt: string;
+};
+
+const vide: AnnonceForm = {
+  type: "scientifiques",
+  titre: "",
+  resume: "",
+  description: "",
+  date_evenement: "",
+  lieu: "",
+  lien_externe: "",
+  photo_alt: "",
+};
+
+/** 8. Annonces : publiées directement, sans validation de l'admin. */
+export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
+  const queryClient = useQueryClient();
+  const key = ["espace-annonces", centre.id];
+  const { data, isLoading } = useQuery({ queryKey: key, queryFn: () => espaceApi.annonces(centre.id) });
+  const annonces = data?.data ?? [];
+
+  const [editing, setEditing] = useState<AnnonceGestion | "new" | null>(null);
+  const [form, setForm] = useState<AnnonceForm>(vide);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [supprimerPhoto, setSupprimerPhoto] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { errors, handle, clear } = useFieldErrors();
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+
+  const ouvrir = (a: AnnonceGestion | "new") => {
+    clear();
+    setPhoto(null);
+    setSupprimerPhoto(false);
+    setEditing(a);
+    setForm(
+      a === "new"
+        ? vide
+        : {
+            type: a.type,
+            titre: a.titre,
+            resume: a.resume ?? "",
+            description: a.description ?? "",
+            date_evenement: a.date_evenement ?? "",
+            lieu: a.lieu ?? "",
+            lien_externe: a.lien_externe ?? "",
+            photo_alt: a.photo_alt ?? "",
+          },
+    );
+  };
+
+  const envoyer = async (statut: "brouillon" | "publie", event?: FormEvent) => {
+    event?.preventDefault();
+    if (!editing) return;
+    clear();
+    setBusy(true);
+    const fd = new FormData();
+    for (const [k, v] of Object.entries(form)) fd.append(k, v);
+    fd.append("statut", statut);
+    if (photo) fd.append("photo", photo);
+    if (supprimerPhoto) fd.append("supprimer_photo", "1");
+    try {
+      const res =
+        editing === "new"
+          ? await espaceApi.creerAnnonce(centre.id, fd)
+          : await espaceApi.modifierAnnonce(editing.id, fd);
+      toast.success(res.message);
+      setEditing(null);
+      await refresh();
+    } catch (error) {
+      handle(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const basculer = async (a: AnnonceGestion) => {
+    const fd = new FormData();
+    fd.append("type", a.type);
+    fd.append("titre", a.titre);
+    for (const k of ["resume", "description", "date_evenement", "lieu", "lien_externe", "photo_alt"] as const) {
+      fd.append(k, a[k] ?? "");
+    }
+    fd.append("statut", a.statut === "publie" ? "brouillon" : "publie");
+    try {
+      await espaceApi.modifierAnnonce(a.id, fd);
+      toast.success(a.statut === "publie" ? "Annonce retirée du site." : "Annonce publiée.");
+      await refresh();
+    } catch (error) {
+      notifyError(error);
+    }
+  };
+
+  const supprimer = async (a: AnnonceGestion) => {
+    try {
+      const res = await espaceApi.supprimerAnnonce(a.id);
+      toast.success(res.message);
+      await refresh();
+    } catch (error) {
+      notifyError(error);
+    }
+  };
+
+  const set = (k: keyof AnnonceForm) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
+
+  return (
+    <SectionCard
+      title="8. Annonces et actualités"
+      description="Les annonces publiées apparaissent immédiatement sur le site, sans validation. Vous pouvez les publier même pendant la relecture de la fiche."
+      actions={
+        <Button onClick={() => ouvrir("new")}>
+          <Plus /> Nouvelle annonce
+        </Button>
+      }
+    >
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Chargement…</p>
+      ) : annonces.length === 0 ? (
+        <EmptyState>Aucune annonce. Publiez un séminaire, une conférence, un appel à projets…</EmptyState>
+      ) : (
+        <ul className="space-y-3">
+          {annonces.map((a) => (
+            <li key={a.id} className="flex flex-col gap-3 rounded-lg border border-[var(--line)] bg-white p-4 sm:flex-row">
+              <div className="size-20 shrink-0 overflow-hidden rounded-md bg-muted">
+                {a.photo_url ? (
+                  <img src={a.photo_url} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full items-center justify-center text-muted-foreground">
+                    <ImageIcon className="size-5" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="rounded-full bg-[var(--secondary)] px-2 py-0.5">{a.type_label}</span>
+                  {a.statut === "publie" ? (
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                      Publiée le {formatDate(a.publie_at)}
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-700">Brouillon</span>
+                  )}
+                  {a.masquee ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-800">
+                      <EyeOff className="size-3" /> Masquée par l’administration
+                    </span>
+                  ) : null}
+                  {a.date_evenement ? (
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <CalendarDays className="size-3" /> {formatDate(a.date_evenement)}
+                    </span>
+                  ) : null}
+                </div>
+                <h3 className="mt-1 font-semibold text-[var(--ink)]">{a.titre}</h3>
+                {a.resume ? <p className="line-clamp-2 text-sm text-muted-foreground">{a.resume}</p> : null}
+              </div>
+              <div className="flex shrink-0 flex-wrap items-start gap-1">
+                <Button size="sm" variant="outline" onClick={() => basculer(a)}>
+                  {a.statut === "publie" ? "Dépublier" : "Publier"}
+                </Button>
+                <Button size="icon-sm" variant="ghost" aria-label="Modifier" onClick={() => ouvrir(a)}>
+                  <Pencil />
+                </Button>
+                <ConfirmAction
+                  title="Supprimer cette annonce ?"
+                  description="Elle disparaîtra du site. Cette action est définitive."
+                  confirmLabel="Supprimer"
+                  destructive
+                  onConfirm={() => supprimer(a)}
+                  trigger={
+                    <Button size="icon-sm" variant="ghost" aria-label="Supprimer" className="text-red-700">
+                      <Trash2 />
+                    </Button>
+                  }
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <FormDialog
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        title={editing === "new" ? "Nouvelle annonce" : "Modifier l’annonce"}
+        wide
+      >
+        <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => envoyer("publie", e)}>
+          <Field label="Type d’actualité" required error={errors.type}>
+            <select className={inputClass} value={form.type} onChange={set("type")}>
+              {(Object.keys(TYPES_ANNONCE) as TypeAnnonce[]).map((t) => (
+                <option key={t} value={t}>
+                  {TYPES_ANNONCE[t]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Date de l’événement" hint="Pour un séminaire, une conférence, une date limite…" error={errors.date_evenement}>
+            <input className={inputClass} type="date" value={form.date_evenement} onChange={set("date_evenement")} />
+          </Field>
+          <Field label="Titre" required error={errors.titre} className="sm:col-span-2">
+            <input className={inputClass} required value={form.titre} placeholder="Titre de l’actualité" onChange={set("titre")} />
+          </Field>
+          <Field label="Chapeau (résumé court)" hint={`${form.resume.length}/500`} error={errors.resume} className="sm:col-span-2">
+            <textarea className={`${inputClass} min-h-16`} maxLength={500} value={form.resume} onChange={set("resume")} />
+          </Field>
+          <Field label="Description" hint="Séparez les paragraphes par une ligne vide." error={errors.description} className="sm:col-span-2">
+            <textarea className={`${inputClass} min-h-40`} value={form.description} placeholder="Décrivez l’actualité…" onChange={set("description")} />
+          </Field>
+          <Field label="Lieu" error={errors.lieu}>
+            <input className={inputClass} value={form.lieu} onChange={set("lieu")} />
+          </Field>
+          <Field label="Lien (inscription, programme…)" error={errors.lien_externe}>
+            <input className={inputClass} type="url" placeholder="https://" value={form.lien_externe} onChange={set("lien_externe")} />
+          </Field>
+          <Field label="Photo" hint="JPEG, PNG ou WebP — 5 Mo max." error={errors.photo}>
+            <input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+          </Field>
+          <Field label="Description de la photo" error={errors.photo_alt}>
+            <input className={inputClass} value={form.photo_alt} onChange={set("photo_alt")} />
+          </Field>
+          {editing !== "new" && editing?.photo_url && !photo && !supprimerPhoto ? (
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Une photo est enregistrée.{" "}
+              <button type="button" className="text-red-700 hover:underline" onClick={() => setSupprimerPhoto(true)}>
+                La retirer
+              </button>
+            </p>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2 pt-2 sm:col-span-2">
+            <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
+              Annuler
+            </Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => envoyer("brouillon")}>
+              Enregistrer en brouillon
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy ? "Envoi…" : "Publier"}
+            </Button>
+          </div>
+        </form>
+      </FormDialog>
+    </SectionCard>
+  );
+}

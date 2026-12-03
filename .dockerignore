@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/node_modules
+**/vendor
+**/dist
+**/.git
+**/.skywork
+**/.phpunit.cache
+backend/storage/logs/*.log
+backend/public/storage
+*.zip

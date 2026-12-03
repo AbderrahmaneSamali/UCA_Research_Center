@@ -1,0 +1,128 @@
+import { Button } from "@/components/ui/button";
+import { compterMots, espaceApi } from "@/lib/centres-api";
+import { Consigne, Field, inputClass, SectionCard, WordCounter } from "../form";
+import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import type { SectionProps } from "./types";
+
+const ZONES = [
+  {
+    key: "presentation_breve",
+    label: "Présentation brève",
+    title: "Présenter brièvement :",
+    items: [
+      "le contexte scientifique ayant conduit à la création du Centre",
+      "les grands enjeux auxquels il répond",
+      "son positionnement au sein de la stratégie de recherche de l’Université",
+    ],
+  },
+  {
+    key: "domaine_scientifique",
+    label: "Domaine scientifique",
+    title: "Décrire le domaine scientifique :",
+    items: ["le domaine couvert par le Centre", "le caractère interdisciplinaire ou transdisciplinaire du Centre"],
+  },
+  {
+    key: "ambition_scientifique",
+    label: "Ambition scientifique",
+    title: "Présenter l’ambition scientifique :",
+    items: [
+      "les objectifs scientifiques du Centre",
+      "les grands défis scientifiques, technologiques, économiques, environnementaux ou sociétaux auxquels il contribue",
+    ],
+  },
+  {
+    key: "valeur_ajoutee",
+    label: "Valeur ajoutée",
+    title: "Mettre en évidence la valeur ajoutée du Centre :",
+    items: [
+      "la complémentarité entre les équipes",
+      "la mutualisation des compétences",
+      "le développement de collaborations interdisciplinaires",
+      "le montage de projets collaboratifs",
+      "l’ouverture vers les partenaires nationaux et internationaux",
+    ],
+  },
+  {
+    key: "contribution_universite_territoire",
+    label: "Contribution à l’Université et au territoire",
+    title: "Présenter la contribution à l’Université et au territoire :",
+    items: [
+      "au développement de la recherche de l’Université",
+      "à l’innovation et au transfert de connaissances",
+      "à la formation par la recherche",
+      "au développement socio-économique",
+      "aux priorités nationales et internationales",
+    ],
+  },
+] as const;
+
+type Cle = (typeof ZONES)[number]["key"];
+
+export function PresentationSection(props: SectionProps) {
+  const { centre, editable } = props;
+  const draft = useSectionDraft(props, "presentation", (centre) => ({
+    nom: centre.nom,
+    ...Object.fromEntries(ZONES.map((z) => [z.key, centre.presentation[z.key] ?? ""])),
+  }) as Record<"nom" | Cle, string>, (form, revision) => espaceApi.presentation(centre.id, form, revision));
+  const { value: form, update: setForm, busy } = draft;
+  const errors = draft.failure?.fields ?? {};
+
+  const total = ZONES.reduce((n, z) => n + compterMots(form[z.key]), 0);
+
+  return (
+    <SectionCard
+      title="1. Présentation du Centre"
+      description="Longueur recommandée pour l’ensemble de la présentation : 300 à 500 mots."
+      actions={
+        <span className={`rounded-full px-3 py-1 text-xs font-medium ${total > 500 || (total > 0 && total < 300) ? "bg-amber-50 text-amber-800" : "bg-muted text-muted-foreground"}`}>
+          {total} / 300–500 mots
+        </span>
+      }
+    >
+      <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
+        <Field label="Nom du Centre" required error={errors.nom}>
+          <input
+            className={inputClass}
+            required
+            maxLength={255}
+            disabled={!editable}
+            value={form.nom}
+            placeholder="Ex. : Centre de Recherche en …"
+            onChange={(e) => setForm({ ...form, nom: e.target.value })}
+          />
+        </Field>
+
+        {ZONES.map((zone) => (
+          <div key={zone.key} className="space-y-2">
+            <p className="text-sm font-semibold text-[var(--ink)]">{zone.label}</p>
+            <Consigne>
+              <p className="font-medium text-[var(--ink)]">{zone.title}</p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                {zone.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </Consigne>
+            <textarea
+              id={zone.key}
+              maxLength={8000}
+              className={`${inputClass} min-h-32`}
+              aria-label={zone.label}
+              aria-invalid={Boolean(errors[zone.key])}
+              disabled={!editable}
+              value={form[zone.key]}
+              placeholder="Rédigez ici en couvrant les points listés ci-dessus…"
+              onChange={(e) => setForm({ ...form, [zone.key]: e.target.value })}
+            />
+            <WordCounter text={form[zone.key]} />
+            {errors[zone.key] ? <p className="text-xs text-red-700">{errors[zone.key]}</p> : null}
+          </div>
+        ))}
+
+        {editable ? (
+          <><SaveStatus save={draft} /><Button type="submit" disabled={busy}>Enregistrer la présentation</Button></>
+        ) : null}
+      </form>
+    </SectionCard>
+  );
+}

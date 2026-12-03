@@ -1,0 +1,97 @@
+name: uca-centres
+
+services:
+  portal:
+    build: .
+    ports:
+      - "127.0.0.1:${UCA_PORT:-3200}:80"
+    environment:
+      APP_NAME: Centres thématiques UCA
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_KEY: ${UCA_APP_KEY:?Run .\setup.ps1 first}
+      APP_URL: http://127.0.0.1:${UCA_PORT:-3200}
+      FRONTEND_URL: http://127.0.0.1:${UCA_PORT:-3200}
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_DATABASE: centres_uca
+      DB_USERNAME: centres
+      DB_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+      MAIL_MAILER: smtp
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      MAIL_FROM_ADDRESS: no-reply@uca.ac.ma
+      ADMIN_EMAIL: admin.demo@uca.ac.ma
+      ADMIN_PASSWORD: ${UCA_ADMIN_PASSWORD:?Run .\setup.ps1 first}
+    depends_on:
+      database:
+        condition: service_healthy
+      mail:
+        condition: service_started
+    volumes:
+      - uploads:/var/www/html/storage/app/public
+      - videos:/var/www/html/storage/app/private/videos-centres
+      - logos:/var/www/html/storage/app/private/logos-centres
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: centres_uca
+      MYSQL_USER: centres
+      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e 'SELECT 1'
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "127.0.0.1:${UCA_MAIL_PORT:-8026}:8025"
+    environment:
+      MP_DATABASE: /data/mail.db
+    volumes:
+      - mail:/data
+
+  database-test:
+    profiles: [test]
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: centres_uca_test
+      MYSQL_USER: centres
+      MYSQL_PASSWORD: ${UCA_DB_PASSWORD:?Run .\setup.ps1 first}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=tcp -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e 'SELECT 1'
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+volumes:
+  logos:
+  videos:
+  mysql:
+  uploads:
+  mail:
