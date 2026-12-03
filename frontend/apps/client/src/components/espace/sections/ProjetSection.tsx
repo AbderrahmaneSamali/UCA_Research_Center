@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { espaceApi } from "@/lib/centres-api";
-import { Consigne, inputClass, SectionCard, WordCounter } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { Consigne, FieldError, FormattingHint, longTextClass, SectionCard, WordCounter } from "../form";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
 export function ProjetSection(props: SectionProps) {
@@ -21,20 +21,21 @@ export function ProjetSection(props: SectionProps) {
             <li>comment il fédère les compétences autour d’une ambition commune</li>
           </ul>
         </Consigne>
+        {editable ? <FormattingHint /> : null}
         <textarea
           id="projet_federateur"
           maxLength={4000}
           aria-invalid={Boolean(error)}
-          className={`${inputClass} min-h-36`}
+          className={longTextClass}
           aria-label="Projet scientifique fédérateur"
           disabled={!editable}
           value={texte}
           onChange={(e) => setTexte(e.target.value)}
         />
         <WordCounter text={texte} max={120} />
-        {error ? <p className="text-xs text-red-700">{error}</p> : null}
+        {error ? <FieldError>{error}</FieldError> : null}
         {editable ? (
-          <><SaveStatus save={draft} /><Button type="submit" disabled={busy}>Enregistrer</Button></>
+          <DraftFooter save={draft}><Button type="submit" disabled={busy}>Enregistrer</Button></DraftFooter>
         ) : null}
       </form>
     </SectionCard>

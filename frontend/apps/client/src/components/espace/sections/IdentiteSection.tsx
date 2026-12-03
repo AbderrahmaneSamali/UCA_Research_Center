@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { apiUrl } from "@/lib/api-base";
 import { espaceApi } from "@/lib/centres-api";
 import { ConfirmAction } from "../dialogs";
-import { Field, inputClass, SectionCard } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { Field, FieldError, FormFooter, inputClass, SectionCard } from "../form";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import { LogoSection } from "./LogoSection";
 import type { SectionProps } from "./types";
 
@@ -122,7 +122,7 @@ export function IdentiteSection(props: SectionProps) {
               </label>
             ) : null}
             {file && <Button type="button" size="sm" variant="ghost" disabled={draft.busy} onClick={() => setFile(null)}>Annuler la sélection</Button>}
-            {errors.image ? <p className="text-xs text-red-700">{errors.image}</p> : null}
+            {errors.image ? <FieldError>{errors.image}</FieldError> : null}
             <p className="text-xs text-muted-foreground">JPEG, PNG ou WebP — 5 Mo max. Format paysage conseillé.</p>
           </div>
           <div className="space-y-4">
@@ -130,7 +130,7 @@ export function IdentiteSection(props: SectionProps) {
               <input className={inputClass} value={descripteur} disabled={!editable} onChange={(e) => draft.update({ ...draft.value, descripteur: e.target.value })} maxLength={255} />
             </Field>
             <Field label="Résumé (affiché sur la carte du centre)" error={errors.resume} hint={`${resume.length}/600 caractères`}>
-              <textarea className={`${inputClass} min-h-24`} value={resume} disabled={!editable} onChange={(e) => draft.update({ ...draft.value, resume: e.target.value })} maxLength={600} />
+              <textarea className={`${inputClass} min-h-28 resize-y leading-relaxed`} value={resume} disabled={!editable} onChange={(e) => draft.update({ ...draft.value, resume: e.target.value })} maxLength={600} />
             </Field>
             <Field label="Texte alternatif de l’image" error={errors.image_alt} hint="Décrit l’image pour les personnes malvoyantes.">
               <input className={inputClass} value={imageAlt} disabled={!editable} maxLength={255} onChange={(e) => draft.update({ ...draft.value, imageAlt: e.target.value })} />
@@ -165,7 +165,7 @@ export function IdentiteSection(props: SectionProps) {
         </Field>
 
         {editable ? (
-          <><SaveStatus save={draft} attachmentPending={Boolean(file)} /><Button type="submit" disabled={draft.busy}>Enregistrer</Button></>
+          <DraftFooter save={draft} attachmentPending={Boolean(file)}><Button type="submit" disabled={draft.busy}>Enregistrer</Button></DraftFooter>
         ) : null}
       </form>
     </SectionCard>
@@ -192,22 +192,21 @@ export function IdentiteSection(props: SectionProps) {
             </Field>
             {(videoFile || centre.video_intro) && (
               <Field label="Transcription (facultative)" hint="Ajoutez le texte des interventions pour permettre la lecture sans le son." error={errors.transcription}>
-                <textarea className={`${inputClass} min-h-24`} maxLength={8000} value={currentTranscription}
+                <textarea className={`${inputClass} min-h-32 resize-y leading-relaxed`} maxLength={8000} value={currentTranscription}
                   disabled={draft.busy} onChange={(event) => { setTranscription(event.target.value); setVideoStatus(""); }} />
               </Field>
             )}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={draft.busy || !videoPending}>{draft.busy && videoPending ? "Enregistrement…" : "Enregistrer la vidéo"}</Button>
-              {videoPending && <Button type="button" variant="outline" disabled={draft.busy} onClick={resetVideoSelection}>Annuler les modifications</Button>}
+            {draft.failure && videoPending && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">{draft.failure.message}</p>}
+            <FormFooter status={<span role="status">{videoStatus || (videoPending ? "Modifications vidéo en attente." : "")}</span>}>
               {centre.video_intro && (
                 <ConfirmAction title="Retirer la vidéo du dossier ?" destructive confirmLabel="Retirer la vidéo"
                   description="La version déjà publiée conserve sa vidéo jusqu’à la prochaine validation de la fiche."
-                  trigger={<Button type="button" variant="ghost" disabled={draft.busy}>Retirer la vidéo</Button>}
+                  trigger={<Button type="button" variant="ghost" className="text-red-700 hover:text-red-800" disabled={draft.busy}>Retirer la vidéo</Button>}
                   onConfirm={removeVideo} />
               )}
-            </div>
-            <p role="status" className="text-sm text-muted-foreground">{videoStatus || (videoPending ? "Modifications vidéo en attente." : "")}</p>
-            {draft.failure && videoPending && <p role="alert" className="text-sm text-red-800">{draft.failure.message}</p>}
+              {videoPending && <Button type="button" variant="outline" disabled={draft.busy} onClick={resetVideoSelection}>Annuler les modifications</Button>}
+              <Button type="submit" disabled={draft.busy || !videoPending}>{draft.busy && videoPending ? "Enregistrement…" : "Enregistrer la vidéo"}</Button>
+            </FormFooter>
           </form>
         )}
       </SectionCard>

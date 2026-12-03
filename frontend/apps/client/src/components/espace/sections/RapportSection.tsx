@@ -2,8 +2,8 @@ import { useState, type FormEvent } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi } from "@/lib/centres-api";
-import { Field, inputClass, SectionCard } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { Field, FormattingHint, inputClass, longTextClass, SectionCard } from "../form";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
 function rapportForm({ titre, description }: { titre: string; description: string }) {
@@ -57,9 +57,9 @@ export function RapportSection(props: SectionProps) {
             onChange={(e) => draft.update({ ...draft.value, titre: e.target.value })}
           />
         </Field>
-        <Field label="Description" error={errors.rapport_description}>
+        <Field label="Description" error={errors.rapport_description} hint={editable ? <FormattingHint inline /> : undefined}>
           <textarea
-            className={`${inputClass} min-h-28`}
+            className={longTextClass}
             disabled={!editable}
             value={description}
             placeholder="Présentez brièvement le contenu du rapport…"
@@ -94,11 +94,10 @@ export function RapportSection(props: SectionProps) {
           </Field>
         ) : null}
         {editable ? (
-          <>
-            <SaveStatus save={draft} attachmentPending={Boolean(file || supprimer)} />
+          <DraftFooter save={draft} attachmentPending={Boolean(file || supprimer)}>
+            {(file || supprimer) && <Button type="button" variant="outline" disabled={draft.busy} onClick={() => { setFile(null); setSupprimer(false); }}>Annuler la modification du fichier</Button>}
             <Button type="submit" disabled={draft.busy}>Enregistrer</Button>
-            {(file || supprimer) && <Button className="ml-2" type="button" variant="outline" disabled={draft.busy} onClick={() => { setFile(null); setSupprimer(false); }}>Annuler la modification du fichier</Button>}
-          </>
+          </DraftFooter>
         ) : null}
       </form>
     </SectionCard>

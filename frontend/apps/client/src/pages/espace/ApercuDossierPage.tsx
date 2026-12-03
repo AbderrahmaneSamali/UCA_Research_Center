@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Send, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Eye, Send, X } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,21 +58,51 @@ export default function ApercuDossierPage() {
     }
   }
 
+  const notices = [
+    data && !data.visible ? "Le centre est actuellement masqué sur le site." : null,
+    data && !data.completude.peut_soumettre ? "Des informations obligatoires restent à compléter dans le dossier." : null,
+    pending ? "Une section contient une saisie en attente. Revenez au dossier pour l’enregistrer." : null,
+  ].filter((notice): notice is string => Boolean(notice));
+
   return (
     <SiteLayout>
-      <section aria-labelledby="titre-apercu" className="border-b border-amber-200 bg-amber-50">
-        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:px-6 lg:grid-cols-[1fr_auto]">
-          <div>
-            <h2 id="titre-apercu" className="font-heading text-xl font-semibold">Aperçu de la page publique</h2>
-            <p className="mt-1 text-sm">Cet aperçu est privé. Le contenu affiché, y compris les médias ajoutés au dossier, sera visible après validation si le centre est affiché sur le site.</p>
-            <p className="mt-1 text-sm">Les adresses courriel et les CV des membres restent dans le dossier de gestion. Les annonces suivent leur propre publication.</p>
-            {data && !data.visible && <p className="mt-2 text-sm font-medium">Le centre est actuellement masqué sur le site.</p>}
-            {data && !data.completude.peut_soumettre && <p className="mt-2 text-sm font-medium">Des informations obligatoires restent à compléter dans le dossier.</p>}
-            {pending && <p className="mt-2 text-sm font-medium">Une section contient une saisie en attente. Revenez au dossier pour l’enregistrer.</p>}
-            {submitted && <p role="status" className="mt-2 text-sm font-medium text-emerald-800">Fiche envoyée pour validation.</p>}
-            {message && <p role="alert" className="mt-2 rounded-md bg-white p-2 text-sm text-red-800">{message}</p>}
+      <section aria-labelledby="titre-apercu" className="border-b border-amber-200 bg-amber-50/80">
+        <div className="page-container grid gap-x-8 gap-y-4 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-amber-900">
+              <Eye className="size-3.5" aria-hidden="true" /> Aperçu privé
+            </p>
+            <h2 id="titre-apercu" className="mt-1.5 font-heading text-xl font-semibold tracking-tight text-[var(--ink)]">
+              Aperçu de la page publique
+            </h2>
+            <p className="mt-1.5 max-w-[70ch] text-sm leading-relaxed text-[var(--ink-soft)]">
+              Le contenu affiché, y compris les médias ajoutés au dossier, sera visible après validation si le centre est affiché sur le site.
+              Les adresses courriel et les CV des membres restent dans le dossier de gestion. Les annonces suivent leur propre publication.
+              Les sections encore vides sont signalées ici et n’apparaîtront pas sur la page publique.
+            </p>
+            {notices.length > 0 || submitted || message ? (
+              <ul className="mt-3 space-y-1.5 text-sm">
+                {notices.map((notice) => (
+                  <li key={notice} className="flex gap-2 font-medium text-amber-900">
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    {notice}
+                  </li>
+                ))}
+                {submitted ? (
+                  <li role="status" className="flex gap-2 font-medium text-emerald-800">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    Fiche envoyée pour validation.
+                  </li>
+                ) : null}
+                {message ? (
+                  <li role="alert" className="rounded-md border border-red-200 bg-white px-3 py-2 text-red-800">
+                    {message}
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
           </div>
-          <div className="flex flex-wrap items-start gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
             {separateTab ? (
               <Button variant="outline" onClick={() => {
                 window.close();
@@ -93,11 +123,11 @@ export default function ApercuDossierPage() {
       </section>
       {preview.isError ? (
         <main className="page-container section-space">
-          <p role="alert">{preview.error.message}</p>
-          <Button variant="outline" onClick={() => void preview.refetch()}>Réessayer</Button>
+          <p role="alert" className="text-[var(--ink-soft)]">{preview.error.message}</p>
+          <Button className="mt-4" variant="outline" onClick={() => void preview.refetch()}>Réessayer</Button>
         </main>
-      ) : data ? <CenterDetailContent center={data.data} /> : (
-        <main className="page-container section-space"><p role="status">Chargement de l’aperçu…</p></main>
+      ) : data ? <CenterDetailContent center={data.data} mode="preview" /> : (
+        <main className="page-container section-space"><p role="status" className="text-[var(--muted-ink)]">Chargement de l’aperçu…</p></main>
       )}
     </SiteLayout>
   );

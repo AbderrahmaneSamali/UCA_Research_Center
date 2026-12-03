@@ -5,7 +5,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicAnnonces, usePublicCentres } from "../../hooks/usePublicData";
-import { formatDate, paragraphes, publicApi, TYPES_ANNONCE, type AnnoncePublique, type TypeAnnonce } from "../../lib/centres-api";
+import { RichText } from "../../components/research/RichText";
+import { formatDate, publicApi, TYPES_ANNONCE, type AnnoncePublique, type TypeAnnonce } from "../../lib/centres-api";
 
 function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: AnnoncePublique) => void }) {
   return (
@@ -20,7 +21,7 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
           <span>{story.type_label}</span>
           {story.date_evenement ? (
             <span>
-              <CalendarDays size={12} aria-hidden="true" /> {formatDate(story.date_evenement)}
+              <CalendarDays size={13} aria-hidden="true" /> {formatDate(story.date_evenement)}
             </span>
           ) : null}
         </div>
@@ -94,11 +95,11 @@ export default function NewsPage() {
     <SiteLayout>
       <main className="page-enter">
         <section className="interior-hero interior-hero--journal page-container">
-          <div className="breadcrumbs" aria-label="Fil d’Ariane">
+          <nav className="breadcrumbs" aria-label="Fil d’Ariane">
             <Link to="/">Accueil</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Actualités</span>
-          </div>
+          </nav>
           <div className="interior-hero__body">
             <div>
               <span className="eyebrow eyebrow--with-rule">Actualités des centres</span>
@@ -147,7 +148,7 @@ export default function NewsPage() {
               {isLoading && page === 1 ? "Chargement…" : `${total} annonce${total > 1 ? "s" : ""}`}
             </p>
           </div>
-          {error ? <p className="result-count">Impossible de charger les annonces : {(error as Error).message}</p> : null}
+          {error ? <p className="result-count" role="alert">Impossible de charger les annonces : {(error as Error).message}</p> : null}
           {cumul.length > 0 ? (
             <div className="story-grid">
               {cumul.map((story) => (
@@ -219,20 +220,25 @@ export default function NewsPage() {
                 </p>
               ) : null}
               {active.resume ? <p className="story-dialog__summary">{active.resume}</p> : null}
-              <div className="story-dialog__body">
-                {paragraphes(active.description).map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-              {active.lien_externe ? (
-                <a className="text-link" href={active.lien_externe} target="_blank" rel="noreferrer">
-                  En savoir plus <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
+              {active.description && active.description.trim() ? (
+                <div className="story-dialog__body">
+                  <RichText text={active.description} />
+                </div>
               ) : null}
-              {active.centre ? (
-                <Link className="text-link" to={`/centres/${active.centre.slug}`} onClick={closeDialog}>
-                  Découvrir le centre {active.centre.acronyme ?? active.centre.nom} <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+              {active.lien_externe || active.centre ? (
+                <div className="story-dialog__links">
+                  {active.lien_externe ? (
+                    <a className="text-link" href={active.lien_externe} target="_blank" rel="noopener noreferrer">
+                      En savoir plus <ArrowUpRight size={16} aria-hidden="true" />
+                      <span className="sr-only"> (nouvel onglet)</span>
+                    </a>
+                  ) : null}
+                  {active.centre ? (
+                    <Link className="text-link" to={`/centres/${active.centre.slug}`} onClick={closeDialog}>
+                      Découvrir le centre {active.centre.acronyme ?? active.centre.nom} <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  ) : null}
+                </div>
               ) : null}
             </article>
           ) : null}

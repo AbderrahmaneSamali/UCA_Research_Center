@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { apiUrl } from "@/lib/api-base";
 import { espaceApi, type CentreEdition } from "@/lib/centres-api";
 import { ConfirmAction } from "../dialogs";
-import { Field, inputClass, SectionCard } from "../form";
+import { Field, FormFooter, inputClass, SectionCard } from "../form";
 
 type Props = {
   centre: CentreEdition;
@@ -84,14 +84,13 @@ export function LogoSection({ centre, editable, busy, error, onPendingChange, sa
               )}
             </div>
           )}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy || !pending}>{busy && pending ? "Enregistrement…" : "Enregistrer le logo"}</Button>
-            {pending && <Button type="button" variant="outline" disabled={busy} onClick={reset}>Annuler les modifications</Button>}
+          <FormFooter status={<span role="status">{status || (pending ? "Modifications du logo en attente." : "")}</span>}>
             {logo && <ConfirmAction title="Retirer le logo du dossier ?" destructive confirmLabel="Retirer le logo"
               description="Le logo de la version publiée reste en ligne jusqu’à la prochaine validation."
-              trigger={<Button type="button" variant="ghost" disabled={busy}>Retirer le logo</Button>} onConfirm={remove} />}
-          </div>
-          <p role="status" className="text-sm text-muted-foreground">{status || (pending ? "Modifications du logo en attente." : "")}</p>
+              trigger={<Button type="button" variant="ghost" className="text-red-700 hover:text-red-800" disabled={busy}>Retirer le logo</Button>} onConfirm={remove} />}
+            {pending && <Button type="button" variant="outline" disabled={busy} onClick={reset}>Annuler les modifications</Button>}
+            <Button type="submit" disabled={busy || !pending}>{busy && pending ? "Enregistrement…" : "Enregistrer le logo"}</Button>
+          </FormFooter>
         </form>
       )}
     </SectionCard>

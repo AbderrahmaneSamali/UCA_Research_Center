@@ -38,11 +38,11 @@ export default function CentersPage() {
     <SiteLayout>
       <main className="page-enter">
         <section className="interior-hero page-container">
-          <div className="breadcrumbs" aria-label="Fil d’Ariane">
+          <nav className="breadcrumbs" aria-label="Fil d’Ariane">
             <Link to="/">Accueil</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Les centres</span>
-          </div>
+          </nav>
           <div className="interior-hero__body">
             <div>
               <span className="eyebrow eyebrow--with-rule">La recherche, en clair</span>
@@ -75,19 +75,20 @@ export default function CentersPage() {
               ) : null}
             </label>
             {quickTerms.length > 0 ? (
-            <div className="quick-searches" aria-label="Suggestions de recherche">
-              <span className="eyebrow">Explorer par thème</span>
-              {quickTerms.map((term) => (
-                <button
-                  className="quick-search"
-                  type="button"
-                  key={term}
-                  onClick={() => setQuery(term)}
-                >
-                  {term}
-                </button>
-              ))}
-            </div>
+              <div className="quick-searches" role="group" aria-label="Suggestions de recherche">
+                <span className="eyebrow">Explorer par thème</span>
+                {quickTerms.map((term) => (
+                  <button
+                    className="quick-search"
+                    type="button"
+                    key={term}
+                    aria-pressed={query === term}
+                    onClick={() => setQuery(term)}
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
             ) : null}
           </div>
         </section>
@@ -106,14 +107,14 @@ export default function CentersPage() {
             </p>
           </div>
 
-          {isLoading ? <p className="result-count">Chargement…</p> : null}
-          {error ? <p className="result-count">Impossible de charger les centres : {(error as Error).message}</p> : null}
+          {isLoading ? <p className="result-count" role="status">Chargement des centres…</p> : null}
+          {error ? <p className="result-count" role="alert">Impossible de charger les centres : {(error as Error).message}</p> : null}
           {filteredCenters.length > 0 ? (
             <div className="center-card-grid center-card-grid--directory">
               {filteredCenters.map((center, index) => (
                 <CenterCard
                   center={center}
-                  index={`0${index + 1}`}
+                  index={String(index + 1).padStart(2, "0")}
                   key={center.slug}
                 />
               ))}

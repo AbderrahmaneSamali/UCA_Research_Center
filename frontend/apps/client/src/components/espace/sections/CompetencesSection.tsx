@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { espaceApi } from "@/lib/centres-api";
-import { Field, inputClass, SectionCard } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { Field, longTextClass, SectionCard } from "../form";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
 const BLOCS = [
@@ -24,7 +24,7 @@ export function CompetencesSection(props: SectionProps) {
       title="6. Compétences et expertises"
       description="Une compétence par ligne : chaque ligne devient un élément de liste sur la page publique."
     >
-      <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
+      <form onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
         <div className="grid gap-5 md:grid-cols-2">
           {BLOCS.map((b) => (
             <Field key={b.key} label={b.label} error={errors[b.key]}>
@@ -32,7 +32,7 @@ export function CompetencesSection(props: SectionProps) {
                 id={b.key}
                 maxLength={6000}
                 aria-invalid={Boolean(errors[b.key])}
-                className={`${inputClass} min-h-36`}
+                className={longTextClass}
                 disabled={!editable}
                 value={form[b.key]}
                 onChange={(e) => setForm({ ...form, [b.key]: e.target.value })}
@@ -41,7 +41,7 @@ export function CompetencesSection(props: SectionProps) {
           ))}
         </div>
         {editable ? (
-          <><SaveStatus save={draft} /><Button type="submit" disabled={busy}>Enregistrer</Button></>
+          <DraftFooter save={draft}><Button type="submit" disabled={busy}>Enregistrer</Button></DraftFooter>
         ) : null}
       </form>
     </SectionCard>

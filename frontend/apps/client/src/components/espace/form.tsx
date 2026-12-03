@@ -5,8 +5,12 @@ import { LaravelApiError } from "@/lib/api";
 import { compterMots, STATUTS_CENTRE, type StatutCentre } from "@/lib/centres-api";
 import { cn } from "@/lib/utils";
 
+/* 16px on phones avoids the iOS zoom-on-focus; 14px from `sm` up. */
 export const inputClass =
-  "w-full rounded-md border border-input bg-white px-3 py-2 text-sm text-foreground shadow-xs outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
+  "w-full min-h-10 rounded-md border border-input bg-white px-3 py-2 text-base text-foreground shadow-xs outline-none transition placeholder:text-[var(--subtle-ink)] focus:border-ring focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground aria-[invalid=true]:border-red-600 sm:text-sm";
+
+/** Textareas meant for long writing (présentation, projet, descriptions). */
+export const longTextClass = `${inputClass} min-h-40 resize-y leading-relaxed sm:text-[0.9375rem]`;
 
 export function Field({
   label,
@@ -25,22 +29,30 @@ export function Field({
 }) {
   return (
     <label className={cn("block space-y-1.5", className)}>
-      <span className="text-sm font-medium text-foreground">
+      <span className="block text-sm font-medium text-[var(--ink)]">
         {label}
-        {required ? <span className="ml-0.5 text-[var(--clay)]">*</span> : null}
+        {required ? (
+          <span className="ml-0.5 text-[var(--accent-ink)]" aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </span>
       {children}
-      {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
-      {error ? <span className="block text-xs font-medium text-red-700">{error}</span> : null}
+      {hint ? <span className="block text-xs leading-relaxed text-muted-foreground">{hint}</span> : null}
+      {error ? <FieldError>{error}</FieldError> : null}
     </label>
   );
 }
 
+export function FieldError({ children }: { children: ReactNode }) {
+  return <span className="block text-xs font-medium text-red-700">{children}</span>;
+}
+
 export function Consigne({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-lg border border-[var(--soft-line)] bg-[var(--secondary)]/60 p-3 text-sm text-[var(--muted-ink)]">
+    <div className="flex gap-3 rounded-lg border border-[var(--soft-line)] bg-[var(--secondary)]/60 p-3 text-sm leading-relaxed text-[var(--muted-ink)]">
       <Info className="mt-0.5 size-4 shrink-0 text-[var(--deep-clay)]" aria-hidden="true" />
-      <div className="space-y-1">{children}</div>
+      <div className="min-w-0 space-y-1">{children}</div>
     </div>
   );
 }
@@ -50,12 +62,51 @@ export function WordCounter({ text, min, max }: { text: string | null | undefine
   const tooLong = max !== undefined && n > max;
   const tooShort = min !== undefined && n > 0 && n < min;
   return (
-    <span className={cn("block text-right text-xs", tooLong || tooShort ? "text-amber-700" : "text-muted-foreground")}>
+    <span
+      className={cn(
+        "block text-right text-xs tabular-nums",
+        tooLong || tooShort ? "font-medium text-amber-800" : "text-muted-foreground",
+      )}
+    >
       {n} mot{n > 1 ? "s" : ""}
       {min !== undefined || max !== undefined
         ? ` · recommandé : ${min !== undefined ? `${min}` : "0"}–${max ?? "∞"}`
         : ""}
     </span>
+  );
+}
+
+/** Explains how plain text typed in a textarea is laid out on the public page. */
+export function FormattingHint({ inline }: { inline?: boolean }) {
+  const text = (
+    <>
+      Une ligne vide sépare deux paragraphes. Une ligne qui commence par « - » ou « 1. » devient un élément de liste.
+      Les adresses https:// deviennent des liens.
+    </>
+  );
+  if (inline) return text;
+  return (
+    <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground">
+      <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+      <span>
+        <span className="font-medium text-[var(--ink)]">Mise en forme sur la page publique : </span>
+        {text}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * Save bar shared by every section form: status on the left, actions on the
+ * right. It sticks to the bottom of the viewport while the form is longer
+ * than the screen, so the save button is always reachable.
+ */
+export function FormFooter({ status, children }: { status?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-b-xl border-t border-[var(--line)] bg-[var(--surface)]/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:-mb-6 sm:px-6">
+      <div className="min-w-0 flex-1 text-sm text-muted-foreground">{status}</div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    </div>
   );
 }
 

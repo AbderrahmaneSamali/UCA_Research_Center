@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { FormFooter } from "../form";
 import { LaravelApiError } from "@/lib/api";
 import { espaceApi, type CentreEdition, type SectionEnregistree } from "@/lib/centres-api";
 import type { SectionProps } from "./types";
@@ -168,31 +169,54 @@ export function useSectionDraft<T>(
   return { value: draft.value, update, flush, busy, lastSaved, failure, dirty: draft.dirty, reload, saveAttachment };
 }
 
-export function SaveStatus({ save, attachmentPending }: {
-  save: Pick<ReturnType<typeof useSectionDraft>, "busy" | "dirty" | "lastSaved" | "failure" | "reload">;
+type SaveState = Pick<ReturnType<typeof useSectionDraft>, "busy" | "dirty" | "lastSaved" | "failure" | "reload">;
+
+function statusLabel(save: SaveState) {
+  if (save.busy) return "Enregistrement…";
+  if (save.dirty) return "Modifications en attente";
+  if (save.lastSaved) {
+    return `Enregistré à ${save.lastSaved.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+  }
+  return "Enregistrement automatique activé";
+}
+
+/** Save bar of an autosaved section: failure message, status, actions. */
+export function DraftFooter({ save, attachmentPending, children }: {
+  save: SaveState;
   attachmentPending?: boolean;
+  children: ReactNode;
 }) {
+  const tone = save.failure ? "bg-amber-500" : save.busy || save.dirty || attachmentPending ? "bg-[var(--ochre)]" : "bg-emerald-600";
   return (
-    <div className="space-y-2 text-sm">
-      <div role="status" aria-live="polite" className="text-muted-foreground">
-        {save.busy ? "Enregistrement…" : save.dirty ? "Modifications en attente" : save.lastSaved
-          ? `Enregistré à ${save.lastSaved.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
-          : "Enregistrement automatique activé"}
-      </div>
-      {attachmentPending ? <p>Pièce jointe en attente. Utilisez le bouton Enregistrer avant de quitter la section.</p> : null}
+    <>
       {save.failure ? (
-        <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-950">
-          <p>{save.failure.message}</p>
+        <div role="alert" className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+          <p className="font-medium">{save.failure.message}</p>
           {save.failure.conflict ? (
             <>
-              <p className="my-2">Copiez votre texte si vous souhaitez le reprendre. Recharger remplace votre saisie par la version enregistrée.</p>
-              <Button type="button" variant="outline" size="sm" disabled={save.busy} onClick={() => void save.reload()}>
+              <p className="mt-1">Copiez votre texte si vous souhaitez le reprendre. Recharger remplace votre saisie par la version enregistrée.</p>
+              <Button className="mt-3" type="button" variant="outline" size="sm" disabled={save.busy} onClick={() => void save.reload()}>
                 Abandonner ma saisie et recharger
               </Button>
             </>
           ) : <p className="mt-1">Utilisez le bouton Enregistrer pour réessayer.</p>}
         </div>
       ) : null}
-    </div>
+      <FormFooter
+        status={
+          <span className="flex flex-col gap-0.5">
+            <span role="status" aria-live="polite" className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${tone}`} />
+              {statusLabel(save)}
+            </span>
+            {attachmentPending ? (
+              <span className="text-xs text-amber-800">Pièce jointe en attente : enregistrez avant de quitter la section.</span>
+            ) : null}
+          </span>
+        }
+      >
+        {children}
+      </FormFooter>
+    </>
   );
 }

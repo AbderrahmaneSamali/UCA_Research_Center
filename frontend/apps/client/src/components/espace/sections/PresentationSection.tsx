@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { compterMots, espaceApi } from "@/lib/centres-api";
-import { Consigne, Field, inputClass, SectionCard, WordCounter } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { Consigne, Field, FieldError, FormattingHint, inputClass, longTextClass, SectionCard, WordCounter } from "../form";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
 const ZONES = [
@@ -79,48 +79,50 @@ export function PresentationSection(props: SectionProps) {
         </span>
       }
     >
-      <form className="space-y-6" onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
-        <Field label="Nom du Centre" required error={errors.nom}>
-          <input
-            className={inputClass}
-            required
-            maxLength={255}
-            disabled={!editable}
-            value={form.nom}
-            placeholder="Ex. : Centre de Recherche en …"
-            onChange={(e) => setForm({ ...form, nom: e.target.value })}
-          />
-        </Field>
-
-        {ZONES.map((zone) => (
-          <div key={zone.key} className="space-y-2">
-            <p className="text-sm font-semibold text-[var(--ink)]">{zone.label}</p>
-            <Consigne>
-              <p className="font-medium text-[var(--ink)]">{zone.title}</p>
-              <ul className="list-disc space-y-0.5 pl-5">
-                {zone.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </Consigne>
-            <textarea
-              id={zone.key}
-              maxLength={8000}
-              className={`${inputClass} min-h-32`}
-              aria-label={zone.label}
-              aria-invalid={Boolean(errors[zone.key])}
+      <form onSubmit={(event) => { event.preventDefault(); void draft.flush(); }}>
+        {editable ? <FormattingHint /> : null}
+        <div className="mt-5 space-y-8">
+          <Field label="Nom du Centre" required error={errors.nom}>
+            <input
+              className={inputClass}
+              required
+              maxLength={255}
               disabled={!editable}
-              value={form[zone.key]}
-              placeholder="Rédigez ici en couvrant les points listés ci-dessus…"
-              onChange={(e) => setForm({ ...form, [zone.key]: e.target.value })}
+              value={form.nom}
+              placeholder="Ex. : Centre de Recherche en …"
+              onChange={(e) => setForm({ ...form, nom: e.target.value })}
             />
-            <WordCounter text={form[zone.key]} />
-            {errors[zone.key] ? <p className="text-xs text-red-700">{errors[zone.key]}</p> : null}
-          </div>
-        ))}
+          </Field>
+
+          {ZONES.map((zone) => (
+            <div key={zone.key} className="space-y-2">
+              <label htmlFor={zone.key} className="block text-sm font-semibold text-[var(--ink)]">{zone.label}</label>
+              <Consigne>
+                <p className="font-medium text-[var(--ink)]">{zone.title}</p>
+                <ul className="list-disc space-y-0.5 pl-5">
+                  {zone.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </Consigne>
+              <textarea
+                id={zone.key}
+                maxLength={8000}
+                className={longTextClass}
+                aria-invalid={Boolean(errors[zone.key])}
+                disabled={!editable}
+                value={form[zone.key]}
+                placeholder="Rédigez ici en couvrant les points listés ci-dessus…"
+                onChange={(e) => setForm({ ...form, [zone.key]: e.target.value })}
+              />
+              <WordCounter text={form[zone.key]} />
+              {errors[zone.key] ? <FieldError>{errors[zone.key]}</FieldError> : null}
+            </div>
+          ))}
+        </div>
 
         {editable ? (
-          <><SaveStatus save={draft} /><Button type="submit" disabled={busy}>Enregistrer la présentation</Button></>
+          <DraftFooter save={draft}><Button type="submit" disabled={busy}>Enregistrer la présentation</Button></DraftFooter>
         ) : null}
       </form>
     </SectionCard>

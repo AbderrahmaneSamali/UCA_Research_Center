@@ -12,7 +12,7 @@ import {
   type TypeAnnonce,
 } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
-import { EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
+import { EmptyState, Field, FormattingHint, inputClass, longTextClass, notifyError, SectionCard, useFieldErrors } from "../form";
 
 type AnnonceForm = {
   type: TypeAnnonce;
@@ -228,8 +228,8 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
           <Field label="Chapeau (résumé court)" hint={`${form.resume.length}/500`} error={errors.resume} className="sm:col-span-2">
             <textarea className={`${inputClass} min-h-16`} maxLength={500} value={form.resume} onChange={set("resume")} />
           </Field>
-          <Field label="Description" hint="Séparez les paragraphes par une ligne vide." error={errors.description} className="sm:col-span-2">
-            <textarea className={`${inputClass} min-h-40`} value={form.description} placeholder="Décrivez l’actualité…" onChange={set("description")} />
+          <Field label="Description" hint={<FormattingHint inline />} error={errors.description} className="sm:col-span-2">
+            <textarea className={longTextClass} value={form.description} placeholder="Décrivez l’actualité…" onChange={set("description")} />
           </Field>
           <Field label="Lieu" error={errors.lieu}>
             <input className={inputClass} value={form.lieu} onChange={set("lieu")} />

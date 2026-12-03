@@ -2,7 +2,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, TYPES_PARTENARIAT, type TypePartenariat } from "@/lib/centres-api";
 import { EmptyState, inputClass, SectionCard } from "../form";
-import { SaveStatus, useSectionDraft } from "./useSectionDraft";
+import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
 type Ligne = { key: string; type: TypePartenariat; contenu: string };
@@ -76,10 +76,10 @@ export function PartenariatsSection(props: SectionProps) {
             </div>
           );
         })}
-        {editable ? (
-          <><SaveStatus save={draft} /><Button type="button" onClick={() => void draft.flush()} disabled={busy}>Enregistrer les partenariats</Button></>
-        ) : null}
       </div>
+      {editable ? (
+        <DraftFooter save={draft}><Button type="button" onClick={() => void draft.flush()} disabled={busy}>Enregistrer les partenariats</Button></DraftFooter>
+      ) : null}
     </SectionCard>
   );
 }
