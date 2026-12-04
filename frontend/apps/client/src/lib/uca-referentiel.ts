@@ -51,7 +51,7 @@ export const ETABLISSEMENTS: GroupeReferentiel[] = [
       { value: "Faculté des Sciences Semlalia Marrakech", detail: "FSSM", alias: ["FSSM", "Faculté des Sciences Semlalia", "FSS Marrakech"] },
       { value: "Faculté des Sciences et Techniques Marrakech", detail: "FSTG", alias: ["FST Marrakech", "FSTG", "FSTG Marrakech", "FST Guéliz"] },
       { value: "Faculté des Lettres et des Sciences Humaines Marrakech", detail: "FLSH", alias: ["FLSH", "FLSH Marrakech"] },
-      { value: "Faculté des Sciences Juridiques et Politiques Marrakech", detail: "FSJP", alias: ["FSJP Marrakech", "FSJES Marrakech", "FSJES"] },
+      { value: "Faculté des Sciences Juridiques et Politiques Marrakech", detail: "FSJP", alias: ["FSJP Marrakech", "FSJPM"] },
       { value: "Faculté d’Économie et de Gestion Marrakech", detail: "FEG", alias: ["FEG Marrakech", "FEGM"] },
       { value: "Faculté de Médecine et de Pharmacie Marrakech", detail: "FMPM", alias: ["FMPM", "FMP Marrakech"] },
       { value: "Faculté de Langue Arabe Marrakech", detail: "FLAM", alias: ["FLAM", "FLA Marrakech"] },

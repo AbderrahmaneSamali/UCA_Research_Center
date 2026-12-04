@@ -6,7 +6,7 @@ Le dépôt réunit le frontend React de `front_Centres_partage.zip` et l’API L
 
 ## Démarrage local
 
-Démarrer Docker, ouvrir un terminal dans ce dossier et exécuter `./setup.ps1 -Demo` (Windows) ou `./setup.sh --demo` (Linux, macOS). Omettre l’option de démonstration pour créer uniquement le premier compte administrateur. Le script crée `.env` à partir de `.env.example` au premier démarrage, en générant ses secrets, puis conserve ce fichier aux démarrages suivants. Il se termine par `php artisan centres:verifier`, qui signale ce qui reste à configurer.
+Démarrer Docker, ouvrir un terminal dans ce dossier et exécuter `./setup.ps1 -Local` (Windows) ou `./setup.sh --local` (Linux, macOS) pour un essai sur cet ordinateur. Le script crée le premier compte administrateur, puis les centres thématiques de l’Université et les comptes de leurs coordonnateurs (`CentresUcaSeeder`, voir plus bas). Il crée `.env` à partir de `.env.example` au premier démarrage, en générant ses secrets, puis conserve ce fichier aux démarrages suivants. Il se termine par `php artisan centres:verifier`, qui signale ce qui reste à configurer.
 
 | Espace | Adresse locale |
 | --- | --- |
@@ -15,9 +15,17 @@ Démarrer Docker, ouvrir un terminal dans ce dossier et exécuter `./setup.ps1 -
 | Espace responsable | http://127.0.0.1:3200/espace-centre |
 | Courriels de test | http://127.0.0.1:8026/ |
 
-Le premier compte est `admin.demo@uca.ac.ma`. Son mot de passe initial est la valeur de `UCA_ADMIN_PASSWORD` dans `.env`. Depuis **Administration → Comptes**, créer un responsable et lui attribuer un centre. Il reçoit par e-mail son adresse de connexion et un mot de passe robuste, généré une seule fois. Il peut ensuite le changer depuis **Mon compte**, ou le réinitialiser avec « Mot de passe oublié ». Un compte déjà actif à qui l’on confie un nouveau centre, depuis **Comptes** ou depuis la fiche du centre, reçoit un e-mail qui le lui annonce, sans mot de passe. Un administrateur peut aussi être responsable de centres : il les retrouve sous **Mes centres**. Pour un doctorant, seuls le nom et le prénom sont obligatoires. La page **Administration → Liens** regroupe par rubrique les adresses des pages principales (connexion, mot de passe oublié, site public, administration, espace responsable) : on peut les copier, les ouvrir, les réordonner, en ajouter d’autres, et rétablir celles qui ont été supprimées.
+Le premier compte est `admin.demo@uca.ac.ma`. Son mot de passe initial est la valeur de `UCA_ADMIN_PASSWORD` dans `.env`. Depuis **Administration → Comptes**, créer un responsable et lui attribuer un centre. Il reçoit par e-mail son adresse de connexion et un mot de passe robuste, généré une seule fois ; la case « Envoyer les identifiants par e-mail maintenant » permet de créer le compte sans rien envoyer. Les comptes encore sans mot de passe reçoivent leurs identifiants depuis la même page, un par un (« Envoyer les identifiants » sur la ligne du compte) ou en groupe (bouton « Envoyer les identifiants (N) » en haut de la page, qui liste les comptes à cocher). Il peut ensuite le changer depuis **Mon compte**, ou le réinitialiser avec « Mot de passe oublié ». Un compte déjà actif à qui l’on confie un nouveau centre, depuis **Comptes** ou depuis la fiche du centre, reçoit un e-mail qui le lui annonce, sans mot de passe. Un administrateur peut aussi être responsable de centres : il les retrouve sous **Mes centres**. Pour un doctorant, seuls le nom et le prénom sont obligatoires. La page **Administration → Liens** regroupe par rubrique les adresses des pages principales (connexion, mot de passe oublié, site public, administration, espace responsable) : on peut les copier, les ouvrir, les réordonner, en ajouter d’autres, et rétablir celles qui ont été supprimées.
 
-Si l’instance a été vérifiée avec le compte `responsable.demo@uca.ac.ma`, son mot de passe de démonstration se trouve dans `UCA_RESPONSABLE_PASSWORD` dans le même fichier.
+## Centres et coordonnateurs
+
+`backend/database/seeders/data/centres-uca.json` contient les quinze centres thématiques de l’Université et leurs coordonnateurs. `php artisan db:seed --class=CentresUcaSeeder --force` :
+
+- crée chaque centre manquant et un compte responsable pour son coordonnateur, **sans mot de passe et sans e-mail** : l’administration envoie les identifiants quand elle le décide ;
+- remplit et publie les fiches reprises de l’ancien portail (Eau, Ressources naturelles et développement durable, Mer et littoral, D2T-M) et celle du CRIA (projet scientifique 2026–2030) ; les autres centres restent en brouillon, à compléter par leur responsable ;
+- supprime les centres, annonces et comptes de démonstration des versions précédentes.
+
+Il peut être relancé : une fiche qu’un responsable a pu modifier n’est jamais remplacée, et un compte existant garde son mot de passe. Le coordonnateur du centre « Sahara » n’a pas d’adresse `@uca.ac.ma` : son compte est à créer à la main.
 
 Les e-mails partent par le serveur SMTP défini dans `.env` (`UCA_SMTP_HOST`, `UCA_SMTP_PORT`, `UCA_SMTP_USER`, `UCA_SMTP_PASSWORD`, `UCA_MAIL_FROM`, `UCA_MAIL_FROM_NAME`). Sans ces variables, ils sont capturés par Mailpit. Seules les adresses `@uca.ac.ma` peuvent avoir un compte, et aucun e-mail ne part vers une autre adresse. Les liens des e-mails pointent vers `UCA_PUBLIC_URL` : à définir avec l’adresse publique lors du déploiement, sinon ils pointent vers `http://127.0.0.1`.
 

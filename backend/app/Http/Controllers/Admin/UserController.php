@@ -42,6 +42,8 @@ class UserController extends Controller
     /**
      * Création d'un compte : aucun mot de passe n'est saisi par l'admin, un
      * mot de passe sûr est généré et envoyé à la personne avec son adresse.
+     * Avec envoyer_acces = false, le compte est créé sans rien envoyer : les
+     * identifiants partiront plus tard, avec « Envoyer les identifiants ».
      */
     public function store(Request $request): JsonResponse
     {
@@ -54,6 +56,7 @@ class UserController extends Controller
             'role' => ['required', Rule::in(['admin', 'responsable'])],
             'centre_ids' => ['nullable', 'array'],
             'centre_ids.*' => ['integer', 'exists:centres,id'],
+            'envoyer_acces' => ['sometimes', 'boolean'],
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -69,6 +72,13 @@ class UserController extends Controller
 
             return $user;
         });
+
+        if (! ($data['envoyer_acces'] ?? true)) {
+            return response()->json([
+                'message' => 'Compte créé. Aucun e-mail n’a été envoyé : utilisez « Envoyer les identifiants » quand vous serez prêt.',
+                'data' => UserPayload::make($user->fresh()),
+            ], 201);
+        }
 
         try {
             $user->envoyerAcces();
@@ -153,6 +163,54 @@ class UserController extends Controller
             'message' => 'Identifiants envoyés à '.$user->email.'.',
             'data' => UserPayload::make($user->fresh()),
         ]);
+    }
+
+    /**
+     * Envoie leurs identifiants à plusieurs comptes d'un coup. Seuls les
+     * comptes actifs encore sans mot de passe reçoivent un e-mail ; les
+     * autres sont ignorés. Un envoi qui échoue n'empêche pas les suivants.
+     */
+    public function envoyerAccesGroupe(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'user_ids' => ['required', 'array', 'min:1', 'max:200'],
+            'user_ids.*' => ['integer', 'distinct', 'exists:users,id'],
+        ]);
+
+        @set_time_limit(600);
+
+        $envoyes = [];
+        $echecs = [];
+        $ignores = [];
+        foreach (User::whereIn('id', $data['user_ids'])->orderBy('name')->get() as $user) {
+            if (! $user->is_active || $user->hasPassword()) {
+                $ignores[] = $user->email;
+
+                continue;
+            }
+            try {
+                $user->envoyerAcces();
+                $envoyes[] = $user->email;
+            } catch (\Throwable $e) {
+                report($e);
+                $echecs[] = $user->email;
+            }
+        }
+
+        $message = match (true) {
+            $envoyes === [] && $echecs === [] => 'Aucun e-mail envoyé : ces comptes ont déjà un mot de passe ou sont désactivés.',
+            $echecs === [] => count($envoyes) === 1
+                ? 'Identifiants envoyés à '.$envoyes[0].'.'
+                : 'Identifiants envoyés à '.count($envoyes).' personnes.',
+            default => count($envoyes).' envoi(s) réussi(s), '.count($echecs).' échec(s) : '.implode(', ', $echecs).'. Réessayez pour ces comptes.',
+        };
+
+        return response()->json([
+            'message' => $message,
+            'envoyes' => $envoyes,
+            'echecs' => $echecs,
+            'ignores' => $ignores,
+        ], $envoyes === [] && $echecs !== [] ? 502 : 200);
     }
 
     public function destroy(Request $request, User $user): JsonResponse

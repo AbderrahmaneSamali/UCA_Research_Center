@@ -112,6 +112,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/users/{user}', [UserController::class, 'show']);
     Route::put('/users/{user}', [UserController::class, 'update']);
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
+    Route::post('/users/acces', [UserController::class, 'envoyerAccesGroupe']);
     Route::post('/users/{user}/acces', [UserController::class, 'envoyerAcces']);
 
     Route::get('/centres', [CentreAdminController::class, 'index']);

@@ -10,9 +10,10 @@ import { EmptyState, Field, inputClass, notifyError, useFieldErrors } from "@/co
 import { useCentresAuth } from "@/hooks/useCentresAuth";
 import { nomCourt } from "@/components/research/format";
 import { adminApi, formatDate, type CurrentUser, type Role } from "@/lib/centres-api";
+import { EnvoiIdentifiantsDialog } from "./EnvoiIdentifiantsDialog";
 
-type UserForm = { name: string; email: string; telephone: string; role: Role; centre_ids: number[]; is_active: boolean };
-const vide: UserForm = { name: "", email: "", telephone: "", role: "responsable", centre_ids: [], is_active: true };
+type UserForm = { name: string; email: string; telephone: string; role: Role; centre_ids: number[]; is_active: boolean; envoyer_acces: boolean };
+const vide: UserForm = { name: "", email: "", telephone: "", role: "responsable", centre_ids: [], is_active: true, envoyer_acces: true };
 
 const etats: Record<CurrentUser["etat"], { label: string; cls: string }> = {
   actif: { label: "Actif", cls: "bg-emerald-50 text-emerald-800" },
@@ -29,10 +30,12 @@ export default function AdminComptesPage() {
   const { data: centres } = useQuery({ queryKey: ["admin", "centres", undefined], queryFn: () => adminApi.centres() });
 
   const [editing, setEditing] = useState<CurrentUser | "new" | null>(null);
+  const [envoiGroupe, setEnvoiGroupe] = useState(false);
   const [form, setForm] = useState<UserForm>(vide);
   const [busy, setBusy] = useState(false);
   const { errors, handle, clear } = useFieldErrors();
 
+  const enAttente = (data?.data ?? []).filter((u) => u.etat === "invitation_en_attente");
   const users = (data?.data ?? []).filter(
     (u) =>
       (!role || u.role === role) &&
@@ -54,6 +57,7 @@ export default function AdminComptesPage() {
             role: u.role,
             centre_ids: u.centres.map((c) => c.id),
             is_active: u.is_active,
+            envoyer_acces: false,
           },
     );
   };
@@ -63,13 +67,17 @@ export default function AdminComptesPage() {
     if (!editing) return;
     clear();
     setBusy(true);
+    const { envoyer_acces, ...champs } = form;
     const payload = {
-      ...form,
+      ...champs,
       telephone: form.telephone || null,
       centre_ids: form.centre_ids,
     };
     try {
-      const res = editing === "new" ? await adminApi.createUser(payload) : await adminApi.updateUser(editing.id, payload);
+      const res =
+        editing === "new"
+          ? await adminApi.createUser({ ...payload, envoyer_acces })
+          : await adminApi.updateUser(editing.id, payload);
       toast.success(res.message);
       setEditing(null);
       await refresh();
@@ -94,11 +102,18 @@ export default function AdminComptesPage() {
     <EspaceLayout>
       <PageTitle
         title="Comptes"
-        subtitle="Chaque nouveau compte reçoit par e-mail son adresse de connexion et un mot de passe généré automatiquement."
+        subtitle="Un compte reçoit par e-mail son adresse de connexion et un mot de passe généré automatiquement, au moment que vous choisissez."
         actions={
-          <Button onClick={() => ouvrir("new")}>
-            <UserPlus /> Créer un compte
-          </Button>
+          <>
+            {enAttente.length > 0 ? (
+              <Button variant="outline" onClick={() => setEnvoiGroupe(true)}>
+                <MailPlus /> Envoyer les identifiants ({enAttente.length})
+              </Button>
+            ) : null}
+            <Button onClick={() => ouvrir("new")}>
+              <UserPlus /> Créer un compte
+            </Button>
+          </>
         }
       />
 
@@ -162,9 +177,17 @@ export default function AdminComptesPage() {
                   <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(u.last_login_at, true)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     {u.etat === "invitation_en_attente" ? (
-                      <Button size="sm" variant="ghost" onClick={() => run(() => adminApi.envoyerAcces(u.id))}>
-                        <MailPlus /> Envoyer les identifiants
-                      </Button>
+                      <ConfirmAction
+                        title={`Envoyer ses identifiants à ${u.name} ?`}
+                        description={`Un e-mail part vers ${u.email} avec son adresse de connexion et un mot de passe généré pour ce compte.`}
+                        confirmLabel="Envoyer l’e-mail"
+                        onConfirm={() => run(() => adminApi.envoyerAcces(u.id))}
+                        trigger={
+                          <Button size="sm" variant="ghost">
+                            <MailPlus /> Envoyer les identifiants
+                          </Button>
+                        }
+                      />
                     ) : null}
                     <Button size="icon-sm" variant="ghost" aria-label={`Modifier le compte de ${u.name}`} onClick={() => ouvrir(u)}>
                       <Pencil />
@@ -195,7 +218,7 @@ export default function AdminComptesPage() {
         open={editing !== null}
         onOpenChange={(o) => !o && setEditing(null)}
         title={editing === "new" ? "Créer un compte" : "Modifier le compte"}
-        description={editing === "new" ? "Aucun mot de passe à saisir : un mot de passe sûr est généré et envoyé par e-mail avec l’adresse de connexion." : undefined}
+        description={editing === "new" ? "Aucun mot de passe à saisir : un mot de passe sûr est généré et envoyé par e-mail avec l’adresse de connexion, maintenant ou plus tard." : undefined}
       >
         <form className="space-y-4" onSubmit={save}>
           <Field label="Nom complet" required error={errors.name}>
@@ -251,6 +274,22 @@ export default function AdminComptesPage() {
               {(centres?.data ?? []).length === 0 ? <p className="p-2 text-xs text-muted-foreground">Aucun centre. Créez-en un dans « Centres ».</p> : null}
             </div>
           </fieldset>
+          {editing === "new" ? (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={form.envoyer_acces}
+                onChange={(e) => setForm({ ...form, envoyer_acces: e.target.checked })}
+              />
+              <span>
+                Envoyer les identifiants par e-mail maintenant
+                <span className="block text-xs text-muted-foreground">
+                  Décochez pour créer le compte sans rien envoyer ; vous enverrez les identifiants plus tard, un par un ou en groupe.
+                </span>
+              </span>
+            </label>
+          ) : null}
           {editing !== "new" && editing?.id !== moi?.id ? (
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
@@ -262,11 +301,19 @@ export default function AdminComptesPage() {
               Annuler
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Enregistrement…" : editing === "new" ? "Créer et envoyer les identifiants" : "Enregistrer"}
+              {busy
+                ? "Enregistrement…"
+                : editing === "new"
+                  ? form.envoyer_acces
+                    ? "Créer et envoyer les identifiants"
+                    : "Créer le compte"
+                  : "Enregistrer"}
             </Button>
           </div>
         </form>
       </FormDialog>
+
+      <EnvoiIdentifiantsDialog comptes={enAttente} open={envoiGroupe} onOpenChange={setEnvoiGroupe} onSent={refresh} />
     </EspaceLayout>
   );
 }

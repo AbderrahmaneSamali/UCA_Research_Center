@@ -128,20 +128,7 @@ class CentreAdminController extends Controller
 
     public function destroy(Centre $centre): JsonResponse
     {
-        foreach (MediaCentre::cases() as $media) {
-            $media->supprimerApresCommit($centre->id, $media->fichierCourant($centre));
-            $media->supprimerAnciennePublication($centre, $centre->version_publiee);
-        }
-        Fichiers::supprimerAnciennePublication($centre, $centre->version_publiee);
-        Fichiers::supprimer($centre->image_path);
-        Fichiers::supprimer($centre->rapport_fichier_path);
-        foreach ($centre->membres as $m) {
-            Fichiers::supprimer($m->cv_path);
-        }
-        foreach ($centre->annonces as $a) {
-            Fichiers::supprimer($a->photo_path);
-        }
-        $centre->delete();
+        $centre->supprimerAvecFichiers();
 
         return response()->json(['message' => 'Centre supprimé.']);
     }

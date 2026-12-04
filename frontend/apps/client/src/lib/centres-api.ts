@@ -453,6 +453,8 @@ export type UserPayload = {
   role?: Role;
   is_active?: boolean;
   centre_ids?: number[];
+  /** On creation: false creates the account without sending anything. */
+  envoyer_acces?: boolean;
 };
 
 export const adminApi = {
@@ -467,6 +469,11 @@ export const adminApi = {
   deleteUser: (id: number) => laravelRequest<{ message: string }>(`/admin/users/${id}`, { method: "DELETE" }),
   envoyerAcces: (id: number) =>
     laravelRequest<{ message: string; data: CurrentUser }>(`/admin/users/${id}/acces`, { method: "POST" }),
+  envoyerAccesGroupe: (userIds: number[]) =>
+    laravelRequest<{ message: string; envoyes: string[]; echecs: string[]; ignores: string[] }>("/admin/users/acces", {
+      method: "POST",
+      json: { user_ids: userIds },
+    }),
 
   centres: (params: { statut?: StatutCentre; q?: string } = {}) =>
     laravelRequest<{ data: CentreListeAdmin[] }>("/admin/centres", { query: params }),

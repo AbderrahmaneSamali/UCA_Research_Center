@@ -4,29 +4,26 @@ Git tag `uca-demo-checkpoint`. This snapshot uses the two shared source archives
 
 ## Continue on the existing computer
 
-Open `C:\Users\LENOVO\Desktop\UCA` as the project folder. The existing MySQL data and media live in the Docker Compose volumes. The local `.env` holds the credentials for the demo accounts and the app.
+Open `C:\Users\LENOVO\Desktop\UCA` as the project folder. The existing MySQL data and media live in the Docker Compose volumes. The local `.env` holds the administrator's credentials and the app's settings.
 
 | Entry point | Local URL |
 | --- | --- |
 | Public site | http://127.0.0.1:3200/ |
 | Admin | http://127.0.0.1:3200/admin |
 | Responsable | http://127.0.0.1:3200/espace-centre |
-| Private Oasis demo editor | http://127.0.0.1:3200/espace-centre/7?section=general |
-| Private Oasis demo preview | http://127.0.0.1:3200/espace-centre/7/apercu?section=general |
 | Mailpit | http://127.0.0.1:8026/ |
 
-The demo accounts are `admin.demo@uca.ac.ma` and `responsable.demo@uca.ac.ma`. Their passwords are read from `UCA_ADMIN_PASSWORD` and `UCA_RESPONSABLE_PASSWORD` in the existing local `.env`. The Oasis demo centre, its announcement, logo and video are private drafts.
+The administrator account is `UCA_ADMIN_EMAIL` in `.env`, with the password `UCA_ADMIN_PASSWORD`. The fifteen thematic research centres and their coordinators' responsable accounts come from `CentresUcaSeeder` (see README). Those accounts have no password until an administrator sends their credentials from **Administration → Comptes**.
 
 ## Start from the portable ZIP
 
 Extract the ZIP and open its `uca-centres` folder. With Docker Desktop running, execute these commands in PowerShell:
 
 ```powershell
-./setup.ps1 -Demo
-node demo/create-draft.mjs
+./setup.ps1 -Local
 ```
 
-The setup generates a new local `.env` and initializes the admin account. The second command recreates the fictional Oasis dossier, including its logo, video and draft announcement, and prints its editor URL. It can be opened as the admin. To exercise the responsable workspace on a fresh copy, create a demo responsable from **Administration → Comptes**, assign the Oasis centre, and sign in with the generated password from the email captured by Mailpit. The live database on the original computer is separate from this portable fixture.
+The setup generates a new local `.env`, initializes the admin account and loads the centres and coordinator accounts without sending any email. Leave the SMTP settings empty for a local copy, so that any email sent while testing is captured by Mailpit. The live database on the original computer is separate from this portable copy.
 
 ## Current workflows
 
@@ -49,4 +46,4 @@ The `frontend/apps/server` Hono directory is part of the original frontend scaff
 
 ## Verified at checkpoint
 
-The TypeScript check, 37 frontend tests and 7 Laravel tests against MySQL passed. Browser checks covered autosave, checklist focus, preview in a separate tab, video playback, and the logo colour on desktop and mobile. The private demo remains unpublished. Any hosted deployment and real university email require separate configuration.
+The TypeScript check, 37 frontend tests and 7 Laravel tests against MySQL passed. Browser checks covered autosave, checklist focus, preview in a separate tab, video playback, and the logo colour on desktop and mobile. Any hosted deployment and real university email require separate configuration.

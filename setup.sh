@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Installe ou met à jour le portail (Linux, macOS).
 #   ./setup.sh           installation, ou mise à jour après un changement de code
-#   ./setup.sh --demo    ajoute aussi les centres de démonstration
+#   ./setup.sh --local   essai sur cet ordinateur, sans remplir .env d’abord
 # Le script peut être relancé autant de fois que nécessaire : il conserve .env,
 # la base de données et les fichiers déposés.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-demo=0
+local=0
 for arg in "$@"; do
   case "$arg" in
-    --demo) demo=1 ;;
+    --local) local=1 ;;
     -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
     *) echo "Option inconnue : $arg (voir ./setup.sh --help)" >&2; exit 2 ;;
   esac
@@ -41,10 +41,10 @@ if [ ! -f .env ]; then
   ' .env.example > .env
   chmod 600 .env
   nouvelle_installation=1
-  if [ "$demo" = 0 ]; then
+  if [ "$local" = 0 ]; then
     printf '\n\033[1m.env est prêt.\033[0m Ouvrez-le (nano .env) et remplissez les sections 1 à 4\n'
     echo "(adresse publique, e-mails, administrateur), puis relancez ./setup.sh."
-    echo "Pour un simple essai sur cet ordinateur : ./setup.sh --demo"
+    echo "Pour un simple essai sur cet ordinateur : ./setup.sh --local"
     exit 0
   fi
 fi
@@ -59,10 +59,8 @@ docker compose up -d --build --wait --remove-orphans || erreur "Le démarrage a 
 etape "Compte administrateur"
 docker compose exec -T portal php artisan db:seed --class=AdminSeeder --force || erreur "La création du compte administrateur a échoué."
 
-if [ "$demo" = 1 ]; then
-  etape "Centres de démonstration"
-  docker compose exec -T portal php artisan db:seed --class=CentresDemoSeeder --force || erreur "Le chargement des données de démonstration a échoué."
-fi
+etape "Centres thématiques et comptes des coordonnateurs (aucun e-mail envoyé)"
+docker compose exec -T portal php artisan db:seed --class=CentresUcaSeeder --force || erreur "Le chargement des centres a échoué."
 
 etape "Vérification de la configuration"
 docker compose exec -T portal php artisan centres:verifier || true

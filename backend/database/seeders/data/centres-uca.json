@@ -1,0 +1,782 @@
+{
+  "centres": [
+    {
+      "slug": "eau",
+      "nom": "Eau",
+      "acronyme": "CTR-EAU",
+      "ordre": 0,
+      "responsable": {
+        "prenom": "Naila",
+        "nom": "Ouazzani",
+        "email": "ouazzani@uca.ac.ma",
+        "etablissement": "Faculté des Sciences Semlalia Marrakech"
+      },
+      "contenu": {
+        "presentation_breve": "Le Maroc est confronté à des défis importants en matière de gestion des ressources en eau. En raison de sa géographie diversifiée et de ses conditions climatiques variées, certaines régions du pays connaissent des pénuries d’eau, d’autres des sécheresses chroniques. De plus, la croissance démographique, l’urbanisation rapide et l’augmentation de l’activité agricole mettent une pression supplémentaire sur les ressources en eau du pays. Ces problèmes sont accentués dans la région de Marrakech-Safi du fait de la récurrence de la sécheresse et la croissance démographique et économique rapide de la région et de la multiplication des événements extrêmes.\nPour faire face à cette situation, le Maroc a mis en place un certain nombre de mesures visant à améliorer la gestion de ses ressources en eau telles que la construction de barrages, la modernisation des systèmes d’irrigation, la promotion de pratiques agricoles plus durables, et la sensibilisation à l’économie d’eau. Il est essentiel que le Maroc continue à investir dans l’infrastructure hydrique et à promouvoir des pratiques de gestion durable de l’eau, la réutilisation des eaux non conventionnelles, la mise en place de station de dessalement, pour assurer une gestion efficace de ses ressources en eau à l’avenir.\n\nLe Centre thématique Eau s’inscrit dans une vision stratégique de l’Université Cadi Ayyad visant à :\n- Renforcer son rôle de catalyseur de synergies entre les chercheurs, les collectivités, les entreprises et les institutions publiques, en faveur d’une transition hydrique résiliante et durable.\n- Créer un centre thématique virtuel fédérateur de toutes les compétences de l’UCA dans les domaines de l’eau, capable d’allier recherche, formation, innovation et services, avec un ancrage régional de référence.",
+        "domaine_scientifique": "Domaines d’intervention du centre thématique CTR-Eau :\n\n1. Observation hydro-climatique territoriale, grâce à l’Observatoire Eau et Climat du Tensift\n2. Modélisation hydrologique et gestion des ressources\n3. Irrigation intelligente et hydro-informatique\n4. Prévention des risques hydriques extrêmes\n5. Surveillance de la qualité de l’eau\n6. Contrôle de la pollution et traitement des eaux usées urbaines et industrielles\n7. Réutilisation des eaux usées traitées pour l’agriculture\n8. Technologies de dessalement\n9. Dimension humaine et sociale\n10. Formation, transfert et appui aux politiques publiques\n\nCes thématiques sont abordées par des équipes multidisciplinaires et d’une manière globale et intégrée.",
+        "ambition_scientifique": "Les objectifs spécifiques du CTR-EAU :\n- La valorisation et la communication des recherches utiles innovantes et promotion des technologies ou des solutions appropriées à chaque contexte.\n- La maitrise globale des recherches sur les ressources en eaux, leur valorisation et leur gestion, en étroite collaboration avec tous les acteurs régionaux, publiques ou privés.\n- L’élaboration de formations avec des cursus pour des profils opérationnels, capables d’affronter les problèmes régionaux d’une manière efficiente.\n- Le développement d’une approche socio-économique d’une manière transversale dans tous les domaines.\n- Créer une structure régionale d’expertise et de prestation de service et de consulting dans le domaine de l’eau.",
+        "valeur_ajoutee": "Ce centre permet de mutualiser les compétences interdisciplinaires de l’université Cadi Ayyad autour de problématiques de l’eau à l’échelle régionale, voire nationale et d’assurer un transfert de technologie et du savoir vers la société et avoir un impact réel et un ancrage régional.\nLe centre vise à développer des projets communs pour mener une recherche utile et orientée et proposer des solutions appropriées et adaptées à notre contexte socio-économique, mettant au profit de notre région les résultats des recherches passées et futures de l’université Cadi Ayyad, en collaboration avec des partenaires, nationaux, africains et internationaux.",
+        "contribution_universite_territoire": null,
+        "projet_federateur": null,
+        "domaines_expertise": null,
+        "competences_scientifiques": null,
+        "savoir_faire": null,
+        "services_prestations": null,
+        "descripteur": "Centre thématique de recherche",
+        "resume": "Le CTR-EAU fédère les compétences de l’Université Cadi Ayyad sur l’eau pour accompagner une transition hydrique résiliante dans la région de Marrakech-Safi : observation hydro-climatique, gestion et qualité des ressources, irrigation, traitement et réutilisation des eaux, dessalement.",
+        "mots_cles": [
+          "Eau",
+          "Climat",
+          "Hydrologie",
+          "Qualité de l’eau",
+          "Irrigation",
+          "Dessalement"
+        ],
+        "axes": [],
+        "membres": [
+          {
+            "prenom": "Naila",
+            "nom": "Ouazzani",
+            "etablissement": "Faculté des Sciences Semlalia Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null,
+            "email": "ouazzani@uca.ac.ma"
+          }
+        ],
+        "partenariats": []
+      }
+    },
+    {
+      "slug": "energies-propres",
+      "nom": "Énergies propres",
+      "acronyme": null,
+      "ordre": 1,
+      "responsable": {
+        "prenom": "Abdelkader",
+        "nom": "Outzourhit",
+        "email": "aoutzour@uca.ac.ma",
+        "etablissement": "Faculté des Sciences Semlalia Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "agriculture-et-agroalimentaire",
+      "nom": "Agriculture et agroalimentaire",
+      "acronyme": null,
+      "ordre": 2,
+      "responsable": {
+        "prenom": "Cherkaoui",
+        "nom": "El Modafar",
+        "email": "elmodafar@uca.ac.ma",
+        "etablissement": "Faculté des Sciences et Techniques Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "materiaux-avances",
+      "nom": "Matériaux avancés",
+      "acronyme": null,
+      "ordre": 3,
+      "responsable": {
+        "prenom": "Mohammed",
+        "nom": "Mansouri",
+        "email": "m.mansori@uca.ac.ma",
+        "etablissement": "Faculté des Sciences et Techniques Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "ressources-naturelles-et-developpement-durable",
+      "nom": "Ressources naturelles et développement durable",
+      "acronyme": "CTR-RN2D",
+      "ordre": 4,
+      "responsable": {
+        "prenom": "Hassan",
+        "nom": "Ibouh",
+        "email": "h.ibouh@uca.ac.ma",
+        "etablissement": "Faculté des Sciences et Techniques Marrakech"
+      },
+      "contenu": {
+        "presentation_breve": "Le Centre Thématique de Recherche : Ressources Naturelles et Développement Durable (CTR-RN2D) constitue une structure scientifique fédératrice dédiée à la production de connaissances, à l’innovation et à l’expertise dans le domaine des ressources naturelles et du développement durable. Sa création répond à la nécessité de structurer des compétences scientifiques complémentaires autour de problématiques complexes qui nécessitent des approches intégrées, à l’interface des géosciences, des sciences de la vie, des sciences de l’eau, des matériaux, des sciences de l’environnement et du développement durable.\nDans un contexte marqué par le changement climatique, la pression croissante sur les ressources naturelles, l’augmentation des risques naturels, l’urbanisation rapide et les exigences de la transition écologique, le Centre ambitionne de développer une recherche capable d’apporter des réponses scientifiques aux défis auxquels sont confrontés les territoires. La région de Marrakech-Safi constitue un véritable laboratoire naturel où coexistent une grande diversité de ressources géologiques, hydriques et biologiques, ainsi que des problématiques environnementales majeures, offrant un cadre privilégié pour développer une recherche fondamentale et appliquée à fort impact.\nLe CTR-RN2D s’inscrit pleinement dans la stratégie scientifique de l’Université Cadi Ayyad en contribuant à la structuration de pôles d’excellence, au développement d’une recherche interdisciplinaire de haut niveau et au renforcement de la visibilité nationale et internationale de l’Université. Il constitue également un levier pour favoriser les synergies entre laboratoires, améliorer la compétitivité dans les appels à projets et renforcer les collaborations avec les acteurs institutionnels, industriels et territoriaux.",
+        "domaine_scientifique": "Le Centre développe une approche scientifique intégrée, couvrant l’ensemble des problématiques liées à l’exploration, la caractérisation, la gestion, la préservation et la valorisation des ressources naturelles. Son champ d’action englobe notamment la géologie, la géologie structurale, la géodynamique, les ressources minérales, la géochimie, la géophysique, la télédétection, les systèmes d’information géographique, l’hydrogéologie, la qualité et la gestion des ressources en eau, les sciences biologiques, les écosystèmes terrestres, les matériaux de construction, ainsi que l’analyse, la prévention et la gestion des risques naturels.\nL’originalité du CTR-RN2D repose sur son caractère fortement interdisciplinaire. Les différentes disciplines ne sont pas seulement associées, mais intégrées au sein de programmes de recherche communs mobilisant des approches complémentaires : observations de terrain, analyses de laboratoire, géomatique, modélisation numérique, intelligence artificielle, apprentissage automatique, télédétection et aide à la décision. Cette convergence favorise l’émergence de nouvelles connaissances et le développement de solutions innovantes adaptées aux besoins des territoires.",
+        "ambition_scientifique": "L’ambition du CTR-RN2D est de devenir un pôle de référence dans le domaine des ressources naturelles et du développement durable, reconnu pour sa capacité à produire une recherche d’excellence répondant aux grands enjeux scientifiques et sociétaux contemporains. Le Centre entend développer des approches innovantes permettant de mieux comprendre le fonctionnement des systèmes naturels, d’anticiper leurs évolutions et d’accompagner une gestion durable des ressources.\nLes travaux conduits contribueront à relever plusieurs défis majeurs : la sécurisation des ressources en eau, la valorisation responsable des ressources géologiques et minérales, la préservation des sols et des écosystèmes, le développement de matériaux de construction durables, l’adaptation aux effets du changement climatique, la réduction de la vulnérabilité face aux risques naturels et le développement d’outils numériques d’aide à la décision pour les gestionnaires et les décideurs. À travers ces objectifs, le Centre vise à produire des connaissances scientifiques à fort potentiel d’application, susceptibles d’accompagner les politiques publiques et les stratégies de développement territorial.",
+        "valeur_ajoutee": "La valeur ajoutée du CTR-RN2D réside dans sa capacité à fédérer des équipes aux compétences complémentaires autour d’une vision scientifique commune. Cette structuration favorise la mutualisation des plateformes analytiques, des équipements scientifiques, des bases de données et des expertises, tout en stimulant l’émergence de projets interdisciplinaires ambitieux.\nLe Centre constitue un cadre privilégié pour le développement de collaborations scientifiques entre chercheurs issus de différentes disciplines et institutions. Il facilite le montage de projets compétitifs à l’échelle nationale et internationale, renforce les partenariats avec les établissements d’enseignement supérieur, les organismes de recherche, les collectivités territoriales, les agences publiques et les entreprises, et favorise le transfert des connaissances et des innovations vers les utilisateurs finaux. Cette dynamique collaborative contribuera à accroître la visibilité scientifique de l’Université Cadi Ayyad et son intégration dans les grands réseaux internationaux de recherche.",
+        "contribution_universite_territoire": "Le CTR-RN2D participe activement au renforcement de la stratégie scientifique de l’Université Cadi Ayyad en développant une recherche interdisciplinaire d’excellence, en améliorant l’attractivité des formations doctorales et en favorisant l’émergence de projets structurants à forte visibilité internationale. Il offre un environnement propice à la formation par la recherche, permettant aux doctorants, jeunes chercheurs et étudiants d’acquérir des compétences scientifiques et technologiques répondant de manière directe aux exigences des métiers de demain.\nÀ l’échelle de la région Marrakech-Safi et au-delà, le Centre ambitionne de devenir une interface entre l’université et son environnement, et un acteur scientifique de référence dans l’accompagnement des politiques publiques relatives à la gestion durable des ressources naturelles, à la protection de l’environnement, à la prévention des risques naturels et au développement territorial. Grâce à ses activités de recherche, d’expertise, d’innovation et de transfert de technologies, il contribuera au développement socio-économique, à la valorisation des ressources locales et au renforcement de la résilience des territoires. En cohérence avec les priorités nationales et les Objectifs de Développement Durable des Nations Unies, le CTR-RN2D entend promouvoir une science ouverte, collaborative et orientée vers la production de solutions concrètes au service de la société.",
+        "projet_federateur": "Le projet du Centre Thématique de Recherche Ressources Naturelles et Développement Durable consiste à développer un Atlas numérique des ressources naturelles de la région Marrakech-Safi, conçu comme une plateforme scientifique intégrée d’aide à la décision. Elle mobilise les compétences en géologie, hydrogéologie, sciences biologiques, matériaux de construction, géotechnique, géomatique, télédétection et intelligence artificielle afin de produire des cartes thématiques actualisées des ressources Naturelles. Cet atlas constituera une interface collaborative de référence pour la recherche, la planification territoriale, la valorisation durable des ressources naturelles, l’investissement, le transfert de connaissances et l’accompagnement des politiques publiques en faveur du développement durable de la région Marrakech-Safi.",
+        "domaines_expertise": "Le CTR-RN2D développe une expertise scientifique intégrée couvrant l’étude, la caractérisation et la valorisation durable des ressources naturelles. Il maîtrise les études géologiques, structurales et métallogéniques, la cartographie géologique et thématique, la prospection minière et hydrogéologique, ainsi que l’exploration des ressources en eau. Le Centre réalise également des analyses spatio-temporelles du couvert végétal par télédétection, des études géotechniques appliquées aux infrastructures et aux matériaux, ainsi que l’évaluation des risques naturels et environnementaux dans une perspective de gestion durable des territoires.",
+        "competences_scientifiques": "Le Centre rassemble des compétences pluridisciplinaires en géosciences, hydrogéologie, sciences de l’environnement, géomatique et géotechnique. Ses domaines d’expertise comprennent les analyses géotechniques, la caractérisation des formations géologiques, la modélisation hydrogéologique et hydrogéochimique, la géophysique appliquée, la télédétection, les systèmes d’information géographique (SIG), la modélisation spatiale, ainsi que le développement d’approches innovantes fondées sur l’intelligence artificielle et l’apprentissage automatique pour l’analyse et la gestion des ressources naturelles.",
+        "savoir_faire": "Le CTR-RN2D possède un savoir-faire reconnu dans l’inventaire, la cartographie et l’évaluation des ressources géologiques, minières et hydriques. Il maîtrise le traitement et l’analyse de séries temporelles d’images satellitaires, la cartographie numérique et la production de bases de données géospatiales. Le Centre réalise des analyses minéralogiques, pétrographiques et géochimiques des roches, des sols et des matériaux, la préparation et l’interprétation de lames minces et de sections polies, ainsi que l’intégration de données multidisciplinaires pour la modélisation et l’aide à la décision.",
+        "services_prestations": "Le CTR-RN2D propose des prestations scientifiques, techniques et de formation destinées aux organismes publics, aux collectivités territoriales, aux bureaux d’études et aux entreprises. Ses services comprennent les expertises en géologie, hydrogéologie, hydrogéophysique et géotechnique, les campagnes de prospection et de cartographie, les essais géotechniques, les analyses chimiques et géochimiques des roches et des sols (éléments majeurs, mineurs et en traces), ainsi que les études de risques naturels et environnementaux. Le Centre assure également des formations spécialisées en géologie, géomatique, systèmes d’information géographique (SIG), télédétection, prospection des ressources naturelles, géotechnique et gestion durable des territoires.",
+        "descripteur": "Centre thématique de recherche",
+        "resume": "Le CTR-RN2D étudie, cartographie et valorise durablement les ressources géologiques, hydriques et biologiques de la région de Marrakech-Safi, en croisant géosciences, hydrogéologie, matériaux, télédétection et intelligence artificielle.",
+        "mots_cles": [
+          "Géosciences",
+          "Ressources minérales",
+          "Hydrogéologie",
+          "Télédétection",
+          "Risques naturels",
+          "Développement durable"
+        ],
+        "axes": [],
+        "membres": [
+          {
+            "prenom": "Hassan",
+            "nom": "Ibouh",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null,
+            "email": "h.ibouh@uca.ac.ma"
+          }
+        ],
+        "partenariats": []
+      }
+    },
+    {
+      "slug": "sante-et-recherches-medicales",
+      "nom": "Santé et recherches médicales",
+      "acronyme": null,
+      "ordre": 5,
+      "responsable": {
+        "prenom": "Hanane",
+        "nom": "Raîs",
+        "email": "ha.rais@uca.ac.ma",
+        "etablissement": "Faculté de Médecine et de Pharmacie Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "intelligence-artificielle",
+      "nom": "Intelligence artificielle",
+      "acronyme": "CRIA",
+      "ordre": 6,
+      "responsable": {
+        "prenom": "Said",
+        "nom": "Rakrak",
+        "email": "s.rakrak@uca.ac.ma",
+        "etablissement": "Faculté des Sciences et Techniques Marrakech"
+      },
+      "contenu": {
+        "descripteur": "Centre thématique de recherche en intelligence artificielle",
+        "resume": "Le CRIA fédère les compétences en intelligence artificielle de l’Université Cadi Ayyad : il coordonne les chercheurs de toutes les disciplines, mutualise le calcul et les données, et accompagne le transfert des résultats vers les entreprises, les administrations et la société.",
+        "mots_cles": [
+          "Intelligence artificielle",
+          "Apprentissage profond",
+          "IA de confiance",
+          "IA embarquée",
+          "Santé",
+          "Tourisme intelligent",
+          "Industrie 4.0",
+          "Calcul haute performance"
+        ],
+        "presentation_breve": "Le **Centre thématique de recherche en intelligence artificielle (CRIA)** est une structure fédératrice et transversale de l’Université Cadi Ayyad. Il réunit les enseignants-chercheurs qui travaillent sur l’intelligence artificielle ou l’utilisent, quelle que soit leur composante, et crée une interface avec le monde socio-économique.\n\nLe Centre ne se substitue pas aux laboratoires accrédités : la recherche reste conduite en leur sein. Le CRIA intervient en amont et en aval, comme un espace de synergie qui fait travailler ensemble mathématiciens, informaticiens, biologistes, médecins, ingénieurs et chercheurs en sciences humaines, et qui met en commun les infrastructures coûteuses, comme la puissance de calcul et les plateformes de données.\n\nSon projet scientifique couvre le cycle quadriennal **2026–2030**.",
+        "domaine_scientifique": "Le CRIA couvre l’ensemble du continuum de l’intelligence artificielle, des fondements théoriques aux applications sectorielles stratégiques pour la région et pour le pays. Son programme est organisé en sept axes :\n\n1. Fondements algorithmiques et modèles avancés (Core AI)\n2. Systèmes cyber-physiques et autonomes (Embodied & Edge AI)\n3. IA digne de confiance, éthique et soutenable (Trustworthy & Green AI)\n4. IA pour la santé et les sciences de la vie\n5. IA pour le tourisme, le patrimoine et l’attractivité territoriale\n6. IA pour l’industrie, l’environnement et la société (Applied AI)\n7. Technologies convergentes et découverte scientifique (Frontier AI & Science)\n\nLes axes méthodologiques fournissent des briques algorithmiques réutilisables par les axes applicatifs ; l’axe consacré à l’IA de confiance est transversal à tous les projets.",
+        "ambition_scientifique": "> Impulser une dynamique de recherche fondamentale et appliquée visant à concevoir des systèmes intelligents performants et éthiques, et à asseoir une économie numérique innovante au service des transitions technologiques et sociétales.\n\nLe Centre veut faire de l’Université Cadi Ayyad un **pôle de référence en IA à l’échelle africaine et internationale**, reconnu pour la rigueur de ses travaux, son engagement éthique et son impact sur la société.\n\n### Quatre missions\n\n- **Fédérer et coordonner** : des projets conjoints entre chercheurs de disciplines différentes.\n- **Mutualiser les ressources** : calcul intensif et bases de données partagées, accessibles équitablement aux chercheurs affiliés.\n- **Valoriser et transférer** : les résultats vers les entreprises, les startups et les administrations.\n- **Former et sensibiliser** : adosser les formations à la recherche et sensibiliser aux enjeux d’éthique, de confidentialité et de sobriété numérique.",
+        "valeur_ajoutee": "Les compétences en intelligence artificielle de l’Université sont aujourd’hui dispersées entre plusieurs composantes et laboratoires. Le CRIA les rend visibles, les coordonne et leur donne des moyens communs :\n\n- **Calcul haute performance** : un accès fédéré aux serveurs de calcul (GPU et CPU) de l’Université, alloués selon les besoins réels des projets.\n- **Données** : des entrepôts de données partagés, sécurisés et conformes à la loi 09-08 sur la protection des données personnelles, en priorité pour la santé et le tourisme.\n- **Expertise** : des séminaires d’entraide algorithmique et de programmation, où les spécialistes de l’IA accompagnent les chercheurs d’autres disciplines (médecine, sciences humaines, environnement).\n\nCette mise en commun permet à des équipes isolées de mener des projets complexes et de répondre ensemble aux appels à projets nationaux et internationaux.",
+        "contribution_universite_territoire": "Le projet s’inscrit dans le **Nouveau Modèle de Développement** et dans la stratégie nationale de **souveraineté numérique** : développer une expertise marocaine capable de concevoir, maîtriser et adapter les technologies d’IA aux besoins du pays.\n\n- **Pour l’Université** : enrichir les Licences, Masters, Doctorats et cycles d’ingénieurs avec les résultats de la recherche, proposer des sujets de thèse et de fin d’études, organiser bootcamps, hackathons et séminaires (IA générative, grands modèles de langage, IA embarquée).\n- **Pour le territoire** : mettre l’IA au service de la région de Marrakech-Safi, en particulier la santé, le tourisme, le patrimoine, l’eau et l’agriculture.\n- **Pour l’économie** : co-développer des projets avec les entreprises, les PME, les startups et les administrations, encourager la création de spin-offs avec les incubateurs de l’UCA et accompagner le dépôt de brevets et la protection des logiciels.\n- **Pour la société** : sensibiliser aux enjeux éthiques de l’IA et éclairer les décideurs publics sur les grands défis (santé, climat, industrie, villes intelligentes).",
+        "projet_federateur": "Le projet fédérateur du CRIA est la **plateforme IA mutualisée de l’Université Cadi Ayyad**. Elle réunit trois ressources communes : un accès coordonné au calcul haute performance, des entrepôts de données sécurisés et conformes à la loi 09-08, et un réseau d’entraide entre experts de l’IA et chercheurs des autres disciplines. Les sept axes du Centre s’appuient sur cette plateforme pour conduire des projets interdisciplinaires, en commençant par deux priorités régionales : la santé et le tourisme. Le projet vise des publications indexées, des brevets, des contrats avec le secteur privé, des startups issues de la recherche et des doctorats soutenus sous l’égide du Centre.",
+        "domaines_expertise": "Apprentissage profond, IA générative et modèles fondationnels\nVision par ordinateur, traitement automatique du langage et de la parole\nRaisonnement hybride, optimisation et recherche opérationnelle\nIngénierie des données massives\nRobotique intelligente, IA embarquée et Internet des objets intelligent\nIA explicable, robuste, équitable et frugale\nIA pour la santé : médecine de précision, imagerie médicale, épidémiologie\nIA pour le tourisme et le patrimoine culturel\nIA pour l’industrie, l’environnement et l’éducation\nIA pour la découverte scientifique et apprentissage automatique quantique",
+        "competences_scientifiques": "Conception de nouveaux algorithmes et architectures neuronales\nModèles multimodaux (image, texte, parole)\nOptimisation de modèles pour l’exécution sur puces à faible consommation (TinyML)\nExplicabilité, certification et robustesse des modèles face aux attaques\nAlgorithmes préservant la vie privée et réduction des biais de décision\nAnalyse multi-omique et modélisation en neurosciences computationnelles\nSystèmes de recommandation et assistants virtuels multilingues\nMaintenance prévisionnelle et logistique prédictive",
+        "savoir_faire": "Calcul intensif sur GPU et allocation partagée des ressources\nConstitution et gouvernance de bases de données sécurisées (loi 09-08)\nNumérisation 3D, réalité augmentée et virtuelle pour le patrimoine\nRéseaux de capteurs intelligents pour la surveillance environnementale et industrielle\nAccompagnement de chercheurs non spécialistes dans l’intégration d’outils d’IA\nOrganisation de hackathons, bootcamps et conférences",
+        "services_prestations": "Projets de recherche collaboratifs avec les entreprises, les PME, les startups et les administrations\nExpertise et conseil en intelligence artificielle pour les acteurs publics et privés\nFormations courtes et ateliers sur les technologies émergentes (IA générative, LLM, IA embarquée)\nAccompagnement à la création de startups deep-tech avec les incubateurs de l’UCA\nAppui au dépôt de brevets et à la protection des logiciels",
+        "rapport_titre": "Indicateurs de suivi 2026–2030",
+        "rapport_description": "Le Conseil scientifique suit l’activité du Centre avec quatre familles d’indicateurs :\n\n- **Production scientifique** : publications indexées (Scopus, Web of Science), citations, conférences organisées.\n- **Innovation et transfert** : brevets et logiciels protégés, contrats de recherche avec le privé, startups incubées.\n- **Capital humain** : doctorats soutenus sous l’égide du CRIA, étudiants formés lors des ateliers, insertion professionnelle des diplômés en IA.\n- **Synergie et attractivité** : projets interdisciplinaires financés, financements externes obtenus, collaborations internationales.",
+        "image_path": "/assets/slots/centres.intelligence-artificielle.webp",
+        "image_alt": "Illustration de l’intelligence artificielle",
+        "axes": [
+          {
+            "intitule": "Fondements algorithmiques et modèles avancés (Core AI)",
+            "objectifs": "Apprentissage profond et modèles fondationnels : IA générative, grands modèles de langage, architectures neuronales de pointe\nPerception et IA multimodale : vision par ordinateur, traitement automatique du langage naturel, traitement de la parole\nRaisonnement hybride et optimisation : recherche opérationnelle, intégration de l’IA symbolique et connexionniste\nIngénierie des données massives : analyse de big data, architectures de données pour l’IA à grande échelle",
+            "problematiques": "Comment concevoir des algorithmes et des modèles plus performants, réutilisables par les axes applicatifs du Centre ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "Systèmes cyber-physiques et autonomes (Embodied & Edge AI)",
+            "objectifs": "Robotique intelligente et systèmes autonomes : drones, flottes de robots mobiles, robotique industrielle collaborative\nIA embarquée et edge computing : modèles optimisés pour des puces à faible consommation (TinyML)\nInternet des objets intelligent (AIoT) et réseaux de capteurs pour la surveillance environnementale et industrielle",
+            "problematiques": "Comment intégrer l’IA dans des dispositifs physiques et décentralisés qui exigent des réponses très rapides et peu d’énergie, pour l’agriculture, l’industrie ou la logistique ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "IA digne de confiance, éthique et soutenable (Trustworthy & Green AI)",
+            "objectifs": "Explicabilité et robustesse : IA explicable, résistance aux attaques adverses, certification des modèles\nÉthique, équité algorithmique et confidentialité : algorithmes préservant la vie privée, réduction des biais, gouvernance des données\nIA frugale et éco-responsable : réduction de l’empreinte carbone de l’entraînement et de l’inférence",
+            "problematiques": "Comment garantir que les systèmes d’IA développés à l’UCA soient équitables, sûrs, transparents et sobres, et donc acceptables par la société ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "IA pour la santé et les sciences de la vie",
+            "objectifs": "Médecine de précision et personnalisée : analyse multi-omique, génomique, prédiction des réponses thérapeutiques\nImagerie médicale et diagnostic assisté par ordinateur : radiologie augmentée, détection précoce des pathologies\nBio-ingénierie et neurosciences computationnelles : modélisation du cerveau, interfaces cerveau-machine\nÉpidémiologie et santé publique prédictive : modélisation de la propagation des maladies, gestion des crises sanitaires",
+            "problematiques": "Comment l’IA peut-elle améliorer le diagnostic, personnaliser les traitements et mieux organiser les structures de santé au Maroc ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "IA pour le tourisme, le patrimoine et l’attractivité territoriale",
+            "objectifs": "Tourisme intelligent et personnalisation : systèmes de recommandation dynamiques, assistants virtuels multilingues\nValorisation et préservation du patrimoine culturel : numérisation 3D, réalité augmentée et virtuelle, IA appliquée à l’archéologie\nGestion prédictive des flux et tourisme durable : mobilité urbaine, réduction de l’impact environnemental du tourisme",
+            "problematiques": "Comment mobiliser l’IA pour renouveler l’expérience touristique de la région de Marrakech-Safi tout en préservant son patrimoine et son environnement ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "IA pour l’industrie, l’environnement et la société (Applied AI)",
+            "objectifs": "Transition écologique et résilience : agriculture de précision face au stress hydrique, gestion de l’eau et de l’énergie, villes intelligentes\nIndustrie 4.0 et économie numérique : logistique prédictive, maintenance prévisionnelle, fintech\nSociété, éducation et gouvernance : technologies éducatives, cybersécurité des infrastructures critiques, justice prédictive",
+            "problematiques": "Comment transformer les avancées algorithmiques en solutions concrètes pour moderniser l’industrie, mieux gérer les ressources naturelles et améliorer les services publics ?",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "Technologies convergentes et découverte scientifique (Frontier AI & Science)",
+            "objectifs": "IA pour la découverte scientifique : physique, chimie computationnelle, science des matériaux\nIA quantique : apprentissage automatique quantique\nSynergies émergentes : IA et blockchain pour la sécurité décentralisée, IA et Web3",
+            "problematiques": "Comment l’IA peut-elle accélérer la recherche fondamentale et placer l’UCA à l’avant-garde des ruptures scientifiques ?",
+            "coordinateurs": []
+          }
+        ],
+        "membres": [
+          {
+            "prenom": "Said",
+            "nom": "Rakrak",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null,
+            "email": "s.rakrak@uca.ac.ma"
+          }
+        ],
+        "partenariats": []
+      }
+    },
+    {
+      "slug": "environnement-et-developpement-durable",
+      "nom": "Environnement et développement durable",
+      "acronyme": null,
+      "ordre": 7,
+      "responsable": {
+        "prenom": "El Hassan",
+        "nom": "El Mouden",
+        "email": "elmouden@uca.ac.ma",
+        "etablissement": "Faculté des Sciences Semlalia Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "ville-intelligente",
+      "nom": "Ville intelligente",
+      "acronyme": null,
+      "ordre": 8,
+      "responsable": {
+        "prenom": "Raja",
+        "nom": "El Assali",
+        "email": "r.elassali@uca.ac.ma",
+        "etablissement": "École Nationale des Sciences Appliquées Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "sahara",
+      "nom": "Sahara",
+      "acronyme": null,
+      "ordre": 9,
+      "responsable": {
+        "prenom": "Mohammed",
+        "nom": "Bentalha",
+        "email": "mohamed.bentalha@yahoo.fr",
+        "etablissement": "Faculté des Sciences Juridiques et Politiques Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "mer-et-littoral",
+      "nom": "Mer et littoral",
+      "acronyme": null,
+      "ordre": 10,
+      "responsable": {
+        "prenom": "Mohamed",
+        "nom": "El Hourmi",
+        "email": "m.elhourmi@uca.ac.ma",
+        "etablissement": "Faculté d’Économie et de Gestion Marrakech"
+      },
+      "contenu": {
+        "presentation_breve": "Le Centre thématique de recherche « Mer et Littoral » s’inscrit dans une dynamique scientifique répondant à la nécessité de développer une recherche intégrée sur les enjeux maritimes et littoraux, au croisement des transitions environnementales, économiques et sociétales. Face à la complexité des défis liés au changement climatique, à la préservation des écosystèmes marins, à la gestion durable des ressources, à la sécurité hydrique et alimentaire, ainsi qu’au développement d’une économie bleue durable, le Centre constitue une plateforme scientifique destinée à produire des connaissances, à stimuler l’innovation et à accompagner la prise de décision.\nEn cohérence avec la stratégie de recherche de l’université Cadi Ayyad, le Centre renforce la structuration de la recherche autour d’une thématique à fort potentiel scientifique et à fort impact territorial. Il se positionne comme une interface entre les laboratoires de recherche de l’université et les acteurs institutionnels, économiques et sociaux, afin de favoriser le dialogue entre production scientifique, besoins des territoires et attentes des décideurs. Cette approche contribue à renforcer la visibilité de l’université, son attractivité et sa capacité à répondre aux priorités nationales et internationales.",
+        "domaine_scientifique": "Le domaine scientifique du Centre couvre l’ensemble des problématiques relatives aux espaces marins et littoraux, notamment la gouvernance, l’économie bleue, les ressources marines, les systèmes portuaires, les écosystèmes côtiers, les innovations technologiques et les politiques publiques. L’originalité du Centre repose sur une approche interdisciplinaire mobilisant les sciences économiques, juridiques, sociales, environnementales, les sciences de l’ingénieur et les technologies numériques afin d’appréhender ces enjeux dans leur globalité et de proposer des solutions intégrées.",
+        "ambition_scientifique": "L’ambition scientifique du Centre est de devenir un pôle de référence capable de fédérer les expertises, de développer des recherches à fort impact et de produire des connaissances utiles à la société. Il entend contribuer aux grands défis scientifiques, technologiques, économiques, environnementaux et sociétaux en favorisant des approches innovantes, fondées sur la collaboration entre disciplines et sur l’interaction permanente avec les acteurs du territoire.",
+        "valeur_ajoutee": "La valeur ajoutée du Centre réside dans sa capacité à créer des synergies entre les équipes de recherche, à mutualiser les compétences et les ressources, et à favoriser l’émergence de projets collaboratifs répondant aux besoins des partenaires publics et privés. Cette dynamique facilite le développement de programmes interdisciplinaires compétitifs, l’intégration dans des réseaux nationaux et internationaux de recherche et le renforcement des coopérations scientifiques à différentes échelles.",
+        "contribution_universite_territoire": "À travers cette organisation, le Centre contribue au développement de la recherche de l’université Cadi Ayyad, à la formation par la recherche, au transfert des connaissances et à la valorisation des résultats scientifiques. Il participe également au renforcement de l’innovation, à l’accompagnement des politiques publiques et au développement socio-économique des territoires. En favorisant le rapprochement entre le monde académique et le monde socio-économique, le Centre ambitionne de devenir un acteur de référence au service d’une gouvernance durable des espaces marins et littoraux et d’une économie bleue créatrice de valeur, d’innovation et de résilience.",
+        "projet_federateur": "Le projet scientifique fédérateur du centre « Mer et littoral » vise à développer une recherche interdisciplinaire au service d’une gestion durable et innovante des espaces marins et littoraux. Il fédère les compétences de l’université Cadi Ayyad autour des enjeux de gouvernance, d’économie bleue, de préservation des écosystèmes et d’adaptation au changement climatique. Le projet favorise la production de connaissances scientifiques, le développement de solutions innovantes et l’aide à la décision publique. Il encourage les collaborations entre disciplines ainsi que les partenariats avec les acteurs institutionnels, économiques et territoriaux. À travers cette dynamique, le Centre ambitionne de renforcer l’excellence scientifique, le transfert de connaissances et l’impact de la recherche au service du développement durable des territoires maritimes et littoraux.",
+        "domaines_expertise": "Le Centre dispose d’une expertise interdisciplinaire couvrant les principaux enjeux des espaces marins et littoraux : fonctionnement et vulnérabilité des écosystèmes, changement climatique et résilience littorale, gouvernance et politiques publiques, développement territorial, valorisation durable des ressources marines, économie bleue, innovation et transitions des systèmes productifs. Il mobilise ces expertises pour analyser les interactions entre environnement, territoires, sociétés et activités économiques.",
+        "competences_scientifiques": "Le Centre développe des capacités en observation et diagnostic des territoires et des écosystèmes, analyse spatiale et territoriale, traitement et valorisation des données, modélisation des systèmes environnementaux, économiques et territoriaux, évaluation des politiques publiques et des impacts, analyse prospective et élaboration d’indicateurs et d’outils d’aide à la décision. Il favorise également la conception et l’évaluation de solutions innovantes adaptées aux enjeux maritimes et littoraux.",
+        "savoir_faire": "Le Centre maîtrise des approches interdisciplinaires combinant méthodes quantitatives et qualitatives, analyse statistique et économétrique, systèmes d’information géographique et télédétection, analyse spatiale, enquêtes et diagnostics territoriaux, modélisation et scénarisation, méthodes d’évaluation et prospective. Ces savoir-faire sont mobilisés dans une logique de co-construction avec les chercheurs et les partenaires.",
+        "services_prestations": "Le Centre peut proposer des expertises scientifiques et territoriales, études et diagnostics, analyses et évaluations, modélisation et prospective, élaboration d’indicateurs et tableaux de bord, appui à la décision, études d’impact, accompagnement de projets d’innovation et de transition, ainsi que des actions de formation et de transfert de connaissances au bénéfice des institutions, collectivités, entreprises et organisations professionnelles.",
+        "descripteur": "Centre thématique de recherche",
+        "resume": "Le Centre « Mer et littoral » développe une recherche interdisciplinaire sur les espaces marins et littoraux : écosystèmes et changement climatique, gouvernance et politiques publiques, économie bleue et valorisation durable des ressources marines.",
+        "mots_cles": [
+          "Mer",
+          "Littoral",
+          "Économie bleue",
+          "Écosystèmes marins",
+          "Gouvernance",
+          "Changement climatique"
+        ],
+        "axes": [
+          {
+            "intitule": "Axe 1 – Écosystèmes marins, changement climatique et résilience littorale",
+            "objectifs": "Cet axe vise à comprendre les dynamiques et les interactions entre les écosystèmes marins, les espaces littoraux et les sociétés, dans un contexte de changements globaux. Il cherche à caractériser les transformations des milieux, à évaluer leurs vulnérabilités et à développer des connaissances et des solutions favorisant leur adaptation, leur conservation et leur résilience.",
+            "problematiques": "Les recherches portent notamment sur les dynamiques des écosystèmes marins et côtiers, la biodiversité, les effets du changement climatique, l’érosion et les risques littoraux, les pollutions et pressions anthropiques, la vulnérabilité des territoires, les services écosystémiques, ainsi que les stratégies d’adaptation, de conservation et de restauration.",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "Axe 2 – Gouvernance, politiques publiques et développement territorial littoral",
+            "objectifs": "Cet axe vise à comprendre les mécanismes de transformation et de gouvernance des territoires maritimes et littoraux et à contribuer à l’élaboration de politiques publiques intégrées, cohérentes et durables. Il cherche à analyser les interactions entre acteurs, institutions, usages et territoires afin d’améliorer la prise de décision et la gestion des espaces littoraux.",
+            "problematiques": "Les recherches concernent notamment la gouvernance multi-acteurs et multi-niveaux, la planification et l’aménagement du littoral, les politiques maritimes, les cadres institutionnels et juridiques, les conflits et arbitrages entre usages, la participation des parties prenantes, les dynamiques socio-territoriales, ainsi que les outils d’évaluation et d’aide à la décision.",
+            "coordinateurs": []
+          },
+          {
+            "intitule": "Axe 3 – Valorisation durable des ressources marines, innovation et transitions productives",
+            "objectifs": "Cet axe vise à analyser et accompagner la transformation des activités et des systèmes productifs liés à la mer et au littoral vers des modèles plus durables, innovants, résilients et inclusifs. Il cherche à identifier les conditions permettant de concilier création de valeur, compétitivité, innovation et préservation des ressources naturelles et des écosystèmes.",
+            "problematiques": "Les recherches portent notamment sur la valorisation durable des ressources marines, les pêches et l’aquaculture, les ports et activités maritimes, le tourisme littoral, les chaînes de valeur bleues, l’économie circulaire, les innovations technologiques et numériques, les transitions écologique et énergétique, l’emploi et les compétences, ainsi que les nouveaux modèles de production et de création de valeur.",
+            "coordinateurs": []
+          }
+        ],
+        "membres": [
+          {
+            "prenom": "Mohamed",
+            "nom": "El Hourmi",
+            "etablissement": "Faculté d’Économie et de Gestion Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null,
+            "email": "m.elhourmi@uca.ac.ma"
+          }
+        ],
+        "partenariats": []
+      }
+    },
+    {
+      "slug": "tourisme-et-patrimoine",
+      "nom": "Tourisme et patrimoine matériel et immatériel",
+      "acronyme": null,
+      "ordre": 11,
+      "responsable": {
+        "prenom": "Said",
+        "nom": "Boujrouf",
+        "email": "s.boujrouf@uca.ac.ma",
+        "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "d2t-m",
+      "nom": "Défis contemporains, transformations sociétales et territoires au Maroc",
+      "acronyme": "D2T-M",
+      "ordre": 12,
+      "responsable": {
+        "prenom": "Khadija",
+        "nom": "Zahi",
+        "email": "k.zahi@uca.ac.ma",
+        "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech"
+      },
+      "contenu": {
+        "presentation_breve": "Le centre a vocation à devenir un hub universitaire de recherche-action et un laboratoire de politique publique. Il a pour ambition de produire des connaissances socialement solides, co-construites avec les acteurs publics, privés et civils et traduites en décisions, dispositifs et capacités.\nLe centre opère à l’échelle de l’UCA avec priorité à l’ancrage régional (Marrakech-Safi). Cet ancrage est articulé à une ouverture à des partenariats nationaux et internationaux.",
+        "domaine_scientifique": "Les sociétés contemporaines traversent de profonds bouleversements : transformation des systèmes éducatifs, évolutions des rapports de genre, dynamiques territoriales, montée des inégalités, aspirations de la jeunesse, transition numérique et urgence écologique. Dans ce contexte, les sciences sociales jouent un rôle crucial d’analyse et d’accompagnement du changement. Le renforcement du lien entre recherche scientifique, action publique et société civile constitue ainsi un enjeu majeur. Les connaissances produites par les sociologues, économistes, anthropologues, politologues ou géographes doivent être traduites en politiques concrètes pour avoir un impact réel sur la société.\nDans ce contexte, le Centre de Recherche « Défis contemporains, transformations sociétales et territoires au Maroc » a un rôle stratégique à jouer pour mettre les sciences sociales au service de l’action publique et citoyenne pour mieux appréhender ces enjeux vers plus d’inclusion et de durabilité. À travers une approche interdisciplinaire et territorialisée, le Centre vise à produire des connaissances scientifiquement et socialement pertinentes.",
+        "ambition_scientifique": "Au Maroc, le recours aux sciences sociales est déterminant pour éclairer les politiques face aux défis actuels. Les indicateurs récents pointent des lacunes importantes dans le développement humain malgré les progrès : le Royaume affiche certes un IDH en progression (0,710 en 2023), mais lorsqu’il est ajusté aux inégalités on constate une perte de 27,2 % de sa valeur, reflet de profondes disparités sociales et territoriales.\nLe centre a pour mission de concevoir et de mettre en oeuvre les programmes suivants:\n- Programme Observatoire des transformations sociétales\nObjectif : produire un diagnostic continu (tableaux de bord, cartographies d’inégalités, séries d’indicateurs, perceptions citoyennes).\n- Programme Policy & Innovation Lab\nObjectif : co-concevoir, tester, ajuster des solutions publiques/associatives (prototypes, pilotes).\n- Programme Formation, capacités et dissémination\nObjectif : transformer les résultats en compétences et en ressources mobilisables : des modules de formation portant sur les méthodes, l’éthique, et le \"policy writing”,\n- Programme Appels à projets et seed grants CTR\nObjectif : soutenir l’emergence de nouvelles recherches et favoriser la production d’une “première preuve”",
+        "valeur_ajoutee": "Le centre a pour ambition de clarifier une vision et des valeurs mobilisatrices, ouvrir le centre à une diversité de contributeurs (chercheurs confirmés, jeunes, acteurs de terrain, volontaires), structurer le travail en axes thématiques alignés sur les défis clés, et produire des livrables variés (publications scientifiques, notes de politique, événements publics) pour impacter à la fois le milieu académique, la société civile et les décideurs.",
+        "contribution_universite_territoire": "L’approche méthodologique développée par le centre s’articule autour des éléments suivants :\nA. Produire des connaissances exploitables\nB. Traduire les connaissances en politiques/dispositifs\nC. Renforcer les capacités des chercheurs et des décideurs\nD. Assurer l’ouverture, la transparence des méthodes et des résultats et le débat contradictoire",
+        "projet_federateur": "Sur la base du cadrage national et régional, et en cohérence avec les priorités du Maroc, les travaux du centre « Défis contemporains, transformations sociétales et territoires au Maroc » sont organisés autour de quatre axes thématiques stratégiques :\n1. Démographie, Éducation et marché du travail\n2. Inégalités sociales, genre et inclusion\n3. Développement territorial et durabilité\n4. Transition numérique, innovation et société\nCette démarche permettra au Centre de soutenir les priorités nationales en matière de justice sociale, d’égalité, d’inclusion et de développement durable. Le Centre adopte une approche interdisciplinaire mobilisant les apports de la sociologie, de l’économie, du droit, de la psychologie sociale, de l’anthropologie, de la géographie et des autres disciplines des sciences sociales et une démarche participative.",
+        "domaines_expertise": "- Évaluation des politiques sociales (éducation, santé, emploi, aménagement du territoire)\n- Mise en place des dispositifs d’observation statistiques territorialisés\n- Conception et conduite des études de terrain ( sociologie, anthropologie, économie)\n- Études d’aménagement du territoire et d’urbanisme\n- Études d’impacts environnemental et socio-économique",
+        "competences_scientifiques": "- Modélisation statistique\n- Études qualitatives\n- Évaluation de système de management environnemental",
+        "savoir_faire": "- Technique de planification participative\n- Technique statistique\n- Technique ethnographique",
+        "services_prestations": "- Accompagnement pour l’élaboration des plans territoriaux de développement\n- Diagnostic territoriaux\n- Renforcement des capacités des institutions privées et publiques\n- Montage et évaluation des projets de développement\n- Formation des formateurs en sciences du territoire\n- Formation des formateurs en sciences de l’éducation\n-",
+        "descripteur": "Centre thématique de recherche",
+        "resume": "Hub de recherche-action et laboratoire de politique publique, le D2T-M produit, avec les acteurs publics, privés et civils, des connaissances sur les transformations sociales et territoriales du Maroc, avec un ancrage dans la région de Marrakech-Safi.",
+        "mots_cles": [
+          "Démographie",
+          "Éducation",
+          "Inégalités",
+          "Genre",
+          "Territoires",
+          "Transition numérique"
+        ],
+        "axes": [
+          {
+            "intitule": "Démographie, Éducation et marché du travail",
+            "objectifs": "- Etudes analytiques de l’évolution de structure démographique de la région de Marrakech-Safi en focalisant sur la cohésion de la cellule familiale et sur l’évolution des attitudes individuelles en matière de travail, de mariage et de procréation avec une posture territoriale.\n- Analyse territoriale du marché du travail et politique publique en matière d’emploi\n- Evaluation des politiques d’éducation-formation sous le prisme de l’accès, la qualité et l’équité\n- Analyse de la relation éducation-formation-emploi avec une posture territoriale\n- Analyse de l‘impact de l’écoanxiété sur les parcours scolaire et professionnels des jeunes dans les régions impactés par le réchauffement climatique.\n- L’évaluation des outils de gouvernance du système d’éducation et de formation et du marché du travail avec un focus sur le système d’information territorialisé.\n- Conception, expérimentation et documentations de projets innovants de recherche-action dans le domaine de l’éducation et de l’emploi en focalisant sur l’objectif de l’insertion socioprofessionnelle des jeunes et des femmes.",
+            "problematiques": "La démographie et l’éducation sont au cœur de la question de développement et des transformations sociales. Au Maroc, le dernier recensement de la population et de l’habitat de 2024 (RGPH-HCP) fait ressortir une forte baisse de l’indice synthétique de fécondité (1,97 enfants par femme) en deçà du seuil de remplacement des générations (2,1 enfants par femmes). Cette évolution démographique complexifie davantage les enjeux de développement pour l’avenir proche. Aux difficultés actuelles de mobiliser la jeunesse pour tirer profit pleinement de la phase de transition démographique s’ajoute le défi d’assurer l’équilibre démographique dans un contexte caractérisé par des fortes disparités sociales et territoriales et une vulnérabilité environnementale croissante. La qualité de l’enseignement et l’insertion socio-économique des jeunes demeurent des défis critiques. Malgré des efforts d’investissement (plus de 5% du PIB dans l’éducation), les résultats restent insuffisants marqués par des acquis faibles et une inadéquation entre formation et emploi.",
+            "coordinateurs": [
+              {
+                "prenom": "Mohamed",
+                "nom": "Bougroum",
+                "grade": "PES",
+                "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+                "expertise": "Analyse de la relation éducation-formation-emploi, Économie sociale et  solidaire, Évaluation des politiques sociales"
+              }
+            ]
+          },
+          {
+            "intitule": "Inégalités sociales, genre et inclusion",
+            "objectifs": "L’inclusion sociale est un axe transversal, avec des focus spécifiques : a) Égalité de genre : études sur les obstacles socio-culturels, politiques et économiques à l’autonomisation des femmes aux niveaux local et régional (accès à l’emploi, à l’entrepreneuriat, à la propriété foncière…); évaluation des politiques publiques locales en faveur de l’égalité de genre. B) Réduction des inégalités et cohésion territoriale : cartographie fine des disparités territoriales dans la région Marrakech-Safi (accès à l’eau, santé, éducation, infrastructures) pour identifier les communes les plus vulnérables; analyse de l’impact de la régionalisation avancée et de la décentralisation sur la réduction de ces écarts ; études sur la pauvreté multidimensionnelle locale et sur l’efficacité des filets sociaux (RAMED, programmes INDH, lutte contre l’analphabétisme et le décrochage scolaire, entreprenariat des jeunes NEETs, en particulier les jeunes filles…) dans la région. C) Inclusion de groupes vulnérables : recherche-action sur l’inclusion socio-économique des personnes en situation de handicap dans la région (accès à l’éducation inclusive, emploi protégé, accessibilité urbaine, trajectoires des jeunes diplômées) ou sur l’intégration des populations migrantes/réfugiées éventuellement présentes localement",
+            "problematiques": "- La cohésion d’une société se mesure à sa capacité à offrir à chacun des opportunités équitables. Or, les inégalités sociales au Maroc restent prononcées, qu’elles soient politiques, économiques ou territoriales ; les discriminations basées sur le genre, quant à elles, agissent comme un démultiplicateur des facteurs d’exclusion. Le pays souffre d’une répartition inégale des progrès du développement : les indicateurs du PNUD montrent qu’une fois les inégalités prises en compte, le niveau de développement recule fortement. Les écarts de richesse et d’accès aux services publics entre zones urbaines favorisées et zones rurales – ou encore zones rurales enclavées – restent fortement marqués malgré les différentes initiatives et programmes de remédiation. Par ailleurs, malgré les engagements internationaux du Maroc (Objectifs de développement durable (ODD), notamment l’ODD 5 (égalité des sexes) et la Convention des Nations Unies sur l’Élimination de toutes les formes de discrimination à l’Égard des femmes (CEDAW), ratifiée par le Maroc en 1993 (levée des réserves et adoption du Protocole facultatif, 2022) ; la Constitution du Royaume du Maroc (2011) — Article 19 : égalité des droits civils, politiques, économiques, sociaux, culturels et environnementaux entre la femme et l’homme ; les avancées juridiques (Loi organique n° 130-13 relative à la loi de finances (2015) : institutionnalisation de la BSG et prise en compte obligatoire du genre dans les budgets sectoriels, Stratégie nationale pour l’Équité et l’Égalité entre les Sexes (SNEEG, 2006) : cadre de convergence pour l’autonomisation des femmes, la lutte contre les discriminations et l’institutionnalisation de l’égalité, Le Code du Travail marocain (Loi n° 65-99) - Interdiction des discriminations, le Plan Gouvernemental pour l’Égalité (PGE) - « ICRAM 2 » (2017–2021) et ses suites : cadre stratégique pour l’institutionnalisation de l’égalité homme-femme, le renforcement de l’autonomisation économique des femmes, et la promotion de leur participation politique et sociale ; ainsi que des différents rapports et de leurs recommandations (Le Nouveau Modèle de Développement (NMD, 2021) : l’égalité des genres comme un pilier stratégique pour la croissance, visant à porter le taux d’activité des femmes à 45 % d’ici 2035 à travers l’autonomisation économique, la parité et la lutte contre les violences, le Rapport du HCP (2024-2025) : l’égalité de genre est limitée par des normes sociales persistantes (près de 63% des femmes et une majorité de jeunes jugent l’égalité non atteinte), le taux d’activité féminin est faible (~21% en 2022) et l’analphabétisme prépondérant parmi les femmes (33% contre 18% d’hommes), ou l’Étude intersectionnelle du HCP (2024) : la probabilité d’inactivité des femmes ( 73% contre 7,5% pour les hommes, en raison de la charge domestique des femmes (en moyenne 5 heures par jour, contre seulement 43 minutes pour les hommes, de travail invisible domestique et de soins non rémunérés) qui, exacerbée par le mariage et la maternité, freine l’autonomie économique des femmes), les inégalités de genre persistent dans la vie quotidienne. La participation économique des Marocaines reste faible (22% contre 75% pour les hommes dans la région Marrakech-Safi) et l’analphabétisme touche encore une femme sur deux dans la région. Ces inégalités multiples (genre, classe sociale, territoire) se conjuguent souvent et alimentent un sentiment d’injustice, surtout chez les jeunes générations.",
+            "coordinateurs": [
+              {
+                "prenom": "Fatima Zohra",
+                "nom": "Iflahen",
+                "grade": "PES",
+                "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+                "expertise": "Littérature, Migrations, échange et développement méditerranéen, Etudes de genre"
+              },
+              {
+                "prenom": "Hassan",
+                "nom": "Kamil",
+                "grade": null,
+                "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+                "expertise": null
+              }
+            ]
+          },
+          {
+            "intitule": "Développement territorial et durabilité",
+            "objectifs": "Orientation de la recherche et action\nNous proposons de structurer cet Axe en quatre sous-axes comme suit :\n- Dynamiques multiformes, mutations spatio-temporelles et stratégies de planification et de management des territoires\n- Management environnemental, transition énergétique et développement durable\n- Dynamiques socio-économiques, durabilité et innovation dans les territoires fragiles et marginalisés\n- Dynamique des ressources et risques naturels et anthropiques et résilience des territoires",
+            "problematiques": "La question territoriale est doublement liée à la transformation sociétale : d’une part, l’aménagement équilibré du territoire conditionne la cohésion sociale), d’autre part la transition écologique et le développement durable s’inscrivent dans des réalités locales qu’il faut accompagner. La région Marrakech-Safi présente des spécificités qui en font un terrain d’étude pertinent. C’est un territoire contrasté combinant une métropole touristique (Marrakech), des zones agricoles (Haouz, Rhamna) et des littoraux industrialo-portuaires (Safi, Youssoufia), sans oublier les zones de montagne de l’Atlas. Elle subit fortement les effets du changement climatique (stress hydrique, vagues de chaleur) tout en étant dépendante d’activités sensibles (tourisme, agriculture). La résilience territoriale et le développement durable local sont donc des enjeux vitaux. Par ailleurs, le Maroc s’est engagé dans une stratégie nationale de transition écologique (énergies renouvelables, plan climat, etc.) qui doit être déclinée à l’échelle régionale.",
+            "coordinateurs": [
+              {
+                "prenom": "Mohamed",
+                "nom": "Ait Hassou",
+                "grade": "PES",
+                "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+                "expertise": null
+              }
+            ]
+          },
+          {
+            "intitule": "Transition numérique, innovation et société",
+            "objectifs": "- Cartographie la fracture numérique dans la région ( accès internet, usage du smartphone, compétences numériques de base)\n- Identifier les publics et les territoires les plus en retard (femmes rurales, personnes âgées…);\n- Étudier l’impact de la transition numérique, l’innovation technologique et le développement de l’intelligence sur les pratiques d’enseignement et d’apprentissage, les modalités d’évaluation, les compétences des étudiants, les pratiques professionnelles des enseignants et, plus largement, les missions de l’Université et son rapport à la société\n- Expérimenter, en lien avec les acteurs publics et privés, des projets pilotes d’inclusion numérique (espaces publics numériques dans les communes, programmes de formation IT pour les jeunes et les femmes, etc.) et en évaluer les impacts.",
+            "problematiques": "La révolution numérique transforme les sociétés à un rythme accéléré modifiant les relations et les interactions humaines (en famille, à l’école, sur le marché du travail et dans les espaces politiques et publics) via ses multiples impacts sur l’accès à l’information, l’éducation, les services publics, etc. Pour le Maroc, le numérique est un levier de modernisation et de développement socio-économique reconnu : la stratégie Maroc Digital vise la généralisation des services en ligne, l’inclusion numérique et l’essor d’une économie numérique dynamique. Cependant, ces transformations s’accompagnent aussi de défis sociétaux majeurs : fracture numérique entre catégories de population ou entre territoires, adaptation des compétences (formation au digital), évolution des emplois face à l’automatisation, questions éthiques (protection des données, impacts des réseaux sociaux sur la cohésion sociale…).\nDans ce contexte, l’Université Cadi Ayyad constitue un laboratoire privilégié pour observer et analyser ces mutations. La diversité de ses établissements, de ses disciplines, de ses formations et de ses publics permet d’étudier les usages, les effets et les besoins liés à la transition numérique à partir de situations universitaires concrètes. Ce projet vise à mieux comprendre ces transformations, à en évaluer les effets sur les pratiques universitaires et à produire des connaissances susceptibles d’accompagner l’évolution des dispositifs de formation et d’innovation pédagogique.",
+            "coordinateurs": [
+              {
+                "prenom": "Souad",
+                "nom": "Osikoum",
+                "grade": "PES",
+                "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+                "expertise": null
+              },
+              {
+                "prenom": "Mohamed Yacine",
+                "nom": "Aabbar",
+                "grade": "PH",
+                "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+                "expertise": null
+              }
+            ]
+          }
+        ],
+        "membres": [
+          {
+            "prenom": "Khadija",
+            "nom": "Zahi",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null,
+            "email": "k.zahi@uca.ac.ma"
+          },
+          {
+            "prenom": "Fatima",
+            "nom": "Sahame",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Langue, Communication, Pédagogie et Valeurs",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Abdelaziz",
+            "nom": "Yahyaoui",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Equipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Abdelghani",
+            "nom": "Baqasse",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Equipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Said",
+            "nom": "Azzioui",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Équipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Eugenio",
+            "nom": "Zito",
+            "etablissement": "Università degli Studi di Napoli Federico II, Italie",
+            "laboratoire": null,
+            "statut": "associe",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Hanane",
+            "nom": "Essaydi",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Mohamed",
+            "nom": "Mouskite",
+            "etablissement": "Université Ibn Zohr",
+            "laboratoire": "Laboratoire de recherche Le Maroc dans l'Afrique : Histoire, Mémoire et Contexte international",
+            "statut": "associe",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Fatima Ezzahra",
+            "nom": "El Abbassi",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Laila",
+            "nom": "Sadouk",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": "Langues et humanités",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Lalla Khadija",
+            "nom": "Alaoui Yousfi",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "LIMPACT",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Laila",
+            "nom": "Khatef",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Langue, Communication, Pédagogie et Valeurs",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Zahra",
+            "nom": "El Aouri",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Langue, Communication, Pédagogie et Valeurs",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Doha",
+            "nom": "Sahraoui",
+            "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+            "laboratoire": "Management des organisations et droit des entreprises",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Fatima Ezzahra",
+            "nom": "Benkhalouq",
+            "etablissement": "Faculté de Langue Arabe Marrakech",
+            "laboratoire": "Tourisme, culture et patrimoine",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Wahiba",
+            "nom": "Moubchir",
+            "etablissement": "École Normale Supérieure Marrakech",
+            "laboratoire": "Etudes sur les Ressources, Mobilité et Attractivité",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Youssef",
+            "nom": "Zegar",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Sciences sociales et transformations sociétales",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Mohamed Yacine",
+            "nom": "Aabbar",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Sciences sociales et transformations sociétales",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Zakaria",
+            "nom": "Ibrahimi",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Géomorphologie, Environnement & Société",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Mouloud",
+            "nom": "Amghar",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Géomorphologie, Environnement & Société",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Abdssamia",
+            "nom": "Boujidi",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Philosophie : Pratiques Critique",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Ahmed",
+            "nom": "Ez-Zahed",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Philosophie : Pratiques Critique",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Khadija",
+            "nom": "Bouzaachane",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": "Ingénierie Informatique et Systèmes",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Moulay Hassan",
+            "nom": "El Ouafa",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": "Philosophie : pratiques critique",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Samia",
+            "nom": "Berrada Hmima",
+            "etablissement": "Faculté des Sciences et Techniques Marrakech",
+            "laboratoire": "Géoressources, Géoenvironnement et Génie civil",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Halima",
+            "nom": "Tahiri",
+            "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Monia",
+            "nom": "Alazali",
+            "etablissement": "Faculté Polydisciplinaire de Safi",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Jabrane",
+            "nom": "Amaghouss",
+            "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Lahcenn",
+            "nom": "Ait Daoud",
+            "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Mohamed",
+            "nom": "Ezzahou",
+            "etablissement": "OFPPT Laâyoune",
+            "laboratoire": null,
+            "statut": "associe",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Noureddine",
+            "nom": "Errassaa",
+            "etablissement": "Centre Hospitalier Mohamed VI Marrakech",
+            "laboratoire": null,
+            "statut": "associe",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Abdelmoula",
+            "nom": "Aalioua",
+            "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+            "laboratoire": "Innovation, responsabilité et développement Durable",
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Abdellah",
+            "nom": "Abougrazni",
+            "etablissement": "Centre Régional des Métiers de l'Éducation et de la Formation",
+            "laboratoire": "Éducation et didactique",
+            "statut": "associe",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Aomar",
+            "nom": "Ibourk",
+            "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
+            "laboratoire": null,
+            "statut": "permanent",
+            "open_research_url": null
+          },
+          {
+            "prenom": "Mohsine",
+            "nom": "Kharzouni",
+            "etablissement": "École Normale Supérieure Marrakech",
+            "laboratoire": "Laboratoire interdisciplinaire de Recherche en Didactique Education et Formation (ENS)",
+            "statut": "permanent",
+            "open_research_url": null
+          }
+        ],
+        "partenariats": [],
+        "image_path": "/assets/slots/centres.d2t-m.webp",
+        "image_alt": "Vue de Marrakech"
+      }
+    },
+    {
+      "slug": "mathematiques",
+      "nom": "Mathématiques",
+      "acronyme": null,
+      "ordre": 13,
+      "responsable": {
+        "prenom": "Mohamed",
+        "nom": "El Alaoui Talibi",
+        "email": "elalaoui@uca.ac.ma",
+        "etablissement": "Faculté des Sciences Semlalia Marrakech"
+      },
+      "contenu": null
+    },
+    {
+      "slug": "resilience-et-gestion-des-crises-et-des-risques",
+      "nom": "Résilience et gestion des crises et des risques",
+      "acronyme": null,
+      "ordre": 14,
+      "responsable": {
+        "prenom": "Salah Eddine",
+        "nom": "Kartobi",
+        "email": "se.kartobi@uca.ac.ma",
+        "etablissement": "Faculté d’Économie et de Gestion Marrakech"
+      },
+      "contenu": null
+    }
+  ]
+}

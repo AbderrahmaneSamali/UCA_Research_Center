@@ -1,9 +1,9 @@
 ﻿# Installe ou met à jour le portail (Windows, Docker Desktop).
 #   .\setup.ps1          installation, ou mise à jour après un changement de code
-#   .\setup.ps1 -Demo    ajoute aussi les centres de démonstration
+#   .\setup.ps1 -Local   essai sur cet ordinateur, sans remplir .env d’abord
 # Le script peut être relancé autant de fois que nécessaire : il conserve .env,
 # la base de données et les fichiers déposés.
-param([switch]$Demo)
+param([switch]$Local)
 
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -43,10 +43,10 @@ if (!(Test-Path -LiteralPath '.env')) {
     # UTF-8 without BOM, so Docker Compose reads the first line correctly.
     [System.IO.File]::WriteAllLines((Join-Path $PSScriptRoot '.env'), [string[]]$contenu, [System.Text.UTF8Encoding]::new($false))
     $nouvelleInstallation = $true
-    if (-not $Demo) {
+    if (-not $Local) {
         Write-Host "`n.env est prêt. Ouvrez-le (notepad .env) et remplissez les sections 1 à 4" -ForegroundColor Green
         Write-Host '(adresse publique, e-mails, administrateur), puis relancez .\setup.ps1.'
-        Write-Host 'Pour un simple essai sur cet ordinateur : .\setup.ps1 -Demo'
+        Write-Host 'Pour un simple essai sur cet ordinateur : .\setup.ps1 -Local'
         exit 0
     }
 }
@@ -64,11 +64,9 @@ Write-Etape 'Compte administrateur'
 docker compose exec -T portal php artisan db:seed --class=AdminSeeder --force
 if ($LASTEXITCODE -ne 0) { throw 'La création du compte administrateur a échoué.' }
 
-if ($Demo) {
-    Write-Etape 'Centres de démonstration'
-    docker compose exec -T portal php artisan db:seed --class=CentresDemoSeeder --force
-    if ($LASTEXITCODE -ne 0) { throw 'Le chargement des données de démonstration a échoué.' }
-}
+Write-Etape 'Centres thématiques et comptes des coordonnateurs (aucun e-mail envoyé)'
+docker compose exec -T portal php artisan db:seed --class=CentresUcaSeeder --force
+if ($LASTEXITCODE -ne 0) { throw 'Le chargement des centres a échoué.' }
 
 Write-Etape 'Vérification de la configuration'
 docker compose exec -T portal php artisan centres:verifier

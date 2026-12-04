@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Fichiers;
+use App\Support\MediaCentre;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -92,6 +94,25 @@ class Centre extends Model
     public function scopePublies(Builder $query): Builder
     {
         return $query->whereNotNull('version_publiee')->where('est_visible', true);
+    }
+
+    /** Supprime le centre, ses fiches liées et tous ses fichiers. */
+    public function supprimerAvecFichiers(): void
+    {
+        foreach (MediaCentre::cases() as $media) {
+            $media->supprimerApresCommit($this->id, $media->fichierCourant($this));
+            $media->supprimerAnciennePublication($this, $this->version_publiee);
+        }
+        Fichiers::supprimerAnciennePublication($this, $this->version_publiee);
+        Fichiers::supprimer($this->image_path);
+        Fichiers::supprimer($this->rapport_fichier_path);
+        foreach ($this->membres as $m) {
+            Fichiers::supprimer($m->cv_path);
+        }
+        foreach ($this->annonces as $a) {
+            Fichiers::supprimer($a->photo_path);
+        }
+        $this->delete();
     }
 
     public function estModifiableParResponsable(): bool
