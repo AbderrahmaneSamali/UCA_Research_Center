@@ -3381,3 +3381,286 @@
     order: 2;
   }
 }
+
+/* ================================================================== */
+/* Hover set: quick, crisp feedback on every interactive surface       */
+/* In fast (≈160 ms, ease-out), out a little faster. Pointer devices   */
+/* only; touch taps never leave a stuck state.                         */
+/* ================================================================== */
+
+.button {
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.button svg,
+.text-link svg,
+.about-jump a svg {
+  transition: transform 200ms var(--ease-out);
+}
+
+/* News cards: « Lire l'annonce » makes the whole card the target */
+.story-card__footer:has(.card-link) {
+  position: static;
+}
+
+.center-card h3,
+.story-card h3,
+.featured-story h3 {
+  transition: color 160ms var(--ease-out);
+}
+
+.site-footer__links a,
+.breadcrumbs a {
+  background:
+    linear-gradient(currentColor, currentColor) left calc(100% - 4px) / 0 1px no-repeat;
+  transition:
+    color 160ms var(--ease-out),
+    background-size 220ms var(--ease-out);
+}
+
+.link-list a > span {
+  transition: transform 220ms var(--ease-out);
+}
+
+.link-list a {
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.pillar-card__icon,
+.mission-group__icon,
+.mission-list__number,
+.objective__number,
+.objective h3 {
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.objective {
+  position: relative;
+}
+
+.objective::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--deep-clay), var(--ochre));
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out);
+}
+
+.mission-list li {
+  transition: color 160ms var(--ease-out);
+}
+
+.about-verbs li {
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Header: the underline draws in under the hovered entry */
+  .primary-navigation__link:hover {
+    color: var(--ink);
+  }
+
+  .primary-navigation__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .primary-navigation__link:not(.is-active)::after {
+    opacity: 0.45;
+  }
+
+  /* Footer and breadcrumb links get a drawn underline too */
+  .site-footer__links a:hover,
+  .breadcrumbs a:hover {
+    color: var(--deep-clay);
+    background-size: 100% 1px;
+  }
+
+  /* Buttons rise a pixel, cast a warm shadow, arrows lead the way */
+  .button--primary:hover {
+    background: var(--deep-clay-hover);
+    box-shadow: 0 8px 18px -8px rgba(122, 69, 54, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .button--secondary:hover,
+  .button--outline:hover {
+    border-color: var(--deep-clay);
+    color: var(--deep-clay);
+    background: #fff;
+    box-shadow: 0 6px 16px -10px rgba(58, 44, 37, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .button--on-dark:hover {
+    background: #fff;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .button--ghost-dark:hover {
+    border-color: #fffdfa;
+    background: rgba(255, 253, 250, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .button:active,
+  .button:hover:active {
+    box-shadow: none;
+    transform: scale(0.97);
+  }
+
+  .button:hover svg.lucide-arrow-right,
+  .text-link:hover svg.lucide-arrow-right,
+  .link-list a:hover svg,
+  .related-center__link:hover svg {
+    transform: translateX(4px);
+  }
+
+  .text-link:hover svg.lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+
+  /* Row lists: the label slides in, the row warms up */
+  .link-list a:hover {
+    color: var(--deep-clay);
+  }
+
+  .link-list a:hover > span {
+    transform: translateX(6px);
+  }
+
+  .filter-pill:not([aria-pressed="true"]):hover {
+    border-color: var(--deep-clay);
+    color: var(--deep-clay);
+    background: #fff;
+  }
+
+  /* Linked cards: lift, warm border, deeper shadow, photo eases in */
+  .center-card:hover,
+  .story-card:has(.card-link):hover,
+  .featured-story:hover {
+    border-color: rgba(193, 124, 116, 0.55);
+    box-shadow:
+      0 1px 2px rgba(35, 27, 22, 0.04),
+      0 18px 40px -18px rgba(58, 44, 37, 0.38);
+    transform: translateY(-4px);
+  }
+
+  .center-card:hover h3,
+  .story-card:has(.card-link):hover h3,
+  .featured-story:hover h3 {
+    color: var(--deep-clay);
+  }
+
+  .center-card:hover .center-card__image,
+  .story-card:has(.card-link):hover .story-card__image,
+  .featured-story:hover .featured-story__photo {
+    transform: scale(1.05);
+  }
+
+  .story-card:has(.card-link):hover .text-link,
+  .featured-story:hover .text-link {
+    color: var(--deep-clay-hover);
+    background-size: 100% 1px;
+  }
+
+  .story-card:has(.card-link):hover .text-link svg,
+  .featured-story:hover .text-link svg {
+    transform: translateX(4px);
+  }
+
+  /* Présentation page */
+  .about-jump a:hover {
+    border-color: var(--deep-clay);
+    color: #fffdfa;
+    background: var(--deep-clay);
+  }
+
+  .about-jump a:hover svg {
+    color: #fffdfa;
+    transform: translateY(3px);
+  }
+
+  .pillar-card:hover {
+    border-color: rgba(193, 124, 116, 0.55);
+    box-shadow:
+      0 1px 2px rgba(35, 27, 22, 0.04),
+      0 22px 44px -22px rgba(58, 44, 37, 0.42);
+    transform: translateY(-4px);
+  }
+
+  .pillar-card:hover .pillar-card__icon {
+    color: #fffdfa;
+    background: var(--deep-clay);
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .pillar-card:hover .pillar-card__number {
+    color: var(--clay);
+  }
+
+  .objective:hover {
+    background: var(--paper);
+  }
+
+  .objective:hover::before {
+    transform: scaleX(1);
+  }
+
+  .objective:hover .objective__number,
+  .objective:hover h3 {
+    color: var(--deep-clay);
+  }
+
+  .mission-group:hover .mission-group__icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .mission-list li:hover {
+    color: var(--ink);
+  }
+
+  .mission-list li:hover .mission-list__number {
+    color: #fffdfa;
+    background: var(--deep-clay);
+    transform: scale(1.08);
+  }
+
+  .about-verbs li:hover {
+    border-color: var(--ochre);
+    color: var(--night);
+    background: var(--ochre);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .center-card,
+  .story-card,
+  .featured-story,
+  .pillar-card,
+  .pillar-card__icon,
+  .mission-group__icon,
+  .mission-list__number,
+  .link-list a > span {
+    transform: none !important;
+  }
+}

@@ -34,7 +34,7 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
         {story.resume ? <p lang="fr">{story.resume}</p> : null}
         <div className="story-card__footer">
           {story.centre ? <span lang="fr">{nomCourt(story.centre)}</span> : <span>{t.announcement.university}</span>}
-          <button className="text-link" type="button" onClick={() => onOpen(story)}>
+          <button className="text-link card-link" type="button" onClick={() => onOpen(story)}>
             {t.announcement.read} <ArrowRight size={16} aria-hidden="true" />
             <span className="sr-only">
               {t.chrome.colon}
