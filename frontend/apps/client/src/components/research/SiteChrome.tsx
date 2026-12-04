@@ -6,6 +6,7 @@ import { useLangue, useLangueDocument, type Langue } from "@/lib/i18n";
 
 const routeImages: Record<string, string> = {
   "/": "/assets/slots/home.hero.webp",
+  "/presentation": "/assets/slots/centres.d2t-m.webp",
   "/centres": "/assets/slots/centres.intelligence-artificielle.webp",
   "/actualites": "/assets/slots/actualites.regards-croises.webp",
 };
@@ -30,7 +31,13 @@ export function SiteMeta() {
     // Centre pages set their own title from the centre's name.
     if (pathname.startsWith("/centres/")) return;
     const meta =
-      pathname === "/centres" ? t.meta.centres : pathname === "/actualites" ? t.meta.news : t.meta.home;
+      pathname === "/centres"
+        ? t.meta.centres
+        : pathname === "/actualites"
+          ? t.meta.news
+          : pathname === "/presentation"
+            ? t.meta.about
+            : t.meta.home;
     const image = routeImages[pathname] ?? routeImages["/"];
     document.title = meta.title;
     setMeta("name", "description", meta.description);
@@ -158,6 +165,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             aria-label={t.chrome.mainNav}
           >
             <NavLink
+              to="/presentation"
+              className={({ isActive }: { isActive: boolean }) =>
+                `primary-navigation__link${isActive ? " is-active" : ""}`
+              }
+              onClick={() => setMenuOpen(false)}
+            >
+              {t.chrome.about}
+            </NavLink>
+            <NavLink
               to="/centres"
               className={({ isActive }: { isActive: boolean }) =>
                 `primary-navigation__link${isActive ? " is-active" : ""}`
@@ -211,6 +227,7 @@ function SiteFooter() {
         </div>
         <nav className="site-footer__links" aria-label={t.chrome.siteMap}>
           <Link to="/">{t.chrome.home}</Link>
+          <Link to="/presentation">{t.chrome.about}</Link>
           <Link to="/centres">{t.chrome.centres}</Link>
           <Link to="/actualites">{t.chrome.news}</Link>
           <Link to="/connexion">{t.chrome.managersArea}</Link>

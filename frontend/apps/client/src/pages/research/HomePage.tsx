@@ -92,6 +92,9 @@ export default function HomePage() {
             <SectionHeading title={t.home.aboutTitle} id="about-title" />
             <div className="about-band__body">
               <p>{t.home.aboutText}</p>
+              <Link className="text-link" to="/presentation">
+                {t.home.aboutLink} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
               {centres.length > 0 ? (
                 <ul className="link-list">
                   {centres.slice(0, CENTRES_EN_LISTE).map((c) => (

@@ -9,6 +9,7 @@
  */
 import { accord, compte } from "@/components/research/format";
 import type { TypeAnnonce, TypePartenariat } from "./centres-api";
+import { presentationEn, presentationFr } from "./presentation-content";
 
 const motEn = (n: number, singular: string, plural = `${singular}s`) => (n === 1 ? singular : plural);
 const compteEn = (n: number, singular: string, plural = `${singular}s`) => `${n}\u00a0${motEn(n, singular, plural)}`;
@@ -32,6 +33,7 @@ export const fr = {
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     mainNav: "Navigation principale",
+    about: "Présentation",
     centres: "Les centres",
     news: "Actualités",
     myArea: "Mon espace",
@@ -62,6 +64,11 @@ export const fr = {
       description:
         "Séminaires, conférences, appels à projets, distinctions et nouvelles des centres thématiques de recherche.",
     },
+    about: {
+      title: "Présentation, objectifs et missions — Centres thématiques de recherche",
+      description:
+        "Pourquoi l’Université Cadi Ayyad a créé ses centres thématiques de recherche\u00a0: ce qui les définit, leurs objectifs et leurs missions.",
+    },
     centreSuffix: "Centres thématiques de recherche",
   },
   counts: {
@@ -91,6 +98,7 @@ export const fr = {
     aboutTitle: "Une recherche organisée par thèmes",
     aboutText:
       "Les grandes questions ne tiennent pas dans une seule discipline. Un centre thématique réunit des enseignants-chercheurs de plusieurs établissements et laboratoires autour d’axes partagés, avec leurs doctorants et leurs partenaires.",
+    aboutLink: "Notre présentation, nos objectifs et nos missions",
     newsTitle: "Actualités",
     newsDescription: "Séminaires, conférences, appels à projets et nouvelles des équipes.",
     allNews: "Toutes les actualités",
@@ -99,6 +107,7 @@ export const fr = {
     openMyArea: "Ouvrir mon espace",
     goToManagersArea: "Accéder à l’espace responsables",
   },
+  presentation: presentationFr,
   card: {
     viewProfile: "Consulter la fiche",
     themes: "Thèmes",
@@ -283,6 +292,7 @@ export const en: Messages = {
     closeMenu: "Close menu",
     mainNav: "Main navigation",
     centres: "Centres",
+    about: "About",
     news: "News",
     myArea: "My workspace",
     managersArea: "Centre managers",
@@ -309,6 +319,11 @@ export const en: Messages = {
     news: {
       title: "News — Thematic Research Centres",
       description: "Seminars, conferences, calls for projects, awards and news from the thematic research centres.",
+    },
+    about: {
+      title: "About, objectives and missions — Thematic Research Centres",
+      description:
+        "Why Cadi Ayyad University created its thematic research centres: what defines them, their objectives and their missions.",
     },
     centreSuffix: "Thematic Research Centres",
   },
@@ -339,6 +354,7 @@ export const en: Messages = {
     aboutTitle: "Research organised by theme",
     aboutText:
       "Major questions rarely fit within a single discipline. A thematic centre brings together academics from several institutions and laboratories around shared research areas, with their doctoral students and partners.",
+    aboutLink: "About the centres: objectives and missions",
     newsTitle: "News",
     newsDescription: "Seminars, conferences, calls for projects and news from the teams.",
     allNews: "All news",
@@ -347,6 +363,7 @@ export const en: Messages = {
     openMyArea: "Open my workspace",
     goToManagersArea: "Go to the centre managers’ area",
   },
+  presentation: presentationEn,
   card: {
     viewProfile: "View profile",
     themes: "Themes",

@@ -19,6 +19,8 @@ final class LiensPrincipaux
 
         ['rubrique' => 'Site public', 'libelle' => 'Accueil', 'url' => '/',
             'description' => 'Page d’accueil du portail des centres thématiques.'],
+        ['rubrique' => 'Site public', 'libelle' => 'Présentation, objectifs et missions', 'url' => '/presentation',
+            'description' => 'Présentation des centres thématiques, de leurs objectifs et de leurs missions.'],
         ['rubrique' => 'Site public', 'libelle' => 'Centres de recherche', 'url' => '/centres',
             'description' => 'Liste publique des centres thématiques de recherche.'],
         ['rubrique' => 'Site public', 'libelle' => 'Actualités', 'url' => '/actualites',

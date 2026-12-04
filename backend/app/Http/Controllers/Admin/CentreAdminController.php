@@ -180,10 +180,10 @@ class CentreAdminController extends Controller
             'commentaire' => $data['commentaire'] ?? null,
         ]);
 
+        $echecEnvoi = '';
         if (in_array($data['statut'], [Centre::STATUT_VALIDE, Centre::STATUT_EN_REVISION], true)
             && $request->boolean('notifier', true)) {
-            Notification::send($centre->responsables()->where('is_active', true)->get(),
-                new StatutCentreNotification($centre, $data['commentaire'] ?? null));
+            $echecEnvoi = $this->notifierStatut($centre, $data['commentaire'] ?? null);
         }
 
         $messages = [
@@ -194,7 +194,7 @@ class CentreAdminController extends Controller
         ];
 
         return response()->json([
-            'message' => $messages[$data['statut']],
+            'message' => $messages[$data['statut']].$echecEnvoi,
             'data' => CentreSerializer::edition($centre->fresh()),
         ]);
     }
@@ -213,6 +213,33 @@ class CentreAdminController extends Controller
             'message' => 'Le centre n’apparaît plus sur le site.',
             'data' => CentreSerializer::edition($centre->fresh()),
         ]);
+    }
+
+    /**
+     * Tells the centre's responsables about the decision. A failed email must
+     * not undo the decision: by then the publication is saved and the files
+     * of the previous version are deleted. Each responsable is tried on their
+     * own; returns a sentence for the admin's message when some did not go.
+     */
+    protected function notifierStatut(Centre $centre, ?string $commentaire): string
+    {
+        $echecs = $centre->responsables()->where('is_active', true)->get()
+            ->reject(function (User $responsable) use ($centre, $commentaire) {
+                try {
+                    $responsable->notify(new StatutCentreNotification($centre, $commentaire));
+
+                    return true;
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    return false;
+                }
+            })
+            ->pluck('email');
+
+        return $echecs->isEmpty()
+            ? ''
+            : ' L’e-mail de notification n’a pas pu être envoyé à '.$echecs->implode(', ').'.';
     }
 
     /**

@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { SiteMeta } from "./components/research/SiteChrome";
 import { CentresAuthProvider, RequireRole } from "./hooks/useCentresAuth";
 import { LangueProvider } from "./lib/i18n";
@@ -10,6 +10,7 @@ import CenterDetailPage from "./pages/research/CenterDetailPage";
 import CentersPage from "./pages/research/CentersPage";
 import HomePage from "./pages/research/HomePage";
 import NewsPage from "./pages/research/NewsPage";
+import PresentationPage from "./pages/research/PresentationPage";
 import NotFound from "./pages/not-found/Index";
 import LoginPage from "./pages/compte/LoginPage";
 import ForgotPasswordPage from "./pages/compte/ForgotPasswordPage";
@@ -41,6 +42,9 @@ const App = () => (
           <Routes>
             {/* Site public */}
             <Route path="/" element={<HomePage />} />
+            <Route path="/presentation" element={<PresentationPage />} />
+            {/* Address of the page on the previous site */}
+            <Route path="/objectifs" element={<Navigate to="/presentation#objectifs" replace />} />
             <Route path="/centres" element={<CentersPage />} />
             <Route path="/centres/:slug" element={<CenterDetailPage />} />
             <Route path="/actualites" element={<NewsPage />} />
