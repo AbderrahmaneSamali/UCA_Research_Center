@@ -13,12 +13,8 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
   const { t } = useLangue();
   return (
     <article className={`story-card${story.photo_url ? " story-card--featured" : ""}`}>
-      {story.photo_url ? (
-        <div className="story-card__media">
-          <img className="story-card__image" src={story.photo_url} alt={story.photo_alt ?? ""} loading="lazy" />
-        </div>
-      ) : null}
-      <div className="story-card__content">
+      {/* The title sits above the picture */}
+      <div className="story-card__head">
         <div className="story-meta">
           <span>{t.announcement.types[story.type] ?? story.type_label}</span>
           {story.date_evenement ? (
@@ -28,6 +24,13 @@ function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: 
           ) : null}
         </div>
         <h3 lang="fr">{story.titre}</h3>
+      </div>
+      {story.photo_url ? (
+        <div className="story-card__media">
+          <img className="story-card__image" src={story.photo_url} alt={story.photo_alt ?? ""} loading="lazy" />
+        </div>
+      ) : null}
+      <div className="story-card__content">
         {story.resume ? <p lang="fr">{story.resume}</p> : null}
         <div className="story-card__footer">
           {story.centre ? <span lang="fr">{nomCourt(story.centre)}</span> : <span>{t.announcement.university}</span>}
@@ -209,10 +212,10 @@ export default function NewsPage() {
                   <X size={19} aria-hidden="true" />
                 </button>
               </div>
-              {active.photo_url ? <img className="story-dialog__photo" src={active.photo_url} alt={active.photo_alt ?? ""} /> : null}
               <h2 id="story-dialog-title" lang="fr">
                 {active.titre}
               </h2>
+              {active.photo_url ? <img className="story-dialog__photo" src={active.photo_url} alt={active.photo_alt ?? ""} /> : null}
               {active.date_evenement || active.lieu ? (
                 <p className="story-dialog__facts">
                   {active.date_evenement ? (

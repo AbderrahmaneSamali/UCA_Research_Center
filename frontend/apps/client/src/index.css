@@ -3358,3 +3358,26 @@
     width: 100%;
   }
 }
+
+/* ================================================================== */
+/* News cards: the title sits above the picture                        */
+/* ================================================================== */
+
+.story-card__head {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 24px 24px 20px;
+}
+
+/* Without a picture the text follows the title directly */
+.story-card__head + .story-card__content {
+  padding-top: 0;
+}
+
+@media (max-width: 820px) {
+  /* Home: once stacked, the title comes before the picture too */
+  .featured-story__image {
+    order: 2;
+  }
+}

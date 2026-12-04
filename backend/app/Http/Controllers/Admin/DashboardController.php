@@ -31,6 +31,7 @@ class DashboardController extends Controller
             'annonces' => [
                 'publiees' => Annonce::visibles()->count(),
                 'brouillons' => Annonce::where('statut', 'brouillon')->count(),
+                'en_attente' => Annonce::where('statut', Annonce::STATUT_EN_ATTENTE)->count(),
             ],
             'chercheurs' => Membre::count(),
             'doctorants' => Doctorant::count(),

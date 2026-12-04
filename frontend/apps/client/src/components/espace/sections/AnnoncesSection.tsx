@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, EyeOff, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Clock, EyeOff, ImageIcon, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useCentresAuth } from "@/hooks/useCentresAuth";
 import {
   espaceApi,
   formatDate,
@@ -36,9 +37,16 @@ const vide: AnnonceForm = {
   photo_alt: "",
 };
 
-/** 8. Annonces : publiées directement, sans validation de l'admin. */
+/**
+ * 8. Annonces. Le responsable les envoie à l'administration, qui les valide
+ * avant leur publication sur le site. Un administrateur publie directement.
+ */
 export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
   const queryClient = useQueryClient();
+  const { user } = useCentresAuth();
+  // An administrator who runs a centre publishes without validation.
+  const publieDirectement = user?.role === "admin";
+  const libellePublier = publieDirectement ? "Publier" : "Envoyer pour validation";
   const key = ["espace-annonces", centre.id];
   const { data, isLoading } = useQuery({ queryKey: key, queryFn: () => espaceApi.annonces(centre.id) });
   const annonces = data?.data ?? [];
@@ -105,10 +113,11 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
     for (const k of ["resume", "description", "date_evenement", "lieu", "lien_externe", "photo_alt"] as const) {
       fd.append(k, a[k] ?? "");
     }
-    fd.append("statut", a.statut === "publie" ? "brouillon" : "publie");
+    const enLigneOuEnvoyee = a.statut === "publie" || a.statut === "en_attente";
+    fd.append("statut", enLigneOuEnvoyee ? "brouillon" : "publie");
     try {
-      await espaceApi.modifierAnnonce(a.id, fd);
-      toast.success(a.statut === "publie" ? "Annonce retirée du site." : "Annonce publiée.");
+      const res = await espaceApi.modifierAnnonce(a.id, fd);
+      toast.success(res.message);
       await refresh();
     } catch (error) {
       notifyError(error);
@@ -130,7 +139,11 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
   return (
     <SectionCard
       title="8. Annonces"
-      description="Une annonce publiée apparaît tout de suite dans les actualités du site, sans validation. Vous pouvez publier pendant la relecture de la fiche."
+      description={
+        publieDirectement
+          ? "En tant qu’administrateur, vos annonces paraissent tout de suite dans les actualités du site."
+          : "Chaque annonce est relue par l’administration avant de paraître dans les actualités du site. Une annonce modifiée repasse par cette validation. Vous recevez un e-mail à chaque décision."
+      }
       actions={
         <Button onClick={() => ouvrir("new")}>
           <Plus /> Nouvelle annonce
@@ -157,13 +170,7 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="rounded-full bg-[var(--secondary)] px-2 py-0.5">{a.type_label}</span>
-                  {a.statut === "publie" ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">
-                      Publiée le {formatDate(a.publie_at)}
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-700">Brouillon</span>
-                  )}
+                  <StatutBadge annonce={a} />
                   {a.masquee ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-800">
                       <EyeOff className="size-3" /> Masquée par l’administration
@@ -177,10 +184,16 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
                 </div>
                 <h3 className="mt-1 font-semibold text-[var(--ink)]">{a.titre}</h3>
                 {a.resume ? <p className="line-clamp-2 text-sm text-muted-foreground">{a.resume}</p> : null}
+                {a.statut === "refusee" && a.motif_refus ? (
+                  <p className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+                    <span className="font-medium">Motif de l’administration : </span>
+                    {a.motif_refus}
+                  </p>
+                ) : null}
               </div>
               <div className="flex shrink-0 flex-wrap items-start gap-1">
                 <Button size="sm" variant="outline" onClick={() => basculer(a)}>
-                  {a.statut === "publie" ? "Dépublier" : "Publier"}
+                  {a.statut === "publie" ? "Dépublier" : a.statut === "en_attente" ? "Annuler l’envoi" : libellePublier}
                 </Button>
                 <Button size="icon-sm" variant="ghost" aria-label={`Modifier l’annonce « ${a.titre} »`} onClick={() => ouvrir(a)}>
                   <Pencil />
@@ -259,11 +272,34 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
               Enregistrer en brouillon
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Publication…" : "Publier"}
+              {busy ? "Envoi…" : libellePublier}
             </Button>
           </div>
         </form>
       </FormDialog>
     </SectionCard>
   );
+}
+
+function StatutBadge({ annonce }: { annonce: AnnonceGestion }) {
+  switch (annonce.statut) {
+    case "publie":
+      return (
+        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">Publiée le {formatDate(annonce.publie_at)}</span>
+      );
+    case "en_attente":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">
+          <Clock className="size-3" /> En attente de validation
+        </span>
+      );
+    case "refusee":
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-red-800">
+          <XCircle className="size-3" /> Non validée
+        </span>
+      );
+    default:
+      return <span className="rounded-full bg-stone-100 px-2 py-0.5 text-stone-700">Brouillon</span>;
+  }
 }

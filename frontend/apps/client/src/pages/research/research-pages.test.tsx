@@ -183,6 +183,22 @@ describe("site public alimenté par l'API", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Les centres de recherche" })).toBeTruthy();
   });
 
+  it("place le titre d’une annonce au-dessus de sa photo", async () => {
+    const avecPhoto = { ...annonce, photo_url: "/storage/annonces/photo.webp", photo_alt: "Salle du séminaire" };
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/api/annonces")) {
+        return json({ data: [avecPhoto], meta: { current_page: 1, last_page: 1, total: 1 }, types: {} });
+      }
+      return json({ data: [], statistiques: { centres: 0, chercheurs: 0, doctorants: 0, axes: 0, annonces: 0 } });
+    });
+    renderAt("/actualites", <Route path="/actualites" element={<NewsPage />} />);
+
+    const titre = await screen.findByRole("heading", { level: 3, name: annonce.titre });
+    const photo = screen.getByRole("img", { name: "Salle du séminaire" });
+    expect(titre.compareDocumentPosition(photo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("ouvre une annonce dans la fenêtre de lecture puis la ferme", async () => {
     HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
       this.setAttribute("open", "");

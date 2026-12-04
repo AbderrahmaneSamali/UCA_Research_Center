@@ -288,6 +288,9 @@ class CentreSerializer
             $data += [
                 'statut' => $a->statut,
                 'masquee' => $a->masquee,
+                'motif_refus' => $a->motif_refus,
+                'soumise_at' => $a->soumise_at?->toIso8601String(),
+                'validee_at' => $a->validee_at?->toIso8601String(),
                 'auteur' => $a->relationLoaded('auteur') ? $a->auteur?->name : null,
                 'created_at' => $a->created_at?->toIso8601String(),
                 'updated_at' => $a->updated_at?->toIso8601String(),

@@ -114,14 +114,16 @@ class CentreWorkflowTest extends TestCase
         // Pas encore publiée
         $this->getJson('/api/centres/ia')->assertNotFound();
 
-        // Une annonce peut être publiée sans validation
-        $this->postJson("/api/espace/centres/{$centre->id}/annonces", [
+        // Une annonce attend la validation de l'administration
+        $annonceId = $this->postJson("/api/espace/centres/{$centre->id}/annonces", [
             'type' => 'seminaires', 'titre' => 'Séminaire IA', 'statut' => 'publie',
-        ])->assertCreated();
+        ])->assertCreated()->assertJsonPath('data.statut', 'en_attente')->json('data.id');
+        $this->getJson('/api/annonces')->assertOk()->assertJsonPath('meta.total', 0);
 
         $this->actingAs($admin, 'sanctum')
             ->putJson("/api/admin/centres/{$centre->id}/statut", ['statut' => 'valide'])
             ->assertOk();
+        $this->putJson("/api/admin/annonces/{$annonceId}/decision", ['decision' => 'valider'])->assertOk();
 
         $this->getJson('/api/centres/ia')
             ->assertOk()

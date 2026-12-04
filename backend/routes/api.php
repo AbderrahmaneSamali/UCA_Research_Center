@@ -124,6 +124,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     Route::get('/annonces', [AnnonceAdminController::class, 'index']);
     Route::put('/annonces/{annonce}/visibilite', [AnnonceAdminController::class, 'updateVisibilite']);
+    Route::put('/annonces/{annonce}/decision', [AnnonceAdminController::class, 'decision']);
 
     Route::get('/liens', [LienAdminController::class, 'index']);
     Route::post('/liens', [LienAdminController::class, 'store']);

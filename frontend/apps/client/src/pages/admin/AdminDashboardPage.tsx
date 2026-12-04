@@ -47,6 +47,12 @@ export default function AdminDashboardPage() {
               to="/admin/comptes"
             />
             <Stat
+              label={accord(data.annonces.en_attente, "Annonce à valider", "Annonces à valider")}
+              value={data.annonces.en_attente}
+              hint="Envoyées par les responsables"
+              to="/admin/annonces?statut=en_attente"
+            />
+            <Stat
               label={accord(data.annonces.publiees, "Annonce publiée", "Annonces publiées")}
               value={data.annonces.publiees}
               hint={`${data.annonces.brouillons} ${accord(data.annonces.brouillons, "brouillon")}`}

@@ -67,7 +67,7 @@ brouillon ──(responsable : Soumettre)──► soumis ──(admin : Valider
 - Le responsable modifie la fiche en `brouillon` ou en `en_revision`. Elle est verrouillée en `soumis` et `valide`.
 - À la validation, une copie figée de la fiche est enregistrée (`centres.version_publiee`) : c'est elle que voit le public.
   Les modifications suivantes n'apparaissent qu'après une nouvelle validation.
-- Les **annonces** sont publiées immédiatement, sans validation. L'admin peut masquer une annonce.
+- Les **annonces** d'un responsable sont envoyées à l'administration et ne paraissent sur le site qu'après validation (page Admin › Annonces : valider, ou refuser avec un motif). Une annonce modifiée repasse en validation ; le responsable est prévenu par e-mail. Un admin qui gère un centre publie directement et peut masquer une annonce publiée.
 
 ## Données d'une fiche (repris de l'ancienne application)
 

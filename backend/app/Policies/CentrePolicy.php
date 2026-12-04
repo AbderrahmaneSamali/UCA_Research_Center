@@ -45,7 +45,7 @@ class CentrePolicy
         return $user->gereCentre($centre);
     }
 
-    /** Publier et gérer les annonces (toujours possible, sans validation). */
+    /** Rédiger et gérer les annonces du centre (leur publication passe par la validation de l'admin). */
     public function manageAnnonces(User $user, Centre $centre): bool
     {
         return $user->gereCentre($centre);

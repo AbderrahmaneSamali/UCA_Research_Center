@@ -94,9 +94,15 @@ export type AnnoncePublique = {
   centre: { slug: string; nom: string; acronyme: string | null } | null;
 };
 
+/** brouillon → en_attente (sent to the administration) → publie, or refusee with a reason. */
+export type StatutAnnonce = "brouillon" | "en_attente" | "publie" | "refusee";
+
 export type AnnonceGestion = AnnoncePublique & {
-  statut: "brouillon" | "publie";
+  statut: StatutAnnonce;
   masquee: boolean;
+  motif_refus: string | null;
+  soumise_at: string | null;
+  validee_at: string | null;
   auteur: string | null;
   created_at: string | null;
   updated_at: string | null;
@@ -419,7 +425,7 @@ export type CentreListeAdmin = CentreResume & {
 export type Dashboard = {
   centres: { total: number; publies: number; par_statut: Record<StatutCentre, number> };
   comptes: { admins: number; responsables: number; invitations_en_attente: number };
-  annonces: { publiees: number; brouillons: number };
+  annonces: { publiees: number; brouillons: number; en_attente: number };
   chercheurs: number;
   doctorants: number;
   a_valider: { id: number; nom: string; acronyme: string | null; soumis_at: string | null }[];
@@ -475,8 +481,13 @@ export const adminApi = {
     laravelRequest<{ message: string; data: CentreEdition }>(`/admin/centres/${id}/depublier`, { method: "POST" }),
 
   annonces: (params: { centre_id?: number; statut?: string } = {}) =>
-    laravelRequest<{ data: AnnonceGestion[]; types: Record<TypeAnnonce, string> }>("/admin/annonces", {
+    laravelRequest<{ data: AnnonceGestion[]; types: Record<TypeAnnonce, string>; en_attente: number }>("/admin/annonces", {
       query: params,
+    }),
+  decisionAnnonce: (id: number, json: { decision: "valider" | "refuser"; motif?: string }) =>
+    laravelRequest<{ message: string; data: AnnonceGestion }>(`/admin/annonces/${id}/decision`, {
+      method: "PUT",
+      json,
     }),
   visibiliteAnnonce: (id: number, masquee: boolean) =>
     laravelRequest<{ message: string; data: AnnonceGestion }>(`/admin/annonces/${id}/visibilite`, {
