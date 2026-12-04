@@ -74,6 +74,26 @@ describe("RichText", () => {
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["un", "deux"]);
   });
 
+  it("renders titles, quotes, bold, italic and named links", () => {
+    const { container } = render(
+      <RichText
+        text={["## Programme", "### Matin", "Un **atelier** _ouvert_ : [s’inscrire](https://uca.ma/i).", "> Citation"].join("\n\n")}
+      />,
+    );
+    expect(container.querySelector("h3")?.textContent).toBe("Programme");
+    expect(container.querySelector("h4")?.textContent).toBe("Matin");
+    expect(container.querySelector("strong")?.textContent).toBe("atelier");
+    expect(container.querySelector("em")?.textContent).toBe("ouvert");
+    expect(container.querySelector("blockquote")?.textContent).toBe("Citation");
+    expect(screen.getByRole("link", { name: "s’inscrire" }).getAttribute("href")).toBe("https://uca.ma/i");
+  });
+
+  it("never renders HTML typed in the text", () => {
+    const { container } = render(<RichText text={'<img src=x onerror="alert(1)"> **gras**'} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("<img");
+  });
+
   it("renders nothing for empty text", () => {
     const { container } = render(<RichText text="  " />);
     expect(container.innerHTML).toBe("");

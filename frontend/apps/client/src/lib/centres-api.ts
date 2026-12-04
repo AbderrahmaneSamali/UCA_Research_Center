@@ -1,4 +1,5 @@
 import { laravelRequest } from "@/lib/api";
+import { toPlainText } from "@/lib/rich-markdown";
 
 /* ------------------------------------------------------------------ */
 /* Types partagés                                                      */
@@ -539,8 +540,9 @@ export function nomComplet(p: { prenom?: string | null; nom?: string | null }) {
   return [p.prenom, p.nom].filter(Boolean).join(" ");
 }
 
+/** Words of a text, formatting markers (##, **, - …) left out. */
 export function compterMots(texte: string | null | undefined) {
-  return (texte ?? "").trim().split(/\s+/).filter(Boolean).length;
+  return toPlainText(texte).trim().split(/\s+/).filter(Boolean).length;
 }
 
 export function paragraphes(texte: string | null | undefined) {

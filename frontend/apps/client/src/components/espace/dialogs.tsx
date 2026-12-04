@@ -70,7 +70,13 @@ export function FormDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`max-h-[90vh] overflow-y-auto ${wide ? "sm:max-w-3xl" : "sm:max-w-xl"}`}>
+      <DialogContent
+        className={`max-h-[90vh] overflow-y-auto ${wide ? "sm:max-w-3xl" : "sm:max-w-xl"}`}
+        onEscapeKeyDown={(event) => {
+          // Escape in the text editor's link panel closes the panel, not the dialog.
+          if ((event.target as HTMLElement | null)?.closest?.(".rte__link")) event.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

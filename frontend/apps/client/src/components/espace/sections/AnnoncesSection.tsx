@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Clock, EyeOff, ImageIcon, Pencil, Plus, Trash2, XCircle } from "lucide-react";
+import { CalendarDays, Clock, Eye, EyeOff, ImageIcon, Pencil, Plus, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCentresAuth } from "@/hooks/useCentresAuth";
@@ -9,11 +9,14 @@ import {
   formatDate,
   TYPES_ANNONCE,
   type AnnonceGestion,
+  type AnnoncePublique,
   type CentreEdition,
   type TypeAnnonce,
 } from "@/lib/centres-api";
+import { AnnoncePreviewDialog } from "../AnnoncePreviewDialog";
 import { ConfirmAction, FormDialog } from "../dialogs";
-import { EmptyState, Field, FormattingHint, inputClass, longTextClass, notifyError, SectionCard, useFieldErrors } from "../form";
+import { EmptyState, Field, FormattingHint, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
+import { RichTextField } from "../RichTextEditor";
 
 type AnnonceForm = {
   type: TypeAnnonce;
@@ -57,6 +60,40 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
   const [supprimerPhoto, setSupprimerPhoto] = useState(false);
   const [busy, setBusy] = useState(false);
   const { errors, handle, clear } = useFieldErrors();
+  const [apercu, setApercu] = useState<AnnoncePublique | null>(null);
+  const [apercuOuvert, setApercuOuvert] = useState(false);
+
+  // A photo chosen but not uploaded yet still shows in the preview.
+  const photoLocale = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => {
+    if (photoLocale) URL.revokeObjectURL(photoLocale);
+  }, [photoLocale]);
+
+  const montrer = (annonce: AnnoncePublique) => {
+    setApercu(annonce);
+    setApercuOuvert(true);
+  };
+
+  /** The annonce being edited, as the news page would show it. */
+  const depuisFormulaire = (): AnnoncePublique => {
+    const existante = editing && editing !== "new" ? editing : null;
+    return {
+      id: existante?.id ?? 0,
+      slug: existante?.slug ?? "",
+      type: form.type,
+      type_label: TYPES_ANNONCE[form.type],
+      titre: form.titre.trim() || "Titre de l’annonce",
+      resume: form.resume.trim() || null,
+      description: form.description || null,
+      photo_url: photoLocale ?? (supprimerPhoto ? null : (existante?.photo_url ?? null)),
+      photo_alt: form.photo_alt || null,
+      date_evenement: form.date_evenement || null,
+      lieu: form.lieu.trim() || null,
+      lien_externe: form.lien_externe.trim() || null,
+      publie_at: existante?.publie_at ?? new Date().toISOString(),
+      centre: { slug: centre.slug, nom: centre.nom, acronyme: centre.acronyme },
+    };
+  };
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
@@ -195,6 +232,9 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
                 <Button size="sm" variant="outline" onClick={() => basculer(a)}>
                   {a.statut === "publie" ? "Dépublier" : a.statut === "en_attente" ? "Annuler l’envoi" : libellePublier}
                 </Button>
+                <Button size="icon-sm" variant="ghost" aria-label={`Aperçu de l’annonce « ${a.titre} »`} title="Aperçu" onClick={() => montrer(a)}>
+                  <Eye />
+                </Button>
                 <Button size="icon-sm" variant="ghost" aria-label={`Modifier l’annonce « ${a.titre} »`} onClick={() => ouvrir(a)}>
                   <Pencil />
                 </Button>
@@ -241,9 +281,17 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
           <Field label="Résumé" hint={`Une ou deux phrases affichées sur la carte de l’annonce · ${form.resume.length}/500 caractères`} error={errors.resume} className="sm:col-span-2">
             <textarea className={`${inputClass} min-h-16`} maxLength={500} value={form.resume} onChange={set("resume")} />
           </Field>
-          <Field label="Description" hint={<FormattingHint inline />} error={errors.description} className="sm:col-span-2">
-            <textarea className={longTextClass} value={form.description} placeholder="Décrivez l’annonce…" onChange={set("description")} />
-          </Field>
+          <RichTextField
+            label="Description"
+            hint={<FormattingHint inline />}
+            error={errors.description}
+            className="sm:col-span-2"
+            size="lg"
+            maxLength={20000}
+            value={form.description}
+            placeholder="Programme, intervenants, modalités d’inscription… Utilisez la barre d’outils pour structurer le texte."
+            onChange={(description) => setForm((f) => ({ ...f, description }))}
+          />
           <Field label="Lieu" error={errors.lieu}>
             <input className={inputClass} value={form.lieu} onChange={set("lieu")} />
           </Field>
@@ -268,6 +316,9 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
             <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
               Annuler
             </Button>
+            <Button type="button" variant="outline" onClick={() => montrer(depuisFormulaire())}>
+              <Eye /> Aperçu
+            </Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => envoyer("brouillon")}>
               Enregistrer en brouillon
             </Button>
@@ -277,6 +328,13 @@ export function AnnoncesSection({ centre }: { centre: CentreEdition }) {
           </div>
         </form>
       </FormDialog>
+
+      <AnnoncePreviewDialog
+        annonce={apercu}
+        open={apercuOuvert}
+        onOpenChange={setApercuOuvert}
+        eyebrow={editing ? "Aperçu · non enregistré" : "Aperçu de l’annonce"}
+      />
     </SectionCard>
   );
 }

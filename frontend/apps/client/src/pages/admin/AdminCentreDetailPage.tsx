@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Circle, ExternalLink, PencilLine, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Globe, PencilLine, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/espace/dialogs";
+import { SitePreviewDialog } from "@/components/espace/PreviewDialog";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
 import { Field, inputClass, notifyError, SectionCard, StatutBadge, useFieldErrors } from "@/components/espace/form";
 import { compte } from "@/components/research/format";
@@ -54,6 +55,7 @@ export default function AdminCentreDetailPage() {
   const [form, setForm] = useState<CentreFormState>(centreFormVide);
   const [commentaire, setCommentaire] = useState("");
   const [busy, setBusy] = useState(false);
+  const [fichePublique, setFichePublique] = useState(false);
   const { errors, handle, clear } = useFieldErrors();
 
   useEffect(() => {
@@ -131,11 +133,8 @@ export default function AdminCentreDetailPage() {
               </Link>
             </Button>
             {centre.est_publie ? (
-              <Button asChild variant="outline">
-                <Link to={`/centres/${centre.slug}`} target="_blank">
-                  <ExternalLink /> Fiche publique
-                  <span className="sr-only">(nouvel onglet)</span>
-                </Link>
+              <Button variant="outline" onClick={() => setFichePublique(true)}>
+                <Globe /> Fiche publique
               </Button>
             ) : null}
           </>
@@ -274,6 +273,17 @@ export default function AdminCentreDetailPage() {
           </SectionCard>
         </aside>
       </div>
+      {centre.est_publie ? (
+        <SitePreviewDialog
+          open={fichePublique}
+          onOpenChange={setFichePublique}
+          path={`/centres/${centre.slug}`}
+          tabHref={`/centres/${centre.slug}`}
+          eyebrow="Fiche publique · en ligne"
+          title={centre.nom}
+          description="La version actuellement publiée sur le site."
+        />
+      ) : null}
     </EspaceLayout>
   );
 }

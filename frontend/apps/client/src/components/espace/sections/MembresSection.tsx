@@ -3,6 +3,8 @@ import { ExternalLink, FileText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, nomComplet, type MembreEdition } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
+import { ChoixAvecAutre } from "../ChoixAvecAutre";
+import { ETABLISSEMENTS, GRADES, LABORATOIRES } from "@/lib/uca-referentiel";
 import { compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
@@ -243,7 +245,18 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
             <input className={inputClass} required value={form.prenom} onChange={(e) => setForm({ ...form, prenom: e.target.value })} />
           </Field>
           <Field label="Grade" error={errors.grade}>
-            <input className={inputClass} value={form.grade} placeholder="PES, PH, PA…" onChange={(e) => setForm({ ...form, grade: e.target.value })} />
+            <ChoixAvecAutre
+              label="Grade"
+              value={form.grade}
+              onChange={(grade) => setForm((f) => ({ ...f, grade }))}
+              groupes={GRADES}
+              recherche={false}
+              placeholder="Choisir le grade"
+              autreLabel="Autre grade (à préciser)"
+              autrePlaceholder="Ex. : Professeur visiteur, ingénieur de recherche…"
+              maxLength={120}
+              invalid={Boolean(errors.grade)}
+            />
           </Field>
           <Field label="Statut dans le centre" required error={errors.statut}>
             <select className={inputClass} value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value as MembreForm["statut"] })}>
@@ -251,11 +264,43 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
               <option value="associe">Membre associé</option>
             </select>
           </Field>
-          <Field label="Établissement de rattachement" required error={errors.etablissement}>
-            <input className={inputClass} required value={form.etablissement} onChange={(e) => setForm({ ...form, etablissement: e.target.value })} />
+          <Field
+            label="Établissement de rattachement"
+            required
+            error={errors.etablissement}
+            className="sm:col-span-2"
+            hint="Les établissements de l’Université Cadi Ayyad. Pour une autre université, choisissez « Autre »."
+          >
+            <ChoixAvecAutre
+              label="Établissement de rattachement"
+              value={form.etablissement}
+              onChange={(etablissement) => setForm((f) => ({ ...f, etablissement }))}
+              groupes={ETABLISSEMENTS}
+              required
+              placeholder="Choisir l’établissement"
+              rechercheLabel="Rechercher : nom, sigle (FSSM, ENSA…) ou ville"
+              autreLabel="Autre université ou établissement"
+              autrePlaceholder="Ex. : Université Mohammed V, Faculté des Sciences de Rabat"
+              invalid={Boolean(errors.etablissement)}
+            />
           </Field>
-          <Field label="Laboratoire de rattachement" error={errors.laboratoire}>
-            <input className={inputClass} value={form.laboratoire} onChange={(e) => setForm({ ...form, laboratoire: e.target.value })} />
+          <Field
+            label="Laboratoire de rattachement"
+            error={errors.laboratoire}
+            className="sm:col-span-2"
+            hint="Laboratoires et équipes accrédités à l’UCA. Pour un autre laboratoire, choisissez « Autre »."
+          >
+            <ChoixAvecAutre
+              label="Laboratoire de rattachement"
+              value={form.laboratoire}
+              onChange={(laboratoire) => setForm((f) => ({ ...f, laboratoire }))}
+              groupes={LABORATOIRES}
+              placeholder="Choisir le laboratoire"
+              rechercheLabel="Rechercher un laboratoire ou une équipe"
+              autreLabel="Autre laboratoire"
+              autrePlaceholder="Nom du laboratoire et de l’établissement"
+              invalid={Boolean(errors.laboratoire)}
+            />
           </Field>
           <Field label="Adresse e-mail institutionnelle" required error={errors.email}>
             <input className={inputClass} type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />

@@ -116,6 +116,35 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   }, [location.pathname]);
 
+  // Shown inside a preview pop-up: links stay inert so the preview never
+  // wanders off, and Escape closes the pop-up like it does outside the frame.
+  useEffect(() => {
+    // Only our own pages frame this site (same origin), so frameElement is set.
+    if (!window.frameElement) return;
+    document.documentElement.classList.add("is-framed");
+    const onClick = (event: MouseEvent) => {
+      const anchor = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") ?? "";
+      if (href.startsWith("#")) return;
+      event.preventDefault();
+      if (anchor.target === "_blank" || anchor.origin !== window.location.origin) {
+        window.open(anchor.href, "_blank", "noopener,noreferrer");
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        window.parent.postMessage({ type: "uca:fermer-apercu" }, window.location.origin);
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   // The mobile menu covers the page: close it with Escape, freeze the page behind it.
   useEffect(() => {
     if (!menuOpen) return;

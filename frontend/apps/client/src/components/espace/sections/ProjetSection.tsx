@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { espaceApi } from "@/lib/centres-api";
-import { Consigne, FieldError, FormattingHint, longTextClass, SectionCard, WordCounter } from "../form";
+import { Consigne, FieldError, FormattingHint, SectionCard } from "../form";
+import { RichTextEditor } from "../RichTextEditor";
 import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
@@ -22,17 +23,17 @@ export function ProjetSection(props: SectionProps) {
           </ul>
         </Consigne>
         {editable ? <FormattingHint /> : null}
-        <textarea
+        <RichTextEditor
           id="projet_federateur"
           maxLength={4000}
-          aria-invalid={Boolean(error)}
-          className={longTextClass}
-          aria-label="Projet scientifique fédérateur"
+          maxWords={120}
+          invalid={Boolean(error)}
+          ariaLabel="Projet scientifique fédérateur"
           disabled={!editable}
           value={texte}
-          onChange={(e) => setTexte(e.target.value)}
+          placeholder="Le projet qui rassemble les équipes du centre…"
+          onChange={setTexte}
         />
-        <WordCounter text={texte} max={120} />
         {error ? <FieldError>{error}</FieldError> : null}
         {editable ? (
           <DraftFooter save={draft}><Button type="submit" disabled={busy}>Enregistrer</Button></DraftFooter>

@@ -3,6 +3,8 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, formatDate, nomComplet, type DoctorantEdition } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
+import { ChoixAvecAutre } from "../ChoixAvecAutre";
+import { ETABLISSEMENTS, LABORATOIRES } from "@/lib/uca-referentiel";
 import { accord, compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
@@ -19,7 +21,7 @@ const vide: DocForm = {
   date_premiere_inscription: "",
   directeur_these: "",
   co_directeur_these: "",
-  etablissement_inscription: "Université Cadi Ayyad",
+  etablissement_inscription: "",
   laboratoire: "",
 };
 
@@ -160,17 +162,47 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Date de première inscription" error={errors.date_premiere_inscription}>
             <input className={inputClass} type="date" value={form.date_premiere_inscription} onChange={set("date_premiere_inscription")} />
           </Field>
-          <Field label="Établissement d’inscription" error={errors.etablissement_inscription}>
-            <input className={inputClass} value={form.etablissement_inscription} onChange={set("etablissement_inscription")} />
-          </Field>
           <Field label="Direction de thèse" error={errors.directeur_these}>
             <input className={inputClass} value={form.directeur_these} onChange={set("directeur_these")} />
           </Field>
           <Field label="Codirection de thèse" error={errors.co_directeur_these}>
             <input className={inputClass} value={form.co_directeur_these} onChange={set("co_directeur_these")} />
           </Field>
-          <Field label="Laboratoire de rattachement" error={errors.laboratoire} className="sm:col-span-2">
-            <input className={inputClass} value={form.laboratoire} onChange={set("laboratoire")} />
+          <Field
+            label="Établissement d’inscription"
+            error={errors.etablissement_inscription}
+            className="sm:col-span-2"
+            hint="Les établissements de l’Université Cadi Ayyad. Pour une autre université, choisissez « Autre »."
+          >
+            <ChoixAvecAutre
+              label="Établissement d’inscription"
+              value={form.etablissement_inscription}
+              onChange={(etablissement_inscription) => setForm((f) => ({ ...f, etablissement_inscription }))}
+              groupes={ETABLISSEMENTS}
+              placeholder="Choisir l’établissement"
+              rechercheLabel="Rechercher : nom, sigle (FSSM, ENSA…) ou ville"
+              autreLabel="Autre université ou établissement"
+              autrePlaceholder="Ex. : Université Mohammed V, Faculté des Sciences de Rabat"
+              invalid={Boolean(errors.etablissement_inscription)}
+            />
+          </Field>
+          <Field
+            label="Laboratoire de rattachement"
+            error={errors.laboratoire}
+            className="sm:col-span-2"
+            hint="Laboratoires et équipes accrédités à l’UCA. Pour un autre laboratoire, choisissez « Autre »."
+          >
+            <ChoixAvecAutre
+              label="Laboratoire de rattachement"
+              value={form.laboratoire}
+              onChange={(laboratoire) => setForm((f) => ({ ...f, laboratoire }))}
+              groupes={LABORATOIRES}
+              placeholder="Choisir le laboratoire"
+              rechercheLabel="Rechercher un laboratoire ou une équipe"
+              autreLabel="Autre laboratoire"
+              autrePlaceholder="Nom du laboratoire et de l’établissement"
+              invalid={Boolean(errors.laboratoire)}
+            />
           </Field>
           <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>

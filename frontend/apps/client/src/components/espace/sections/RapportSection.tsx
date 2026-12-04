@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi } from "@/lib/centres-api";
-import { Field, FormattingHint, inputClass, longTextClass, SectionCard } from "../form";
+import { Field, FormattingHint, inputClass, SectionCard } from "../form";
+import { RichTextField } from "../RichTextEditor";
 import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
@@ -57,16 +58,16 @@ export function RapportSection(props: SectionProps) {
             onChange={(e) => draft.update({ ...draft.value, titre: e.target.value })}
           />
         </Field>
-        <Field label="Description" error={errors.rapport_description} hint={editable ? <FormattingHint inline /> : undefined}>
-          <textarea
-            className={longTextClass}
-            disabled={!editable}
-            value={description}
-            placeholder="Présentez brièvement le contenu du rapport…"
-            maxLength={4000}
-            onChange={(e) => draft.update({ ...draft.value, description: e.target.value })}
-          />
-        </Field>
+        <RichTextField
+          label="Description"
+          error={errors.rapport_description}
+          hint={editable ? <FormattingHint inline /> : undefined}
+          disabled={!editable}
+          value={description}
+          placeholder="Présentez brièvement le contenu du rapport…"
+          maxLength={4000}
+          onChange={(texte) => draft.update({ ...draft.value, description: texte })}
+        />
         {centre.rapport.fichier_url && !supprimer ? (
           <div className="flex flex-wrap items-center gap-3 rounded-md border border-[var(--line)] bg-white p-3 text-sm">
             <FileText className="size-4 text-[var(--deep-clay)]" />

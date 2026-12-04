@@ -3,6 +3,8 @@ import { Pencil, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { espaceApi, nomComplet, type AxeEdition, type Coordinateur } from "@/lib/centres-api";
 import { ConfirmAction, FormDialog } from "../dialogs";
+import { ChoixAvecAutre } from "../ChoixAvecAutre";
+import { ETABLISSEMENTS, GRADES } from "@/lib/uca-referentiel";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
 import type { SectionProps } from "./types";
 
@@ -38,10 +40,10 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
   };
 
   const majCoord = (i: number, champ: keyof Coordinateur, valeur: string) =>
-    setForm({
-      ...form,
-      coordinateurs: form.coordinateurs.map((c, j) => (j === i ? { ...c, [champ]: valeur } : c)),
-    });
+    setForm((f) => ({
+      ...f,
+      coordinateurs: f.coordinateurs.map((c, j) => (j === i ? { ...c, [champ]: valeur } : c)),
+    }));
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -192,8 +194,27 @@ export function AxesSection({ centre, editable, onSaved }: SectionProps) {
                 </button>
                 <input className={inputClass} placeholder="Nom *" value={c.nom} onChange={(e) => majCoord(i, "nom", e.target.value)} />
                 <input className={inputClass} placeholder="Prénom *" value={c.prenom} onChange={(e) => majCoord(i, "prenom", e.target.value)} />
-                <input className={inputClass} placeholder="Grade" value={c.grade ?? ""} onChange={(e) => majCoord(i, "grade", e.target.value)} />
-                <input className={inputClass} placeholder="Établissement" value={c.etablissement ?? ""} onChange={(e) => majCoord(i, "etablissement", e.target.value)} />
+                <ChoixAvecAutre
+                  label="Grade"
+                  value={c.grade ?? ""}
+                  onChange={(v) => majCoord(i, "grade", v)}
+                  groupes={GRADES}
+                  recherche={false}
+                  placeholder="Grade"
+                  autreLabel="Autre grade (à préciser)"
+                  autrePlaceholder="Grade"
+                  maxLength={120}
+                />
+                <ChoixAvecAutre
+                  label="Établissement"
+                  value={c.etablissement ?? ""}
+                  onChange={(v) => majCoord(i, "etablissement", v)}
+                  groupes={ETABLISSEMENTS}
+                  placeholder="Établissement"
+                  rechercheLabel="Rechercher : nom, sigle ou ville"
+                  autreLabel="Autre université ou établissement"
+                  autrePlaceholder="Nom de l’université ou de l’établissement"
+                />
                 <input className={`${inputClass} sm:col-span-2`} placeholder="Domaine d’expertise" value={c.expertise ?? ""} onChange={(e) => majCoord(i, "expertise", e.target.value)} />
                 {errors[`coordinateurs.${i}.nom`] || errors[`coordinateurs.${i}.prenom`] ? (
                   <p className="text-xs text-red-700 sm:col-span-2">Le nom et le prénom sont obligatoires.</p>

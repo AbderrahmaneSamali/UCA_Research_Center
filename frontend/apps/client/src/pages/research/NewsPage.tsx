@@ -1,51 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicAnnonces, usePublicCentres } from "../../hooks/usePublicData";
-import { RichText } from "../../components/research/RichText";
-import { nomCourt } from "../../components/research/format";
-import { formatDate, publicApi, TYPES_ANNONCE, type AnnoncePublique, type TypeAnnonce } from "../../lib/centres-api";
+import { StoryArticle, StoryCard } from "../../components/research/StoryViews";
+import { publicApi, TYPES_ANNONCE, type AnnoncePublique, type TypeAnnonce } from "../../lib/centres-api";
 import { useLangue } from "../../lib/i18n";
-
-function StoryCard({ story, onOpen }: { story: AnnoncePublique; onOpen: (story: AnnoncePublique) => void }) {
-  const { t } = useLangue();
-  return (
-    <article className={`story-card${story.photo_url ? " story-card--featured" : ""}`}>
-      {/* The title sits above the picture */}
-      <div className="story-card__head">
-        <div className="story-meta">
-          <span>{t.announcement.types[story.type] ?? story.type_label}</span>
-          {story.date_evenement ? (
-            <span>
-              <CalendarDays size={14} aria-hidden="true" /> {formatDate(story.date_evenement, false, t.locale)}
-            </span>
-          ) : null}
-        </div>
-        <h3 lang="fr">{story.titre}</h3>
-      </div>
-      {story.photo_url ? (
-        <div className="story-card__media">
-          <img className="story-card__image" src={story.photo_url} alt={story.photo_alt ?? ""} loading="lazy" />
-        </div>
-      ) : null}
-      <div className="story-card__content">
-        {story.resume ? <p lang="fr">{story.resume}</p> : null}
-        <div className="story-card__footer">
-          {story.centre ? <span lang="fr">{nomCourt(story.centre)}</span> : <span>{t.announcement.university}</span>}
-          <button className="text-link card-link" type="button" onClick={() => onOpen(story)}>
-            {t.announcement.read} <ArrowRight size={16} aria-hidden="true" />
-            <span className="sr-only">
-              {t.chrome.colon}
-              <span lang="fr">{story.titre}</span>
-            </span>
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
 
 export default function NewsPage() {
   const [params, setParams] = useSearchParams();
@@ -197,12 +158,11 @@ export default function NewsPage() {
           }}
         >
           {active ? (
-            <article className="story-dialog__article">
-              <div className="story-dialog__top">
-                <div className="story-meta">
-                  <span>{t.announcement.types[active.type] ?? active.type_label}</span>
-                  <span>{t.announcement.publishedOn(formatDate(active.publie_at, false, t.locale))}</span>
-                </div>
+            <StoryArticle
+              story={active}
+              titleId="story-dialog-title"
+              onCentre={closeDialog}
+              topAction={
                 <button
                   className="icon-button icon-button--close"
                   type="button"
@@ -211,51 +171,8 @@ export default function NewsPage() {
                 >
                   <X size={19} aria-hidden="true" />
                 </button>
-              </div>
-              <h2 id="story-dialog-title" lang="fr">
-                {active.titre}
-              </h2>
-              {active.photo_url ? <img className="story-dialog__photo" src={active.photo_url} alt={active.photo_alt ?? ""} /> : null}
-              {active.date_evenement || active.lieu ? (
-                <p className="story-dialog__facts">
-                  {active.date_evenement ? (
-                    <span>
-                      <CalendarDays size={14} aria-hidden="true" /> {formatDate(active.date_evenement, false, t.locale)}
-                    </span>
-                  ) : null}
-                  {active.lieu ? (
-                    <span lang="fr">
-                      <MapPin size={14} aria-hidden="true" /> {active.lieu}
-                    </span>
-                  ) : null}
-                </p>
-              ) : null}
-              {active.resume ? (
-                <p className="story-dialog__summary" lang="fr">
-                  {active.resume}
-                </p>
-              ) : null}
-              {active.description && active.description.trim() ? (
-                <div className="story-dialog__body">
-                  <RichText text={active.description} />
-                </div>
-              ) : null}
-              {active.lien_externe || active.centre ? (
-                <div className="story-dialog__links">
-                  {active.lien_externe ? (
-                    <a className="text-link" href={active.lien_externe} target="_blank" rel="noopener noreferrer">
-                      {t.announcement.learnMore} <ArrowUpRight size={16} aria-hidden="true" />
-                      <span className="sr-only"> {t.chrome.newTab}</span>
-                    </a>
-                  ) : null}
-                  {active.centre ? (
-                    <Link className="text-link" to={`/centres/${active.centre.slug}`} onClick={closeDialog}>
-                      {t.announcement.viewCentre(nomCourt(active.centre))} <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  ) : null}
-                </div>
-              ) : null}
-            </article>
+              }
+            />
           ) : null}
         </dialog>
       </main>

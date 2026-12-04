@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, Circle, ExternalLink, Eye, Lock, MessageSquare, Unlock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Eye, Globe, Lock, MessageSquare, Unlock } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/espace/dialogs";
+import { DossierPreviewDialog } from "@/components/espace/DossierPreviewDialog";
+import { SitePreviewDialog } from "@/components/espace/PreviewDialog";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
 import { notifyError, StatutBadge } from "@/components/espace/form";
 import { AnnoncesSection } from "@/components/espace/sections/AnnoncesSection";
@@ -74,6 +76,8 @@ function CentreEditor() {
   const field = params.get("champ");
   const activeDraft = useRef<(() => Promise<boolean>) | null>(null);
   const openingPreview = useRef(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [publicOpen, setPublicOpen] = useState(false);
   const sectionPanel = useRef<HTMLDivElement>(null);
   const registerDraft = useCallback((callback: () => Promise<boolean>) => {
     activeDraft.current = callback;
@@ -118,38 +122,17 @@ function CentreEditor() {
 
   const preview = async () => {
     if (openingPreview.current) return;
-    // Open during the click so the browser keeps the tab while saving finishes.
-    const tab = window.open("about:blank", "_blank");
-    if (!tab) {
-      toast.error("Autorisez l’ouverture d’un nouvel onglet pour afficher l’aperçu.");
-      return;
-    }
-
     openingPreview.current = true;
     try {
-      tab.opener = null;
-      tab.document.title = "Préparation de l’aperçu";
-      if (tab.document.body) tab.document.body.textContent = "Enregistrement de la fiche…";
-
-      if (!(await beforeLeave())) {
-        tab.close();
-        return;
-      }
+      // Save the section being edited, so the preview shows the latest text.
+      if (!(await beforeLeave())) return;
       const pending = SECTIONS.find(({ id }) => getTabValue(draftPrefix + id));
       if (pending) {
-        tab.close();
         toast.error(`Enregistrez la section « ${pending.label} » avant d’ouvrir l’aperçu.`);
         return;
       }
-      if (tab.closed) return;
-
-      // The blank tab may have inherited a copy of the pre-save draft.
-      for (const { id } of SECTIONS) tab.sessionStorage.removeItem(draftPrefix + id);
-      const url = new URL(`/espace-centre/${centreId}/apercu`, window.location.origin);
-      url.search = new URLSearchParams({ section, onglet: "1" }).toString();
-      tab.location.replace(url.href);
+      setPreviewOpen(true);
     } catch (error) {
-      tab.close();
       notifyError(error);
     } finally {
       openingPreview.current = false;
@@ -226,10 +209,13 @@ function CentreEditor() {
             {centre.est_publie ? (
               <span>
                 En ligne depuis le {formatDate(centre.publie_at)} ·{" "}
-                <Link to={`/centres/${centre.slug}`} target="_blank" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-                  Voir la fiche publique <ExternalLink className="size-3" />
-                  <span className="sr-only">(nouvel onglet)</span>
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => setPublicOpen(true)}
+                  className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+                >
+                  <Globe className="size-3" aria-hidden="true" /> Voir la fiche publique
+                </button>
               </span>
             ) : (
               <span>Pas encore publiée sur le site</span>
@@ -239,7 +225,7 @@ function CentreEditor() {
         actions={
           !isAdmin ? (
             centre.modifiable ? (
-              <Button onClick={() => void preview()}><Eye /> Aperçu avant envoi <ExternalLink aria-hidden="true" /><span className="sr-only">(nouvel onglet)</span></Button>
+              <Button onClick={() => void preview()}><Eye /> Aperçu avant envoi</Button>
             ) : (
               <ConfirmAction
                 title="Rouvrir la fiche pour modification ?"
@@ -259,7 +245,7 @@ function CentreEditor() {
             )
           ) : (
             <>
-              <Button variant="outline" onClick={() => void preview()}><Eye /> Aperçu <ExternalLink aria-hidden="true" /><span className="sr-only">(nouvel onglet)</span></Button>
+              <Button variant="outline" onClick={() => void preview()}><Eye /> Aperçu</Button>
               <Button variant="outline" onClick={async () => {
                 if (await beforeLeave()) navigate(`/admin/centres/${centre.id}`);
               }}>Décision de validation</Button>
@@ -375,6 +361,25 @@ function CentreEditor() {
           ) : null}
         </div>
       </div>
+
+      <DossierPreviewDialog
+        centreId={centre.id}
+        slug={centre.slug}
+        section={section}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
+      {centre.est_publie ? (
+        <SitePreviewDialog
+          open={publicOpen}
+          onOpenChange={setPublicOpen}
+          path={`/centres/${centre.slug}`}
+          tabHref={`/centres/${centre.slug}`}
+          eyebrow="Fiche publique · en ligne"
+          title={centre.nom}
+          description="La version actuellement publiée sur le site."
+        />
+      ) : null}
     </EspaceLayout>
   );
 }

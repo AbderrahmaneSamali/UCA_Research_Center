@@ -80,12 +80,12 @@ export function WordCounter({ text, min, max }: { text: string | null | undefine
   );
 }
 
-/** Explains how plain text typed in a textarea is laid out on the public page. */
+/** Explains how the formatted texts appear on the public page. */
 export function FormattingHint({ inline }: { inline?: boolean }) {
   const text = (
     <>
-      Une ligne vide sépare deux paragraphes. Une ligne qui commence par « - » ou « 1. » devient un élément de liste.
-      Les adresses https:// deviennent des liens.
+      La barre d’outils ajoute titres, listes, citations, gras, italiques et liens. Le texte paraît sur le site tel
+      qu’il s’affiche ici. Un texte collé depuis Word, Google Docs ou un PDF garde sa mise en forme.
     </>
   );
   if (inline) return text;

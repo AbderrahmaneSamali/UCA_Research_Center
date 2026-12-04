@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { compterMots, espaceApi } from "@/lib/centres-api";
-import { Consigne, Field, FieldError, FormattingHint, inputClass, longTextClass, SectionCard, WordCounter } from "../form";
+import { Consigne, Field, FieldError, FormattingHint, inputClass, SectionCard } from "../form";
+import { RichTextEditor } from "../RichTextEditor";
 import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import type { SectionProps } from "./types";
 
@@ -96,7 +97,7 @@ export function PresentationSection(props: SectionProps) {
 
           {ZONES.map((zone) => (
             <div key={zone.key} className="space-y-2">
-              <label htmlFor={zone.key} className="block text-sm font-semibold text-[var(--ink)]">{zone.label}</label>
+              <p id={`${zone.key}-label`} className="block text-sm font-semibold text-[var(--ink)]">{zone.label}</p>
               <Consigne>
                 <p className="font-medium text-[var(--ink)]">{zone.title}</p>
                 <ul className="list-disc space-y-0.5 pl-5">
@@ -105,17 +106,16 @@ export function PresentationSection(props: SectionProps) {
                   ))}
                 </ul>
               </Consigne>
-              <textarea
+              <RichTextEditor
                 id={zone.key}
                 maxLength={8000}
-                className={longTextClass}
-                aria-invalid={Boolean(errors[zone.key])}
+                labelledBy={`${zone.key}-label`}
+                invalid={Boolean(errors[zone.key])}
                 disabled={!editable}
                 value={form[zone.key]}
                 placeholder="Rédigez en couvrant les points ci-dessus…"
-                onChange={(e) => setForm({ ...form, [zone.key]: e.target.value })}
+                onChange={(texte) => setForm({ ...form, [zone.key]: texte })}
               />
-              <WordCounter text={form[zone.key]} />
               {errors[zone.key] ? <FieldError>{errors[zone.key]}</FieldError> : null}
             </div>
           ))}

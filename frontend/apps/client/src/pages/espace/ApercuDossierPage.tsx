@@ -32,6 +32,8 @@ export default function ApercuDossierPage() {
   });
   const data = preview.data;
   const separateTab = params.get("onglet") === "1";
+  // Inside the editor's preview pop-up, which carries the notices and actions.
+  const framed = params.get("cadre") === "1";
   const dossier = `/espace-centre/${centreId}`;
   const pending = SECTIONS_TEXT.find((section) => getTabValue(`uca:dossier:${user?.id}:${centreId}:${section}`));
   const back = pending ?? params.get("section");
@@ -69,6 +71,7 @@ export default function ApercuDossierPage() {
   return (
     <FrancaisSeulement>
     <SiteLayout>
+      {framed ? null : (
       <section aria-labelledby="titre-apercu" className="border-b border-amber-200 bg-amber-50/80">
         <div className="page-container grid gap-x-8 gap-y-4 py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
           <div className="min-w-0">
@@ -124,6 +127,7 @@ export default function ApercuDossierPage() {
           </div>
         </div>
       </section>
+      )}
       {preview.isError ? (
         <main className="page-container section-space">
           <p role="alert" className="text-[var(--ink-soft)]">{preview.error.message}</p>

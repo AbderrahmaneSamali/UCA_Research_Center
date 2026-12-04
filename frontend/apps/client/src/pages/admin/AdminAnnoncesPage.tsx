@@ -1,12 +1,14 @@
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, Check, Clock, Eye, EyeOff, MapPin, X } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Check, Clock, Eye, EyeOff, Globe, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EspaceLayout, PageTitle } from "@/components/espace/EspaceLayout";
+import { AnnoncePreviewDialog } from "@/components/espace/AnnoncePreviewDialog";
 import { FormDialog } from "@/components/espace/dialogs";
+import { PreviewNotice, SitePreviewDialog } from "@/components/espace/PreviewDialog";
 import { EmptyState, inputClass, notifyError } from "@/components/espace/form";
 import { adminApi, formatDate, type AnnonceGestion } from "@/lib/centres-api";
 
@@ -43,6 +45,7 @@ export default function AdminAnnoncesPage() {
   const statut = params.get("statut") ?? "";
   const [centreId, setCentreId] = useState("");
   const [relue, setRelue] = useState<AnnonceGestion | null>(null);
+  const [surLeSite, setSurLeSite] = useState<AnnonceGestion | null>(null);
   const [refus, setRefus] = useState<AnnonceGestion | null>(null);
   const [motif, setMotif] = useState("");
   const [busy, setBusy] = useState(false);
@@ -210,11 +213,8 @@ export default function AdminAnnoncesPage() {
                         </>
                       ) : null}
                       {a.statut === "publie" && !a.masquee && a.centre ? (
-                        <Button asChild size="sm" variant="ghost">
-                          <Link to={`/actualites?annonce=${a.slug}`} target="_blank">
-                            Voir sur le site
-                            <span className="sr-only">(nouvel onglet)</span>
-                          </Link>
+                        <Button size="sm" variant="ghost" onClick={() => setSurLeSite(a)}>
+                          <Globe /> Voir sur le site
                         </Button>
                       ) : null}
                       {a.statut === "publie" ? (
@@ -244,63 +244,44 @@ export default function AdminAnnoncesPage() {
         </div>
       )}
 
-      {/* Read the whole annonce before deciding */}
-      <FormDialog
+      {/* Read the whole annonce, as it will appear, before deciding */}
+      <AnnoncePreviewDialog
+        annonce={relue}
         open={relue !== null}
         onOpenChange={(o) => !o && setRelue(null)}
-        title={relue?.titre ?? ""}
-        description={relue ? `${relue.type_label} · ${relue.centre?.nom ?? ""}${relue.auteur ? ` · par ${relue.auteur}` : ""}` : undefined}
-        wide
-      >
-        {relue ? (
-          <div className="grid gap-4">
-            {relue.photo_url ? (
-              <img src={relue.photo_url} alt={relue.photo_alt ?? ""} className="aspect-video w-full rounded-lg object-cover" />
-            ) : null}
-            {relue.date_evenement || relue.lieu ? (
-              <p className="flex flex-wrap gap-4 text-sm font-medium text-[var(--ink-soft)]">
-                {relue.date_evenement ? (
-                  <span className="inline-flex items-center gap-1">
-                    <CalendarDays className="size-4" /> {formatDate(relue.date_evenement)}
-                  </span>
-                ) : null}
-                {relue.lieu ? (
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="size-4" /> {relue.lieu}
-                  </span>
-                ) : null}
-              </p>
-            ) : null}
-            {relue.resume ? <p className="text-base text-[var(--ink)]">{relue.resume}</p> : null}
-            {relue.description ? (
-              <div className="whitespace-pre-line border-t border-[var(--line)] pt-4 text-sm leading-relaxed text-[var(--ink-soft)]">
-                {relue.description}
-              </div>
-            ) : null}
-            {relue.lien_externe ? (
-              <a className="text-sm text-[var(--deep-clay)] underline" href={relue.lien_externe} target="_blank" rel="noopener noreferrer">
-                {relue.lien_externe}
-              </a>
-            ) : null}
-            {relue.statut === "refusee" && relue.motif_refus ? (
-              <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
-                <span className="font-medium">Motif du refus : </span>
-                {relue.motif_refus}
-              </p>
-            ) : null}
-            {relue.statut === "en_attente" ? (
-              <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--line)] pt-4">
-                <Button variant="outline" className="text-red-700" onClick={() => ouvrirRefus(relue)}>
-                  <X /> Refuser
-                </Button>
-                <Button disabled={busy} onClick={() => valider(relue)}>
-                  <Check /> {busy ? "Publication…" : "Valider et publier"}
-                </Button>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </FormDialog>
+        eyebrow={
+          relue
+            ? `Relecture · ${relue.centre?.acronyme || relue.centre?.nom || "Université"}${relue.auteur ? ` · par ${relue.auteur}` : ""}`
+            : "Relecture"
+        }
+        notices={
+          relue?.statut === "refusee" && relue.motif_refus ? (
+            <PreviewNotice tone="error">Motif du refus : {relue.motif_refus}</PreviewNotice>
+          ) : null
+        }
+        actions={
+          relue?.statut === "en_attente" ? (
+            <>
+              <Button variant="outline" className="text-red-700" onClick={() => ouvrirRefus(relue)}>
+                <X /> Refuser
+              </Button>
+              <Button disabled={busy} onClick={() => valider(relue)}>
+                <Check /> {busy ? "Publication…" : "Valider et publier"}
+              </Button>
+            </>
+          ) : null
+        }
+      />
+
+      <SitePreviewDialog
+        open={surLeSite !== null}
+        onOpenChange={(o) => !o && setSurLeSite(null)}
+        path={`/actualites?annonce=${surLeSite?.slug ?? ""}`}
+        tabHref={`/actualites?annonce=${surLeSite?.slug ?? ""}`}
+        eyebrow="En ligne · actualités"
+        title={surLeSite?.titre ?? ""}
+        description="L’annonce telle qu’elle paraît aujourd’hui sur le site."
+      />
 
       <FormDialog
         open={refus !== null}
