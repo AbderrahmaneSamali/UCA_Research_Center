@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { CentreResume } from "../../lib/centres-api";
 import { useLangue } from "../../lib/i18n";
 import { CentreIllustration } from "./CentreIllustration";
+import { hasText } from "./RichText";
 
 export function SectionHeading({
   eyebrow,
@@ -58,7 +59,11 @@ export function CenterCard({ center, headingLevel = 3 }: { center: CentreResume;
             {center.nom}
           </Link>
         </Heading>
-        {center.resume ? <p lang="fr">{center.resume}</p> : null}
+        {hasText(center.resume) ? (
+          <p lang="fr">{center.resume}</p>
+        ) : (
+          <p className="center-card__pending">{t.card.pending}</p>
+        )}
         {center.mots_cles.length > 0 ? (
           <ul className="chip-list center-card__keywords" aria-label={t.card.themes} lang="fr">
             {center.mots_cles.slice(0, 4).map((keyword) => (

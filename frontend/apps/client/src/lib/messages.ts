@@ -111,6 +111,7 @@ export const fr = {
   card: {
     viewProfile: "Consulter la fiche",
     themes: "Thèmes",
+    pending: "Présentation en cours de rédaction.",
   },
   announcement: {
     read: "Lire l’annonce",
@@ -176,6 +177,8 @@ export const fr = {
     allCentres: "Tous les centres",
     emptyTitle: "Rubrique non renseignée",
     emptyText: "Elle n’apparaîtra pas sur la fiche publique tant qu’elle restera vide.",
+    pendingTitle: "Fiche en préparation",
+    pendingText: "L’équipe du centre rédige sa présentation, ses axes de recherche et la liste de ses membres. Ils paraîtront ici dès qu’ils seront publiés.",
     keywords: "Mots-clés",
     areaPrefix: "Axe\u00a0: ",
     openResearch: "Profil Open Research",
@@ -367,6 +370,7 @@ export const en: Messages = {
   card: {
     viewProfile: "View profile",
     themes: "Themes",
+    pending: "Description being written.",
   },
   announcement: {
     read: "Read the announcement",
@@ -431,6 +435,8 @@ export const en: Messages = {
     allCentres: "All centres",
     emptyTitle: "Section not filled in",
     emptyText: "It will not appear on the public profile while it remains empty.",
+    pendingTitle: "Profile in preparation",
+    pendingText: "The centre’s team is writing its description, research areas and list of members. They will appear here as soon as they are published.",
     keywords: "Keywords",
     areaPrefix: "Research area: ",
     openResearch: "Open Research profile",

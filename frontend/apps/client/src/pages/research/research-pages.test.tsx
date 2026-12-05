@@ -172,6 +172,37 @@ describe("site public alimenté par l'API", () => {
     expect(within(nav).getByRole("link", { name: "Doctorants" }).getAttribute("href")).toBe("#doctorants");
   });
 
+  it("annonce une fiche en préparation quand le centre n’a encore rien publié", async () => {
+    const vide = {
+      ...detail,
+      resume: null,
+      mots_cles: [],
+      presentation: { presentation_breve: null, domaine_scientifique: null, ambition_scientifique: null, valeur_ajoutee: null, contribution_universite_territoire: null },
+      projet_federateur: null,
+      gouvernance: [],
+      axes: [],
+      membres: [],
+      doctorants: [],
+      competences: { domaines_expertise: [], competences_scientifiques: [], savoir_faire: [], services_prestations: [] },
+      partenariats: { academiques: [], socio_economiques: [], reseaux_consortiums: [] },
+    };
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/api/centres/d2t-m") ? json({ data: vide }) : json({ data: centres, statistiques: {} }),
+    );
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Défis contemporains & territoires" })).toBeTruthy();
+    const note = screen.getByRole("note");
+    expect(note.textContent).toContain("Fiche en préparation");
+    expect(screen.queryByRole("navigation", { name: "Rubriques de la fiche" })).toBeNull();
+  });
+
+  it("n’affiche pas la note « en préparation » sur une fiche renseignée", async () => {
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+    await screen.findByRole("heading", { level: 1, name: "Défis contemporains & territoires" });
+    expect(screen.queryByText("Fiche en préparation")).toBeNull();
+  });
+
   it("redirige vers le répertoire pour un centre inconnu", async () => {
     renderAt(
       "/centres/inconnu",

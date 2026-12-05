@@ -654,6 +654,18 @@ export function CenterDetailContent({
         </section>
       ) : null}
 
+      {shown.length === 0 && !center.video_intro ? (
+        <section className="center-pending page-container" aria-labelledby="fiche-en-preparation">
+          <div className="center-empty-section" role="note">
+            <Info size={18} aria-hidden="true" />
+            <p>
+              <strong id="fiche-en-preparation">{t.centre.pendingTitle}</strong>
+              {t.centre.pendingText}
+            </p>
+          </div>
+        </section>
+      ) : null}
+
       {shown.length > 0 ? (
         <nav className="center-section-nav" aria-label={t.centre.sectionsNav} ref={navRef}>
           <div className="page-container center-section-nav__inner" ref={navInnerRef}>

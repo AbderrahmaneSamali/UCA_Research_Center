@@ -47,6 +47,11 @@ describe("illustration d’un centre sans photo", () => {
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/storage/centres/eau.jpg");
   });
 
+  it("signale une présentation en cours quand le centre n’a pas de résumé", () => {
+    const { container } = renderCard(null);
+    expect(container.querySelector(".center-card__pending")?.textContent).toBe("Présentation en cours de rédaction.");
+  });
+
   it("choisit l’icône par l’adresse, puis par le nom", () => {
     expect(iconeDuCentre({ slug: "eau", nom: "Eau" })).toBe(Droplets);
     expect(iconeDuCentre({ slug: "nouveau", nom: "Centre de la Mer et des océans" })).toBe(Waves);

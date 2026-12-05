@@ -1118,9 +1118,9 @@
 }
 
 .center-card__body {
-  display: grid;
+  display: flex;
   flex: 1;
-  align-content: start;
+  flex-direction: column;
   gap: 12px;
   padding: 24px 28px 28px;
 }
@@ -1185,7 +1185,15 @@
   margin-top: 4px;
 }
 
+/* No summary yet: say so quietly, so the card does not look broken */
+.center-card__body > .center-card__pending {
+  color: var(--muted-ink);
+  font-size: var(--fs-sm);
+  font-style: italic;
+}
+
 .center-card__more {
+  align-self: flex-start;
   margin-top: auto;
   padding-top: 8px;
 }
@@ -2215,6 +2223,11 @@
 .center-empty-section strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+/* A published centre whose profile is still empty */
+.center-pending {
+  padding-block: 8px 72px;
 }
 
 /* Next centre */
