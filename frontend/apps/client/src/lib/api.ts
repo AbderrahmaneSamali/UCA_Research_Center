@@ -1,6 +1,7 @@
 import { apiUrl } from "@/lib/api-base";
 import { notifyApiError } from "@/lib/api-error";
 import { getAuthToken, setAuthToken } from "@/lib/auth";
+import { SESSION_EXPIREE } from "@/lib/session";
 import type { ApiResponse } from "@repo/shared/http";
 
 export type ApiFetchInit = RequestInit & {
@@ -322,7 +323,11 @@ export async function laravelRequest<T>(path: string, init: LaravelRequestInit =
 
   if (!response.ok) {
     const body = (data ?? {}) as { message?: string; errors?: Record<string, string[]> };
-    if (response.status === 401) setCentresToken("");
+    if (response.status === 401) {
+      setCentresToken("");
+      // The session was open and the server no longer accepts it.
+      if (token && typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_EXPIREE));
+    }
     const fallback =
       response.status === 403
         ? "Action non autorisée."

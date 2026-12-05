@@ -37,7 +37,53 @@ function renderPage() {
   );
 }
 
+const centre = (slug: string, nom: string) => ({
+  id: slug.length,
+  slug,
+  nom,
+  acronyme: null,
+  descripteur: null,
+  resume: `Résumé de ${nom}.`,
+  image_url: null,
+  image_alt: null,
+  accent: "clay",
+  mots_cles: [],
+});
+
 describe("page Présentation", () => {
+  it("liste les centres publiés entre les missions et le portail, chacun menant à sa fiche", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation((input) =>
+      Promise.resolve(
+        String(input).endsWith("/centres")
+          ? new Response(
+              JSON.stringify({
+                data: [centre("eau", "Eau"), centre("intelligence-artificielle", "Intelligence artificielle")],
+                statistiques: { centres: 2, chercheurs: 0, axes: 0, doctorants: 0 },
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            )
+          : new Response(JSON.stringify({ message: "Unauthenticated." }), { status: 401 }),
+      ),
+    );
+    renderPage();
+
+    const liste = await screen.findByRole("list", { name: presentationFr.centres.listLabel });
+    expect(within(liste).getByRole("link", { name: "Intelligence artificielle" }).getAttribute("href")).toBe(
+      "/centres/intelligence-artificielle",
+    );
+    // The title counts the published centres.
+    expect(screen.getByRole("heading", { name: "Explorer les 2 centres thématiques" })).toBeTruthy();
+    // Placed after the missions and before the closing "portail" band.
+    const section = liste.closest("section") as HTMLElement;
+    expect(section.previousElementSibling?.id).toBe("missions");
+    expect(section.nextElementSibling?.getAttribute("aria-labelledby")).toBe("portal-title");
+  });
+
+  it("n’affiche pas la liste des centres tant qu’aucun n’est publié", () => {
+    renderPage();
+    expect(screen.queryByRole("list", { name: presentationFr.centres.listLabel })).toBeNull();
+  });
+
   it("présente les centres, leurs quatre traits, huit objectifs et treize missions", () => {
     renderPage();
 

@@ -120,6 +120,13 @@ export const presentationFr = {
       },
     ],
   },
+  centres: {
+    eyebrow: "Les centres",
+    title: (n: number) => (n === 1 ? "Explorer le centre thématique" : `Explorer les ${n} centres thématiques`),
+    description: "Chaque centre a sa fiche : son domaine, ses axes de recherche, son équipe et ses partenariats.",
+    listLabel: "Centres thématiques de recherche",
+    seeAll: "Tous les centres",
+  },
   portal: {
     eyebrow: "Le portail",
     title: "Un espace pour découvrir, rencontrer et collaborer",
@@ -245,6 +252,13 @@ export const presentationEn: PresentationMessages = {
         ],
       },
     ],
+  },
+  centres: {
+    eyebrow: "The centres",
+    title: (n: number) => (n === 1 ? "Explore the thematic centre" : `Explore the ${n} thematic centres`),
+    description: "Each centre has its own page: its field, research areas, team and partnerships.",
+    listLabel: "Thematic research centres",
+    seeAll: "All centres",
   },
   portal: {
     eyebrow: "The portal",

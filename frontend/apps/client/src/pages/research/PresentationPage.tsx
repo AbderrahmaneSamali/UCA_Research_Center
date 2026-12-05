@@ -17,6 +17,7 @@ import { Link, useLocation } from "react-router-dom";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { ResearchImage } from "../../components/research/ResearchImage";
 import { SiteLayout } from "../../components/research/SiteChrome";
+import { usePublicCentres } from "../../hooks/usePublicData";
 import { useLangue } from "../../lib/i18n";
 
 const PILLAR_ICONS: LucideIcon[] = [Network, Globe, Handshake, Landmark];
@@ -30,6 +31,8 @@ export default function PresentationPage() {
   const { t } = useLangue();
   const p = t.presentation;
   const { hash } = useLocation();
+  const { data: centresData } = usePublicCentres();
+  const centres = centresData?.data ?? [];
 
   // Open at the section named in the address (/presentation#missions). The
   // router scrolls to the top on a new page first, so wait for it.
@@ -244,6 +247,39 @@ export default function PresentationPage() {
             </div>
           </div>
         </section>
+
+        {centres.length > 0 ? (
+          <section className="home-section section-space" aria-labelledby="centres-title">
+            <div className="page-container">
+              <div className="section-head">
+                <SectionHeading
+                  eyebrow={p.centres.eyebrow}
+                  title={p.centres.title(centres.length)}
+                  description={p.centres.description}
+                  id="centres-title"
+                />
+                <Link className="text-link" to="/centres">
+                  {p.centres.seeAll} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <ul className="centre-tiles" aria-label={p.centres.listLabel}>
+                {centres.map((c) => (
+                  <li key={c.slug}>
+                    <Link className="centre-tile" to={`/centres/${c.slug}`}>
+                      <span lang="fr">
+                        {c.acronyme && !c.nom.includes(c.acronyme) ? (
+                          <span className="centre-tile__kicker">{c.acronyme}</span>
+                        ) : null}
+                        {c.nom}
+                      </span>
+                      <ArrowRight size={18} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
         <section className="closing-band" aria-labelledby="portal-title">
           <div className="closing-band__inner page-container">

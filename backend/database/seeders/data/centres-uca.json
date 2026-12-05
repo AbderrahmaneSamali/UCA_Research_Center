@@ -395,15 +395,15 @@
         "axes": [
           {
             "intitule": "Démographie, Éducation et marché du travail",
-            "objectifs": "- Etudes analytiques de l’évolution de structure démographique de la région de Marrakech-Safi en focalisant sur la cohésion de la cellule familiale et sur l’évolution des attitudes individuelles en matière de travail, de mariage et de procréation avec une posture territoriale.\n- Analyse territoriale du marché du travail et politique publique en matière d’emploi\n- Evaluation des politiques d’éducation-formation sous le prisme de l’accès, la qualité et l’équité\n- Analyse de la relation éducation-formation-emploi avec une posture territoriale\n- Analyse de l‘impact de l’écoanxiété sur les parcours scolaire et professionnels des jeunes dans les régions impactés par le réchauffement climatique.\n- L’évaluation des outils de gouvernance du système d’éducation et de formation et du marché du travail avec un focus sur le système d’information territorialisé.\n- Conception, expérimentation et documentations de projets innovants de recherche-action dans le domaine de l’éducation et de l’emploi en focalisant sur l’objectif de l’insertion socioprofessionnelle des jeunes et des femmes.",
-            "problematiques": "La démographie et l’éducation sont au cœur de la question de développement et des transformations sociales. Au Maroc, le dernier recensement de la population et de l’habitat de 2024 (RGPH-HCP) fait ressortir une forte baisse de l’indice synthétique de fécondité (1,97 enfants par femme) en deçà du seuil de remplacement des générations (2,1 enfants par femmes). Cette évolution démographique complexifie davantage les enjeux de développement pour l’avenir proche. Aux difficultés actuelles de mobiliser la jeunesse pour tirer profit pleinement de la phase de transition démographique s’ajoute le défi d’assurer l’équilibre démographique dans un contexte caractérisé par des fortes disparités sociales et territoriales et une vulnérabilité environnementale croissante. La qualité de l’enseignement et l’insertion socio-économique des jeunes demeurent des défis critiques. Malgré des efforts d’investissement (plus de 5% du PIB dans l’éducation), les résultats restent insuffisants marqués par des acquis faibles et une inadéquation entre formation et emploi.",
+            "objectifs": "- Études analytiques de l’évolution de structure démographique de la région de Marrakech-Safi en focalisant sur la cohésion de la cellule familiale et sur l’évolution des attitudes individuelles en matière de travail, de mariage et de procréation avec une posture territoriale.\n- Analyse territoriale du marché du travail et politique publique en matière d’emploi\n- Évaluation des politiques d’éducation-formation sous le prisme de l’accès, la qualité et l’équité\n- Analyse de la relation éducation-formation-emploi avec une posture territoriale\n- Analyse de l’impact de l’écoanxiété sur les parcours scolaires et professionnels des jeunes dans les régions impactées par le réchauffement climatique.\n- L’évaluation des outils de gouvernance du système d’éducation et de formation et du marché du travail avec un focus sur le système d’information territorialisé.\n- Conception, expérimentation et documentation de projets innovants de recherche-action dans le domaine de l’éducation et de l’emploi en focalisant sur l’objectif de l’insertion socioprofessionnelle des jeunes et des femmes.",
+            "problematiques": "La démographie et l’éducation sont au cœur de la question de développement et des transformations sociales. Au Maroc, le dernier recensement de la population et de l’habitat de 2024 (RGPH-HCP) fait ressortir une forte baisse de l’indice synthétique de fécondité (1,97 enfant par femme) en deçà du seuil de remplacement des générations (2,1 enfants par femme). Cette évolution démographique complexifie davantage les enjeux de développement pour l’avenir proche. Aux difficultés actuelles de mobiliser la jeunesse pour tirer profit pleinement de la phase de transition démographique s’ajoute le défi d’assurer l’équilibre démographique dans un contexte caractérisé par des fortes disparités sociales et territoriales et une vulnérabilité environnementale croissante. La qualité de l’enseignement et l’insertion socio-économique des jeunes demeurent des défis critiques. Malgré des efforts d’investissement (plus de 5% du PIB dans l’éducation), les résultats restent insuffisants marqués par des acquis faibles et une inadéquation entre formation et emploi.",
             "coordinateurs": [
               {
                 "prenom": "Mohamed",
                 "nom": "Bougroum",
                 "grade": "PES",
                 "etablissement": "Faculté des Sciences Juridiques, Économiques et Sociales Marrakech",
-                "expertise": "Analyse de la relation éducation-formation-emploi, Économie sociale et  solidaire, Évaluation des politiques sociales"
+                "expertise": "Analyse de la relation éducation-formation-emploi, Économie sociale et solidaire, Évaluation des politiques sociales"
               }
             ]
           },
@@ -417,7 +417,7 @@
                 "nom": "Iflahen",
                 "grade": "PES",
                 "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
-                "expertise": "Littérature, Migrations, échange et développement méditerranéen, Etudes de genre"
+                "expertise": "Littérature, Migrations, échange et développement méditerranéen, Études de genre"
               },
               {
                 "prenom": "Hassan",
@@ -486,7 +486,7 @@
             "prenom": "Abdelaziz",
             "nom": "Yahyaoui",
             "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
-            "laboratoire": "Equipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
+            "laboratoire": "Équipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
             "statut": "permanent",
             "open_research_url": null
           },
@@ -494,7 +494,7 @@
             "prenom": "Abdelghani",
             "nom": "Baqasse",
             "etablissement": "Faculté des Lettres et des Sciences Humaines Marrakech",
-            "laboratoire": "Equipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
+            "laboratoire": "Équipe de recherche : Gestion Régionale et Développement Territorial (GRDT)",
             "statut": "permanent",
             "open_research_url": null
           },
@@ -526,7 +526,7 @@
             "prenom": "Mohamed",
             "nom": "Mouskite",
             "etablissement": "Université Ibn Zohr",
-            "laboratoire": "Laboratoire de recherche Le Maroc dans l'Afrique : Histoire, Mémoire et Contexte international",
+            "laboratoire": "Laboratoire de recherche Le Maroc dans l’Afrique : Histoire, Mémoire et Contexte international",
             "statut": "associe",
             "open_research_url": null
           },
@@ -590,7 +590,7 @@
             "prenom": "Wahiba",
             "nom": "Moubchir",
             "etablissement": "École Normale Supérieure Marrakech",
-            "laboratoire": "Etudes sur les Ressources, Mobilité et Attractivité",
+            "laboratoire": "Études sur les Ressources, Mobilité et Attractivité",
             "statut": "permanent",
             "open_research_url": null
           },
@@ -725,7 +725,7 @@
           {
             "prenom": "Abdellah",
             "nom": "Abougrazni",
-            "etablissement": "Centre Régional des Métiers de l'Éducation et de la Formation",
+            "etablissement": "Centre Régional des Métiers de l’Éducation et de la Formation",
             "laboratoire": "Éducation et didactique",
             "statut": "associe",
             "open_research_url": null
@@ -742,7 +742,7 @@
             "prenom": "Mohsine",
             "nom": "Kharzouni",
             "etablissement": "École Normale Supérieure Marrakech",
-            "laboratoire": "Laboratoire interdisciplinaire de Recherche en Didactique Education et Formation (ENS)",
+            "laboratoire": "Laboratoire interdisciplinaire de Recherche en Didactique Éducation et Formation (ENS)",
             "statut": "permanent",
             "open_research_url": null
           }

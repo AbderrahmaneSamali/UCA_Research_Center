@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use App\Support\UserPayload;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -38,6 +39,8 @@ class AuthController extends Controller
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
+        // Les sessions abandonnées (inactives depuis 2 heures) sont effacées.
+        $user->tokens()->get()->filter(fn ($t) => AppServiceProvider::inactif($t))->each->delete();
         $token = $user->createToken('portail-centres')->plainTextToken;
 
         return response()->json([
