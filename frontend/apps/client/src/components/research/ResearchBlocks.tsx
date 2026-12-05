@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { CentreResume } from "../../lib/centres-api";
 import { useLangue } from "../../lib/i18n";
+import { CentreIllustration } from "./CentreIllustration";
 
 export function SectionHeading({
   eyebrow,
@@ -42,7 +43,7 @@ export function CenterCard({ center, headingLevel = 3 }: { center: CentreResume;
             loading="lazy"
           />
         ) : (
-          <span className="center-card__image--empty" aria-hidden="true" />
+          <CentreIllustration centre={center} />
         )}
       </div>
       <div className="center-card__body">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { ArrowRight, CalendarDays, ExternalLink, FileText, Info } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { CentreIllustration } from "../../components/research/CentreIllustration";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { BulletList, hasText, RichText } from "../../components/research/RichText";
 import { casseNom, nomAffiche, nomCourt, suivant } from "../../components/research/format";
@@ -620,7 +621,7 @@ export function CenterDetailContent({
               {center.image_url ? (
                 <img className="center-cover__photo" src={center.image_url} alt={center.image_alt ?? ""} />
               ) : (
-                <span className="center-cover__photo center-card__image--empty" aria-hidden="true" />
+                <CentreIllustration centre={center} />
               )}
             </div>
           </figure>
