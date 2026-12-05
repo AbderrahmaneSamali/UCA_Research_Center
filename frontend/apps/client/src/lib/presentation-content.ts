@@ -123,16 +123,9 @@ export const presentationFr = {
   centres: {
     eyebrow: "Les centres",
     title: (n: number) => (n === 1 ? "Explorer le centre thématique" : `Explorer les ${n} centres thématiques`),
-    description: "Chaque centre a sa fiche : son domaine, ses axes de recherche, son équipe et ses partenariats.",
+    description: "Ce portail donne à voir la richesse des centres\u00a0: leurs domaines, leurs axes de recherche, leurs chercheurs et doctorants, leur production scientifique, leurs compétences et leurs partenariats. Il s’adresse aux chercheurs, aux étudiants, aux partenaires et à tous ceux qui souhaitent collaborer avec l’Université, au Maroc comme à l’international.",
     listLabel: "Centres thématiques de recherche",
     seeAll: "Tous les centres",
-  },
-  portal: {
-    eyebrow: "Le portail",
-    title: "Un espace pour découvrir, rencontrer et collaborer",
-    text: "Ce portail donne à voir la richesse des centres\u00a0: leurs domaines, leurs axes de recherche, leurs chercheurs et doctorants, leur production scientifique, leurs compétences et leurs partenariats. Il s’adresse aux chercheurs, aux étudiants, aux partenaires et à tous ceux qui souhaitent collaborer avec l’Université, au Maroc comme à l’international.",
-    exploreCentres: "Explorer les centres",
-    seeNews: "Voir les actualités",
   },
 };
 
@@ -256,15 +249,8 @@ export const presentationEn: PresentationMessages = {
   centres: {
     eyebrow: "The centres",
     title: (n: number) => (n === 1 ? "Explore the thematic centre" : `Explore the ${n} thematic centres`),
-    description: "Each centre has its own page: its field, research areas, team and partnerships.",
+    description: "This portal showcases the richness of the centres: their fields, research areas, researchers and doctoral students, scientific output, expertise and partnerships. It is meant for researchers, students, partners and anyone who wishes to work with the University, in Morocco and abroad.",
     listLabel: "Thematic research centres",
     seeAll: "All centres",
-  },
-  portal: {
-    eyebrow: "The portal",
-    title: "A place to discover, meet and work together",
-    text: "This portal showcases the richness of the centres: their fields, research areas, researchers and doctoral students, scientific output, expertise and partnerships. It is meant for researchers, students, partners and anyone who wishes to work with the University, in Morocco and abroad.",
-    exploreCentres: "Explore the centres",
-    seeNews: "See the news",
   },
 };

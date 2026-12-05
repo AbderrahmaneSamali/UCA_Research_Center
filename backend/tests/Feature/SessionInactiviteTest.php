@@ -53,6 +53,20 @@ class SessionInactiviteTest extends TestCase
         $this->moi($jeton)->assertUnauthorized();
     }
 
+    public function test_une_connexion_ne_dure_pas_plus_de_douze_heures_meme_active(): void
+    {
+        $jeton = $this->connecter();
+
+        // Active every 100 minutes all day long: 11 h 40 min still works.
+        foreach (range(1, 7) as $i) {
+            $this->travel(100)->minutes();
+            $this->moi($jeton)->assertOk();
+        }
+
+        $this->travel(21)->minutes();
+        $this->moi($jeton)->assertUnauthorized();
+    }
+
     public function test_une_nouvelle_connexion_efface_les_sessions_abandonnees(): void
     {
         $ancien = $this->connecter();

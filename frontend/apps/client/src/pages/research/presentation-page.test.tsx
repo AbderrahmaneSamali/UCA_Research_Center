@@ -51,7 +51,7 @@ const centre = (slug: string, nom: string) => ({
 });
 
 describe("page Présentation", () => {
-  it("liste les centres publiés entre les missions et le portail, chacun menant à sa fiche", async () => {
+  it("liste les centres publiés après les missions, chacun menant à sa fiche", async () => {
     vi.mocked(globalThis.fetch).mockImplementation((input) =>
       Promise.resolve(
         String(input).endsWith("/centres")
@@ -73,10 +73,11 @@ describe("page Présentation", () => {
     );
     // The title counts the published centres.
     expect(screen.getByRole("heading", { name: "Explorer les 2 centres thématiques" })).toBeTruthy();
-    // Placed after the missions and before the closing "portail" band.
+    // Placed after the missions, and last on the page: it carries the portal text.
     const section = liste.closest("section") as HTMLElement;
     expect(section.previousElementSibling?.id).toBe("missions");
-    expect(section.nextElementSibling?.getAttribute("aria-labelledby")).toBe("portal-title");
+    expect(section.nextElementSibling).toBeNull();
+    expect(section.textContent).toContain(presentationFr.centres.description);
   });
 
   it("n’affiche pas la liste des centres tant qu’aucun n’est publié", () => {
@@ -105,7 +106,6 @@ describe("page Présentation", () => {
       "8",
       "13",
     ]);
-    expect(screen.getByRole("link", { name: /Explorer les centres/ }).getAttribute("href")).toBe("/centres");
   });
 
   it("s’affiche en anglais", () => {

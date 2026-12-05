@@ -3000,8 +3000,7 @@
 }
 
 .about-role .eyebrow,
-.about-flow__label,
-.about-portal__eyebrow {
+.about-flow__label {
   color: var(--ochre);
 }
 
@@ -3243,10 +3242,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-
-.about-portal__eyebrow {
-  margin-bottom: 10px;
 }
 
 .button--ghost-dark {

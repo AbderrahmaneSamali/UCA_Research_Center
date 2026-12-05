@@ -280,24 +280,6 @@ export default function PresentationPage() {
             </div>
           </section>
         ) : null}
-
-        <section className="closing-band" aria-labelledby="portal-title">
-          <div className="closing-band__inner page-container">
-            <div>
-              <span className="eyebrow about-portal__eyebrow">{p.portal.eyebrow}</span>
-              <h2 id="portal-title">{p.portal.title}</h2>
-              <p>{p.portal.text}</p>
-            </div>
-            <div className="closing-band__actions">
-              <Link className="button button--on-dark" to="/centres">
-                {p.portal.exploreCentres} <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link className="button button--ghost-dark" to="/actualites">
-                {p.portal.seeNews}
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
     </SiteLayout>
   );
