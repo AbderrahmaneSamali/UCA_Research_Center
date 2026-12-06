@@ -2,13 +2,13 @@ import { useLangue } from "../../lib/i18n";
 
 const ALTS = {
   fr: {
-    home: "Illustration photographique d’un groupe de recherche échangeant dans un espace de travail lumineux",
+    home: "Des chercheurs et des étudiants travaillent en petits groupes sur leurs ordinateurs lors d’un atelier à la Cité de l’Innovation de l’Université Cadi Ayyad",
     ia: "Illustration photographique d’une équipe étudiante explorant des données sur écran",
     d2tm: "Illustration photographique d’une équipe de recherche en échange pendant une enquête de terrain urbaine",
     news: "Illustration photographique d’un échange universitaire autour de documents et de cartes",
   },
   en: {
-    home: "Photographic illustration of a research group talking in a bright workspace",
+    home: "Researchers and students working in small groups on their laptops during a workshop at the Cadi Ayyad University Innovation City",
     ia: "Photographic illustration of a student team exploring data on a screen",
     d2tm: "Photographic illustration of a research team talking during urban fieldwork",
     news: "Photographic illustration of an academic discussion around documents and maps",
@@ -41,8 +41,8 @@ export function ResearchImage({
           data-image-slot="home.hero"
           src="/assets/slots/home.hero.webp"
           alt={ALTS[langue].home}
-          width="1440"
-          height="760"
+          width="2194"
+          height="1160"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
         />

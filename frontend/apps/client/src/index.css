@@ -951,6 +951,7 @@
 }
 
 .home-hero__visual {
+  position: relative;
   margin: 0;
   overflow: hidden;
   aspect-ratio: 4 / 4.4;
@@ -958,10 +959,24 @@
   background: var(--tint-strong);
 }
 
+/* A hairline in the site's line colour and a faint warm veil seat the
+   photo in the page instead of leaving it pasted on top */
+.home-hero__visual::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(250, 247, 242, 0) 55%, rgba(138, 76, 62, 0.1));
+  box-shadow: inset 0 0 0 1px rgba(35, 27, 22, 0.08);
+  content: "";
+  pointer-events: none;
+}
+
 .home-hero__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* the two researchers sharing a laptop, the team behind them */
+  object-position: 82% 50%;
 }
 
 .home-section {
