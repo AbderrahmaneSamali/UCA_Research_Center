@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CentresAuthProvider } from "../../hooks/useCentresAuth";
 import { LangueProvider } from "../../lib/i18n";
 import { presentationEn, presentationFr } from "../../lib/presentation-content";
+import HomePage from "./HomePage";
 import PresentationPage from "./PresentationPage";
 
 beforeEach(() => {
@@ -20,14 +21,15 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-function renderPage() {
+function renderPage(path = "/") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <LangueProvider>
         <CentresAuthProvider>
-          <MemoryRouter initialEntries={["/presentation"]}>
+          <MemoryRouter initialEntries={[path]}>
             <Routes>
+              <Route path="/" element={<HomePage />} />
               <Route path="/presentation" element={<PresentationPage />} />
             </Routes>
           </MemoryRouter>
@@ -50,8 +52,8 @@ const centre = (slug: string, nom: string) => ({
   mots_cles: [],
 });
 
-describe("page Présentation", () => {
-  it("liste les centres publiés après les missions, chacun menant à sa fiche", async () => {
+describe("présentation sur la page d’accueil", () => {
+  it("liste les centres publiés après la présentation, chacun menant à sa fiche", async () => {
     vi.mocked(globalThis.fetch).mockImplementation((input) =>
       Promise.resolve(
         String(input).endsWith("/centres")
@@ -73,10 +75,10 @@ describe("page Présentation", () => {
     );
     // The title counts the published centres.
     expect(screen.getByRole("heading", { name: "Explorer les 2 centres thématiques" })).toBeTruthy();
-    // Placed after the missions, and last on the page: it carries the portal text.
+    // Right after the statement of what a centre is, before the pillars.
     const section = liste.closest("section") as HTMLElement;
-    expect(section.previousElementSibling?.id).toBe("missions");
-    expect(section.nextElementSibling).toBeNull();
+    expect(section.previousElementSibling?.id).toBe("presentation");
+    expect(section.nextElementSibling?.id).toBe("piliers");
     expect(section.textContent).toContain(presentationFr.centres.description);
   });
 
@@ -88,7 +90,7 @@ describe("page Présentation", () => {
   it("présente les centres, leurs quatre traits, huit objectifs et treize missions", () => {
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(presentationFr.title);
+    expect(screen.getByRole("heading", { level: 2, name: presentationFr.intro.statement })).toBeTruthy();
     const piliers = document.getElementById("piliers") as HTMLElement;
     expect(within(piliers).getAllByRole("heading", { level: 3 })).toHaveLength(4);
     const objectifs = document.getElementById("objectifs") as HTMLElement;
@@ -99,20 +101,20 @@ describe("page Présentation", () => {
     const items = within(missions).getAllByRole("listitem");
     expect(items).toHaveLength(13);
     expect(items[12].textContent?.startsWith("13")).toBe(true);
-    // The figures in the hero follow the text.
-    const chiffres = screen.getByRole("list", { name: presentationFr.figures.label });
-    expect(within(chiffres).getAllByRole("listitem").map((li) => li.querySelector("strong")?.textContent)).toEqual([
-      "4",
-      "8",
-      "13",
-    ]);
+  });
+
+  it("mène les anciennes adresses /presentation vers la même section de l’accueil", () => {
+    renderPage("/presentation#missions");
+
+    expect(screen.getByRole("heading", { level: 2, name: presentationFr.missions.title })).toBeTruthy();
+    expect(document.getElementById("missions")).toBeTruthy();
   });
 
   it("s’affiche en anglais", () => {
     window.localStorage.setItem("uca:langue", "en");
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(presentationEn.title);
+    expect(screen.getByRole("heading", { level: 2, name: presentationEn.intro.statement })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: presentationEn.role.title })).toBeTruthy();
     expect(screen.queryByText(presentationFr.intro.statement)).toBeNull();
   });

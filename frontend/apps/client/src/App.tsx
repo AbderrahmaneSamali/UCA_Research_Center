@@ -44,7 +44,7 @@ const App = () => (
             <Route path="/" element={<HomePage />} />
             <Route path="/presentation" element={<PresentationPage />} />
             {/* Address of the page on the previous site */}
-            <Route path="/objectifs" element={<Navigate to="/presentation#objectifs" replace />} />
+            <Route path="/objectifs" element={<Navigate to="/#objectifs" replace />} />
             <Route path="/centres" element={<CentersPage />} />
             <Route path="/centres/:slug" element={<CenterDetailPage />} />
             <Route path="/actualites" element={<NewsPage />} />

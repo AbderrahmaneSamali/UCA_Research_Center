@@ -130,7 +130,10 @@ describe("site public alimenté par l'API", () => {
       </>,
     );
 
-    expect(await screen.findByRole("heading", { name: "Intelligence artificielle" })).toBeTruthy();
+    // Every published centre is a tile leading to its page.
+    expect((await screen.findByRole("link", { name: /Intelligence artificielle/ })).getAttribute("href")).toBe(
+      "/centres/intelligence-artificielle",
+    );
     const facts = screen.getByRole("list", { name: "Le réseau en chiffres" });
     expect(within(facts).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "2centres",

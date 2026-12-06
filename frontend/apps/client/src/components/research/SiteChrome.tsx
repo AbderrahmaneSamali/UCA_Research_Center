@@ -193,15 +193,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             id="primary-navigation"
             aria-label={t.chrome.mainNav}
           >
-            <NavLink
-              to="/presentation"
-              className={({ isActive }: { isActive: boolean }) =>
-                `primary-navigation__link${isActive ? " is-active" : ""}`
-              }
-              onClick={() => setMenuOpen(false)}
-            >
+            {/* The présentation is a section of the home page */}
+            <Link to="/#presentation" className="primary-navigation__link" onClick={() => setMenuOpen(false)}>
               {t.chrome.about}
-            </NavLink>
+            </Link>
             <NavLink
               to="/centres"
               className={({ isActive }: { isActive: boolean }) =>
@@ -256,7 +251,7 @@ function SiteFooter() {
         </div>
         <nav className="site-footer__links" aria-label={t.chrome.siteMap}>
           <Link to="/">{t.chrome.home}</Link>
-          <Link to="/presentation">{t.chrome.about}</Link>
+          <Link to="/#presentation">{t.chrome.about}</Link>
           <Link to="/centres">{t.chrome.centres}</Link>
           <Link to="/actualites">{t.chrome.news}</Link>
           <Link to="/connexion">{t.chrome.managersArea}</Link>

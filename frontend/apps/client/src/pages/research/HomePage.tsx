@@ -1,7 +1,9 @@
 import { ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { nomCourt } from "../../components/research/format";
-import { CenterCard, SectionHeading } from "../../components/research/ResearchBlocks";
+import { PresentationSections } from "../../components/research/PresentationSections";
+import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { ResearchImage } from "../../components/research/ResearchImage";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { espaceHome, useCentresAuth } from "../../hooks/useCentresAuth";
@@ -9,17 +11,26 @@ import { usePublicAnnonces, usePublicCentres } from "../../hooks/usePublicData";
 import { formatDate } from "../../lib/centres-api";
 import { useLangue } from "../../lib/i18n";
 
-/** Centres listed by name in the "about" band before the "see all" link. */
-const CENTRES_EN_LISTE = 6;
-
 export default function HomePage() {
   const { user } = useCentresAuth();
   const { t } = useLangue();
-  const { data: centresData, isLoading } = usePublicCentres();
+  const { hash, key } = useLocation();
+  const { data: centresData } = usePublicCentres();
   const { data: annoncesData } = usePublicAnnonces({ per_page: 3 });
   const centres = centresData?.data ?? [];
   const stats = centresData?.statistiques;
   const featured = annoncesData?.data[0];
+
+  // Open at the section named in the address (/#missions, or the menu's
+  // « Présentation »). The router scrolls to the top on a new page first, so
+  // wait for it; the key changes even when the same link is followed again.
+  useEffect(() => {
+    if (!hash) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [hash, key]);
 
   // Hard facts for the first screen. The figures follow the database, so
   // only those above zero are shown and every label agrees with its count.
@@ -63,64 +74,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="home-section section-space" id="centres" aria-labelledby="centers-title">
-          <div className="page-container">
-            <div className="section-head">
-              <SectionHeading title={t.home.centresTitle} description={t.home.centresDescription} id="centers-title" />
-              {centres.length > 0 ? (
-                <Link className="text-link" to="/centres">
-                  {centres.length > 4 ? t.home.seeAllCentres(centres.length) : t.home.findCentre}{" "}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              ) : null}
-            </div>
-            {isLoading ? (
-              <p className="result-count" role="status">
-                {t.home.loadingCentres}
-              </p>
-            ) : null}
-            <div className="center-card-grid">
-              {centres.slice(0, 4).map((center) => (
-                <CenterCard center={center} key={center.slug} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="home-section home-section--tinted section-space" aria-labelledby="about-title">
-          <div className="about-band page-container">
-            <SectionHeading title={t.home.aboutTitle} id="about-title" />
-            <div className="about-band__body">
-              <p>{t.home.aboutText}</p>
-              <Link className="text-link" to="/presentation">
-                {t.home.aboutLink} <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              {centres.length > 0 ? (
-                <ul className="link-list">
-                  {centres.slice(0, CENTRES_EN_LISTE).map((c) => (
-                    <li key={c.slug}>
-                      <Link to={`/centres/${c.slug}`}>
-                        <span lang="fr">
-                          {c.nom}
-                          {c.acronyme && !c.nom.includes(c.acronyme) ? <small>{c.acronyme}</small> : null}
-                        </span>
-                        <ArrowRight size={18} aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                  {centres.length > CENTRES_EN_LISTE ? (
-                    <li>
-                      <Link to="/centres">
-                        <span>{t.home.seeAllCentres(centres.length)}</span>
-                        <ArrowRight size={18} aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ) : null}
-                </ul>
-              ) : null}
-            </div>
-          </div>
-        </section>
+        <PresentationSections centres={centres} />
 
         {featured ? (
           <section className="home-section section-space" aria-labelledby="journal-title">
