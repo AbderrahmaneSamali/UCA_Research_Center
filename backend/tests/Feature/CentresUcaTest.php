@@ -61,6 +61,31 @@ class CentresUcaTest extends TestCase
             ->assertJsonPath('data.acronyme', 'CRIA');
     }
 
+    public function test_l_installation_charge_les_centres_dans_un_portail_vide(): void
+    {
+        Notification::fake();
+
+        $this->artisan('centres:importer')->assertSuccessful();
+
+        Notification::assertNothingSent();
+        $this->assertSame(15, Centre::count());
+    }
+
+    public function test_une_mise_a_jour_ne_touche_pas_au_portail_en_service(): void
+    {
+        // As on the live site: the « Eau » centre was entered by hand, with no
+        // coordinator attached yet (the seeder would rewrite such a fiche).
+        $eau = Centre::create(['slug' => 'eau', 'nom' => 'Eau', 'acronyme' => 'CTR-EAU', 'resume' => 'Texte saisi en ligne.', 'accent' => 'clay']);
+        $eau->membres()->create(['prenom' => 'Sara', 'nom' => 'Idrissi', 'etablissement' => 'FSJES', 'statut' => 'permanent']);
+
+        $this->artisan('centres:importer')->assertSuccessful();
+
+        $this->assertSame(1, Centre::count());
+        $this->assertSame('Texte saisi en ligne.', $eau->fresh()->resume);
+        $this->assertSame(['Idrissi'], $eau->membres()->pluck('nom')->all());
+        $this->assertSame(0, User::count());
+    }
+
     public function test_les_demos_disparaissent_et_une_fiche_modifiee_est_conservee(): void
     {
         Notification::fake();

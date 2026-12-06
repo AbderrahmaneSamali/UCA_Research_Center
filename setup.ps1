@@ -64,8 +64,10 @@ Write-Etape 'Compte administrateur'
 docker compose exec -T portal php artisan db:seed --class=AdminSeeder --force
 if ($LASTEXITCODE -ne 0) { throw 'La création du compte administrateur a échoué.' }
 
-Write-Etape 'Centres thématiques et comptes des coordonnateurs (aucun e-mail envoyé)'
-docker compose exec -T portal php artisan db:seed --class=CentresUcaSeeder --force
+# Only into an empty portal: an update never touches the centres, annonces
+# and accounts already in service.
+Write-Etape 'Centres thématiques et comptes des coordonnateurs (installation seulement, aucun e-mail envoyé)'
+docker compose exec -T portal php artisan centres:importer
 if ($LASTEXITCODE -ne 0) { throw 'Le chargement des centres a échoué.' }
 
 Write-Etape 'Vérification de la configuration'

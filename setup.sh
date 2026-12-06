@@ -59,8 +59,10 @@ docker compose up -d --build --wait --remove-orphans || erreur "Le démarrage a 
 etape "Compte administrateur"
 docker compose exec -T portal php artisan db:seed --class=AdminSeeder --force || erreur "La création du compte administrateur a échoué."
 
-etape "Centres thématiques et comptes des coordonnateurs (aucun e-mail envoyé)"
-docker compose exec -T portal php artisan db:seed --class=CentresUcaSeeder --force || erreur "Le chargement des centres a échoué."
+# Only into an empty portal: an update never touches the centres, annonces
+# and accounts already in service.
+etape "Centres thématiques et comptes des coordonnateurs (installation seulement, aucun e-mail envoyé)"
+docker compose exec -T portal php artisan centres:importer || erreur "Le chargement des centres a échoué."
 
 etape "Vérification de la configuration"
 docker compose exec -T portal php artisan centres:verifier || true

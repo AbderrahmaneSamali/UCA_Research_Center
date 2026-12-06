@@ -25,7 +25,7 @@ Le premier compte est `admin.demo@uca.ac.ma`. Son mot de passe initial est la va
 - remplit et publie les fiches reprises de l’ancien portail (Eau, Ressources naturelles et développement durable, Mer et littoral, D2T-M) et celle du CRIA (projet scientifique 2026–2030) ; les autres centres restent en brouillon, à compléter par leur responsable ;
 - supprime les centres, annonces et comptes de démonstration des versions précédentes.
 
-Il peut être relancé : une fiche qu’un responsable a pu modifier n’est jamais remplacée, et un compte existant garde son mot de passe. Le coordonnateur du centre « Sahara » n’a pas d’adresse `@uca.ac.ma` : son compte est à créer à la main.
+Il peut être relancé : une fiche qu’un responsable a pu modifier n’est jamais remplacée, et un compte existant garde son mot de passe. `setup.sh` et `setup.ps1` ne le lancent toutefois que sur un portail sans aucun centre (`php artisan centres:importer`) : une mise à jour du portail en service ne touche ni aux centres, ni aux annonces, ni aux comptes. Le coordonnateur du centre « Sahara » n’a pas d’adresse `@uca.ac.ma` : son compte est à créer à la main.
 
 Les e-mails partent par le serveur SMTP défini dans `.env` (`UCA_SMTP_HOST`, `UCA_SMTP_PORT`, `UCA_SMTP_USER`, `UCA_SMTP_PASSWORD`, `UCA_MAIL_FROM`, `UCA_MAIL_FROM_NAME`). Sans ces variables, ils sont capturés par Mailpit. Seules les adresses `@uca.ac.ma` peuvent avoir un compte, et aucun e-mail ne part vers une autre adresse. Les liens des e-mails pointent vers `UCA_PUBLIC_URL` : à définir avec l’adresse publique lors du déploiement, sinon ils pointent vers `http://127.0.0.1`.
 

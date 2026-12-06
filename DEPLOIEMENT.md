@@ -93,7 +93,15 @@ Un e-mail d’essai part vers cette adresse. Le portail n’envoie des e-mails q
 
 ## 4. Mettre à jour
 
-Remplacez les fichiers du projet par la nouvelle version **en gardant `.env`**, puis lancez `./setup.sh`. La structure de la base est mise à jour automatiquement ; les données et les fichiers déposés sont conservés.
+1. Sauvegardez d’abord : `./sauvegarder.sh` (voir ci-dessous).
+2. Remplacez les fichiers du projet par la nouvelle version **en gardant `.env` et le dossier `sauvegardes`**.
+3. Lancez `./setup.sh`.
+
+La structure de la base est mise à jour automatiquement. Les centres, leurs fiches, les annonces, les comptes et leurs mots de passe, ainsi que les fichiers déposés, sont conservés tels quels : les 15 centres de l’Université ne sont chargés que dans un portail qui n’a encore aucun centre, c’est-à-dire à la première installation.
+
+Les personnes connectées devront se reconnecter.
+
+N’utilisez jamais `docker compose down -v` : l’option `-v` efface la base et les fichiers déposés.
 
 ## 5. Sauvegarder et restaurer
 
