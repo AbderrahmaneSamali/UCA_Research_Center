@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { nomCourt } from "../../components/research/format";
-import { PresentationSections } from "../../components/research/PresentationSections";
+import { CentresTiles, PresentationSections } from "../../components/research/PresentationSections";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { ResearchImage } from "../../components/research/ResearchImage";
 import { SiteLayout } from "../../components/research/SiteChrome";
@@ -74,7 +74,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <PresentationSections centres={centres} />
+        <PresentationSections />
 
         {featured ? (
           <section className="home-section section-space" aria-labelledby="journal-title">
@@ -118,6 +118,9 @@ export default function HomePage() {
             </div>
           </section>
         ) : null}
+
+        {/* The missions above are tinted: alternate with the news, if any. */}
+        <CentresTiles centres={centres} tinted={Boolean(featured)} />
 
         <section className="closing-band" aria-labelledby="closing-title">
           <div className="closing-band__inner page-container">

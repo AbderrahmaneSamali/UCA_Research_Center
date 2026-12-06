@@ -23,11 +23,11 @@ const MISSION_ICONS: LucideIcon[] = [Layers, Lightbulb, Globe];
 const deuxChiffres = (n: number) => String(n).padStart(2, "0");
 
 /**
- * What the thematic research centres are: the statement, the published
- * centres, the four pillars, their role, eight objectives and thirteen
- * missions. Shown on the home page; /presentation#… addresses land here.
+ * What the thematic research centres are: the statement, the four pillars,
+ * their role, eight objectives and thirteen missions. Shown on the home
+ * page; /presentation#… addresses land here.
  */
-export function PresentationSections({ centres }: { centres: CentreResume[] }) {
+export function PresentationSections() {
   const { t } = useLangue();
   const p = t.presentation;
   // Missions are numbered 1 to 13 across the three groups.
@@ -53,44 +53,7 @@ export function PresentationSections({ centres }: { centres: CentreResume[] }) {
         </div>
       </section>
 
-      {centres.length > 0 ? (
-        <section
-          className="home-section home-section--tinted section-space about-anchor"
-          id="centres"
-          aria-labelledby="centres-title"
-        >
-          <div className="page-container">
-            <div className="section-head">
-              <SectionHeading
-                eyebrow={p.centres.eyebrow}
-                title={p.centres.title(centres.length)}
-                description={p.centres.description}
-                id="centres-title"
-              />
-              <Link className="text-link" to="/centres">
-                {p.centres.seeAll} <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-            <ul className="centre-tiles" aria-label={p.centres.listLabel}>
-              {centres.map((c) => (
-                <li key={c.slug}>
-                  <Link className="centre-tile" to={`/centres/${c.slug}`}>
-                    <span lang="fr">
-                      {c.acronyme && !c.nom.includes(c.acronyme) ? (
-                        <span className="centre-tile__kicker">{c.acronyme}</span>
-                      ) : null}
-                      {c.nom}
-                    </span>
-                    <ArrowRight size={18} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="home-section section-space about-anchor" id="piliers" aria-labelledby="pillars-title">
+      <section className="home-section home-section--tinted section-space about-anchor" id="piliers" aria-labelledby="pillars-title">
         <div className="page-container">
           <div className="section-head">
             <SectionHeading
@@ -224,5 +187,52 @@ export function PresentationSections({ centres }: { centres: CentreResume[] }) {
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * The published centres, one tile each, leading to their page. Closes the
+ * home page; tinted when the section above it is not.
+ */
+export function CentresTiles({ centres, tinted }: { centres: CentreResume[]; tinted: boolean }) {
+  const { t } = useLangue();
+  const p = t.presentation;
+  if (centres.length === 0) return null;
+
+  return (
+    <section
+      className={`home-section${tinted ? " home-section--tinted" : ""} section-space about-anchor`}
+      id="centres"
+      aria-labelledby="centres-title"
+    >
+      <div className="page-container">
+        <div className="section-head">
+          <SectionHeading
+            eyebrow={p.centres.eyebrow}
+            title={p.centres.title(centres.length)}
+            description={p.centres.description}
+            id="centres-title"
+          />
+          <Link className="text-link" to="/centres">
+            {p.centres.seeAll} <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="centre-tiles" aria-label={p.centres.listLabel}>
+          {centres.map((c) => (
+            <li key={c.slug}>
+              <Link className="centre-tile" to={`/centres/${c.slug}`}>
+                <span lang="fr">
+                  {c.acronyme && !c.nom.includes(c.acronyme) ? (
+                    <span className="centre-tile__kicker">{c.acronyme}</span>
+                  ) : null}
+                  {c.nom}
+                </span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

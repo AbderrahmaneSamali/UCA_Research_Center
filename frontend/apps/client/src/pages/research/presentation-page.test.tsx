@@ -53,7 +53,7 @@ const centre = (slug: string, nom: string) => ({
 });
 
 describe("présentation sur la page d’accueil", () => {
-  it("liste les centres publiés après la présentation, chacun menant à sa fiche", async () => {
+  it("termine l’accueil par les centres publiés, chacun menant à sa fiche", async () => {
     vi.mocked(globalThis.fetch).mockImplementation((input) =>
       Promise.resolve(
         String(input).endsWith("/centres")
@@ -75,10 +75,12 @@ describe("présentation sur la page d’accueil", () => {
     );
     // The title counts the published centres.
     expect(screen.getByRole("heading", { name: "Explorer les 2 centres thématiques" })).toBeTruthy();
-    // Right after the statement of what a centre is, before the pillars.
+    // The last section of the page, after the missions (no news here), and
+    // plain since the missions above are tinted.
     const section = liste.closest("section") as HTMLElement;
-    expect(section.previousElementSibling?.id).toBe("presentation");
-    expect(section.nextElementSibling?.id).toBe("piliers");
+    expect(section.previousElementSibling?.id).toBe("missions");
+    expect(section.nextElementSibling?.classList.contains("closing-band")).toBe(true);
+    expect(section.classList.contains("home-section--tinted")).toBe(false);
     expect(section.textContent).toContain(presentationFr.centres.description);
   });
 
