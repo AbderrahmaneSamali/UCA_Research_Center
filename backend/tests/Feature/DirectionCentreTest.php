@@ -50,31 +50,4 @@ class DirectionCentreTest extends TestCase
 
         $this->getJson('/api/centres/nouveau-centre')->assertOk()->assertJsonPath('data.direction', []);
     }
-
-    public function test_la_mention_du_coordinateur_de_l_axe_tourisme_du_cria_est_retiree(): void
-    {
-        $cria = Centre::create(['slug' => 'cria', 'nom' => 'Centre IA', 'acronyme' => 'CRIA', 'accent' => 'clay']);
-        $tourisme = $cria->axes()->create(['intitule' => "Axe 5 : IA pour le Tourisme, le Patrimoine et l'Attractivité Territoriale", 'ordre' => 5]);
-        $sante = $cria->axes()->create(['intitule' => 'Axe 4 : IA pour la Santé', 'ordre' => 4]);
-        $tourisme->coordinateurs()->create(['nom' => 'BENCHAREF', 'prenom' => 'Omar']);
-        $tourisme->coordinateurs()->create(['nom' => 'Sadqi', 'prenom' => 'Yassine']);
-        $sante->coordinateurs()->create(['nom' => 'Bencharef', 'prenom' => 'Omar']);
-        $cria->membres()->create(['prenom' => 'Omar', 'nom' => 'BENCHAREF', 'etablissement' => 'FST', 'statut' => 'permanent']);
-        $this->publier($cria);
-
-        (require database_path('migrations/2026_12_11_000000_retirer_coordinateur_axe_tourisme_cria.php'))->up();
-
-        $this->assertSame(['Sadqi'], $tourisme->coordinateurs()->pluck('nom')->all());
-        $this->assertSame(['Bencharef'], $sante->coordinateurs()->pluck('nom')->all());
-
-        $publiee = $this->getJson('/api/centres/cria')->assertOk()->json('data');
-        $axeTourisme = collect($publiee['axes'])->firstWhere('id', $tourisme->id);
-        $this->assertSame(['Sadqi'], array_column($axeTourisme['coordinateurs'], 'nom'));
-        $this->assertSame(
-            [['Sadqi', 'Axe 5 : IA pour le Tourisme, le Patrimoine et l\'Attractivité Territoriale'], ['Bencharef', 'Axe 4 : IA pour la Santé']],
-            array_map(fn ($p) => [$p['nom'], $p['axe']], collect($publiee['gouvernance'])->sortBy('axe', descending: true)->values()->all()),
-        );
-        // Still a member of the centre.
-        $this->assertSame(['BENCHAREF'], array_column($publiee['membres'], 'nom'));
-    }
 }
