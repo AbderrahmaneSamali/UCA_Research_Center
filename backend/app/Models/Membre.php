@@ -10,7 +10,7 @@ class Membre extends Model
 {
     protected $fillable = [
         'axe_principal_id', 'nom', 'prenom', 'grade', 'etablissement', 'laboratoire',
-        'statut', 'email', 'open_research_url', 'cv_path',
+        'statut', 'email', 'open_research_url', 'cv_path', 'photo_path',
     ];
 
     public function centre(): BelongsTo

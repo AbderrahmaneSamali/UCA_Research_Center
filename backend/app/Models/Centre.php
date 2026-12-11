@@ -33,7 +33,7 @@ class Centre extends Model
         'domaines_expertise', 'competences_scientifiques', 'savoir_faire', 'services_prestations',
         'rapport_titre', 'rapport_description', 'rapport_fichier_path',
         'video_intro_fichier', 'video_intro_transcription',
-        'logo_fichier', 'logo_couleur', 'logo_accent_actif',
+        'logo_fichier', 'logo_couleur', 'logo_accent_actif', 'portrait_fichier',
         'est_visible', 'ordre',
     ];
 
@@ -108,6 +108,10 @@ class Centre extends Model
         Fichiers::supprimer($this->rapport_fichier_path);
         foreach ($this->membres as $m) {
             Fichiers::supprimer($m->cv_path);
+            Fichiers::supprimer($m->photo_path);
+        }
+        foreach ($this->doctorants as $d) {
+            Fichiers::supprimer($d->photo_path);
         }
         foreach ($this->annonces as $a) {
             Fichiers::supprimer($a->photo_path);

@@ -27,7 +27,7 @@ COPY docker/uploads.ini /usr/local/etc/php/conf.d/portal-uploads.ini
 COPY backend/ ./
 RUN --mount=type=cache,id=uca-centres-composer,target=/tmp/composer-cache \
     COMPOSER_CACHE_DIR=/tmp/composer-cache COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --prefer-dist \
-    && mkdir -p storage/app/private/videos-centres storage/app/private/logos-centres \
+    && mkdir -p storage/app/private/videos-centres storage/app/private/logos-centres storage/app/private/portraits-centres \
     && chown -R www-data:www-data storage bootstrap/cache \
     && ln -s /var/www/html/storage/app/public /var/www/html/public/storage
 COPY --from=frontend /build/apps/client/dist/ /var/www/html/public/

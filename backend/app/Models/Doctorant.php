@@ -9,7 +9,7 @@ class Doctorant extends Model
 {
     protected $fillable = [
         'nom', 'prenom', 'sujet_these', 'date_premiere_inscription', 'directeur_these',
-        'co_directeur_these', 'etablissement_inscription', 'laboratoire',
+        'co_directeur_these', 'etablissement_inscription', 'laboratoire', 'photo_path',
     ];
 
     protected function casts(): array

@@ -49,6 +49,7 @@ services:
       - uploads:/var/www/html/storage/app/public
       - videos:/var/www/html/storage/app/private/videos-centres
       - logos:/var/www/html/storage/app/private/logos-centres
+      - portraits:/var/www/html/storage/app/private/portraits-centres
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
       interval: 5s
@@ -129,6 +130,7 @@ services:
 
 volumes:
   logos:
+  portraits:
   videos:
   mysql:
   uploads:

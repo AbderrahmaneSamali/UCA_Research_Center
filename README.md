@@ -29,7 +29,7 @@ Il peut être relancé : une fiche qu’un responsable a pu modifier n’est jam
 
 Les e-mails partent par le serveur SMTP défini dans `.env` (`UCA_SMTP_HOST`, `UCA_SMTP_PORT`, `UCA_SMTP_USER`, `UCA_SMTP_PASSWORD`, `UCA_MAIL_FROM`, `UCA_MAIL_FROM_NAME`). Sans ces variables, ils sont capturés par Mailpit. Seules les adresses `@uca.ac.ma` peuvent avoir un compte, et aucun e-mail ne part vers une autre adresse. Les liens des e-mails pointent vers `UCA_PUBLIC_URL` : à définir avec l’adresse publique lors du déploiement, sinon ils pointent vers `http://127.0.0.1`.
 
-Les volumes Docker `mysql`, `uploads`, `videos`, `logos` et `mail` conservent la base, les pièces jointes, les vidéos, les logos et la boîte de test après un arrêt. Pour arrêter le portail, exécuter `docker compose stop`. Pour le relancer après une modification, exécuter `./setup.ps1` ou `./setup.sh`. `./sauvegarder.sh` sauvegarde la base, les fichiers déposés et `.env`.
+Les volumes Docker `mysql`, `uploads`, `videos`, `logos`, `portraits` et `mail` conservent la base, les pièces jointes, les vidéos, les logos, les photos de la direction des centres et la boîte de test après un arrêt. Pour arrêter le portail, exécuter `docker compose stop`. Pour le relancer après une modification, exécuter `./setup.ps1` ou `./setup.sh`. `./sauvegarder.sh` sauvegarde la base, les fichiers déposés et `.env`.
 
 ## Préparer et soumettre une fiche
 
@@ -40,6 +40,8 @@ La liste de vérification mène aux champs ou sections obligatoires. L’aperçu
 Dans **Informations générales**, une vidéo de présentation facultative peut être ajoutée en MP4 ou WebM, jusqu’à 50 Mo, avec une transcription facultative. Elle se lit dans l’aperçu privé, sous l’en-tête. Le site public sert uniquement la vidéo de la version validée et affichée.
 
 Le logo facultatif (PNG ou JPEG, 2 Mo et 2 048 px maximum par côté) se règle dans la même section. L’option de couleur applique un accent discret dans l’en-tête à partir de la teinte détectée. Le logo et ce réglage suivent la validation du dossier.
+
+L’en-tête de chaque fiche publique présente la direction du centre : le coordonnateur ou la coordonnatrice inscrit pour ce centre dans `backend/database/seeders/data/centres-uca.json`, retrouvé par l’adresse ou l’acronyme du centre. La même section permet d’ajouter sa photo (JPEG ou PNG, 2 Mo maximum, 160 px minimum par côté), affichée en cercle à côté de son nom ; sans photo, ses initiales la remplacent. La photo suit, elle aussi, la validation du dossier.
 
 ## Vérification
 

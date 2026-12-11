@@ -4,12 +4,25 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { CentreIllustration } from "../../components/research/CentreIllustration";
 import { SectionHeading } from "../../components/research/ResearchBlocks";
 import { BulletList, hasText, RichText } from "../../components/research/RichText";
-import { casseNom, nomAffiche, nomCourt, suivant } from "../../components/research/format";
+import {
+  casseNom,
+  initialesDirecteur,
+  nomAffiche,
+  nomCourt,
+  nomDirecteur,
+  suivant,
+} from "../../components/research/format";
 import { SiteLayout } from "../../components/research/SiteChrome";
 import { usePublicCentre, usePublicCentres } from "../../hooks/usePublicData";
 import { LaravelApiError } from "../../lib/api";
 import { apiUrl } from "../../lib/api-base";
-import { formatDate, TYPES_PARTENARIAT, type CentrePublic, type TypePartenariat } from "../../lib/centres-api";
+import {
+  formatDate,
+  TYPES_PARTENARIAT,
+  type CentrePublic,
+  type Directeur,
+  type TypePartenariat,
+} from "../../lib/centres-api";
 import { useLangue } from "../../lib/i18n";
 
 /** Names longer than these get a smaller title so the hero stays balanced. */
@@ -66,8 +79,55 @@ function EmptySection() {
   );
 }
 
+/** The people who lead the centre, at the top of its page, with the photo the centre sent. */
+function CentreDirection({ personnes, photo }: { personnes: Directeur[]; photo?: string | null }) {
+  const { t } = useLangue();
+  return (
+    <section className="center-direction" aria-labelledby="direction-title">
+      <h2 className="center-direction__label" id="direction-title">
+        {t.centre.direction}
+      </h2>
+      <ul className="center-direction__list">
+        {personnes.map((p, index) => (
+          <li className="center-direction__person" key={`${p.prenom ?? ""} ${p.nom}`}>
+            {photo && index === 0 ? (
+              <img className="center-direction__photo" src={apiUrl(photo)} alt="" />
+            ) : (
+              <span className="center-direction__monogram" aria-hidden="true">
+                {initialesDirecteur(p)}
+              </span>
+            )}
+            <span className="center-direction__identity">
+              <span className="center-direction__name" lang="fr">
+                {nomDirecteur(p)}
+              </span>
+              {p.etablissement ? (
+                <span className="center-direction__meta" lang="fr">
+                  {p.etablissement}
+                </span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A person's round photo, or their initials when the centre sent none. The photo is a stored file (/storage/…), not an API route. */
+function Avatar({ prenom, nom, photo, size }: { prenom: string; nom: string; photo?: string | null; size: "md" | "sm" }) {
+  return photo ? (
+    <img className={`person-avatar person-avatar--${size}`} src={photo} alt="" loading="lazy" />
+  ) : (
+    <span className={`person-avatar person-avatar--${size} person-avatar--initials`} aria-hidden="true">
+      {initialesDirecteur({ prenom, nom })}
+    </span>
+  );
+}
+
 function PersonCard({
   name,
+  person,
   meta,
   details,
   axis,
@@ -75,6 +135,8 @@ function PersonCard({
   link,
 }: {
   name: string;
+  /** With a person, the card opens with their photo or initials. */
+  person?: { prenom: string; nom: string; photo_url?: string | null };
   meta?: string;
   details?: (string | null | undefined)[];
   axis?: string | null;
@@ -84,15 +146,20 @@ function PersonCard({
   const { t } = useLangue();
   const lines = (details ?? []).filter((d): d is string => Boolean(d && d.trim()));
   return (
-    <li className="person-card">
-      <h3 className="person-card__name" lang="fr">
-        {name}
-      </h3>
-      {meta ? (
-        <p className="person-card__meta" lang="fr">
-          {meta}
-        </p>
-      ) : null}
+    <li className={person ? "person-card person-card--with-avatar" : "person-card"}>
+      <div className="person-card__head">
+        {person ? <Avatar prenom={person.prenom} nom={person.nom} photo={person.photo_url} size="md" /> : null}
+        <div className="person-card__identity">
+          <h3 className="person-card__name" lang="fr">
+            {name}
+          </h3>
+          {meta ? (
+            <p className="person-card__meta" lang="fr">
+              {meta}
+            </p>
+          ) : null}
+        </div>
+      </div>
       {lines.map((line) => (
         <p className="person-card__detail" key={line} lang="fr">
           {line}
@@ -176,6 +243,7 @@ function MemberDirectory({ membres }: { membres: CentrePublic["membres"] }) {
           <PersonCard
             key={`${i}-${m.nom}-${m.prenom}`}
             name={nomAffiche(m)}
+            person={m}
             meta={[m.grade, m.etablissement].filter(Boolean).join(" · ")}
             details={[m.laboratoire]}
             axis={m.axe_principal}
@@ -406,8 +474,13 @@ export function CenterDetailContent({
               {center.doctorants.map((d, i) => (
                 <tr key={`${i}-${d.nom}-${d.prenom}`}>
                   <td data-label={t.centre.doctoralStudent}>
-                    <strong>{nomAffiche(d)}</strong>
-                    {d.laboratoire ? <small>{d.laboratoire}</small> : null}
+                    <div className="doctoral-person">
+                      <Avatar prenom={d.prenom} nom={d.nom} photo={d.photo_url} size="sm" />
+                      <div>
+                        <strong>{nomAffiche(d)}</strong>
+                        {d.laboratoire ? <small>{d.laboratoire}</small> : null}
+                      </div>
+                    </div>
                   </td>
                   <td data-label={t.centre.thesis} className="data-table__wide">
                     {d.sujet_these || "—"}
@@ -602,6 +675,7 @@ export function CenterDetailContent({
                 {center.resume}
               </p>
             ) : null}
+            {center.direction && center.direction.length > 0 ? <CentreDirection personnes={center.direction} photo={center.portrait_direction?.url} /> : null}
             {heroStats.length > 0 ? (
               <ul className="center-detail-stats" aria-label={t.centre.figures}>
                 {heroStats.map((stat) => (

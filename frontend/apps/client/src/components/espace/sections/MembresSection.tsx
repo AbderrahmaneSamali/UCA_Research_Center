@@ -7,6 +7,7 @@ import { ChoixAvecAutre } from "../ChoixAvecAutre";
 import { ETABLISSEMENTS, GRADES, LABORATOIRES } from "@/lib/uca-referentiel";
 import { compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
+import { ajouterPhoto, AUCUNE_PHOTO, PhotoPersonneField, type ChoixPhoto } from "../PhotoPersonne";
 import type { SectionProps } from "./types";
 
 type MembreForm = {
@@ -40,6 +41,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
   const [form, setForm] = useState<MembreForm>(vide());
   const [cv, setCv] = useState<File | null>(null);
   const [supprimerCv, setSupprimerCv] = useState(false);
+  const [photo, setPhoto] = useState<ChoixPhoto>(AUCUNE_PHOTO);
   const [busy, setBusy] = useState(false);
   const { errors, handle, clear } = useFieldErrors();
 
@@ -47,6 +49,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
     clear();
     setCv(null);
     setSupprimerCv(false);
+    setPhoto(AUCUNE_PHOTO);
     setEditing(membre);
     setForm(
       membre === "new"
@@ -81,6 +84,7 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
       .forEach((id) => data.append("axes_secondaires[]", String(id)));
     if (cv) data.append("cv", cv);
     if (supprimerCv) data.append("supprimer_cv", "1");
+    ajouterPhoto(data, photo);
     try {
       const res =
         editing === "new"
@@ -318,6 +322,15 @@ export function MembresSection({ centre, editable, onSaved }: SectionProps) {
               ))}
             </select>
           </Field>
+          <PhotoPersonneField
+            className="sm:col-span-2"
+            actuelle={editing !== "new" ? editing?.photo_url : null}
+            prenom={form.prenom}
+            nom={form.nom}
+            choix={photo}
+            onChange={setPhoto}
+            error={errors.photo}
+          />
           <Field label="CV" hint="PDF · 5 Mo maximum." error={errors.cv}>
             <input className={inputClass} type="file" accept="application/pdf" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
           </Field>

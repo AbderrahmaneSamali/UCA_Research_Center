@@ -7,6 +7,7 @@ import { ConfirmAction } from "../dialogs";
 import { Field, FieldError, FormFooter, inputClass, SectionCard } from "../form";
 import { DraftFooter, useSectionDraft } from "./useSectionDraft";
 import { LogoSection } from "./LogoSection";
+import { PortraitSection } from "./PortraitSection";
 import type { SectionProps } from "./types";
 
 export function IdentiteSection(props: SectionProps) {
@@ -19,6 +20,7 @@ export function IdentiteSection(props: SectionProps) {
   const [transcription, setTranscription] = useState<string | null>(null);
   const [videoStatus, setVideoStatus] = useState("");
   const [logoPending, setLogoPending] = useState(false);
+  const [portraitPending, setPortraitPending] = useState(false);
   const savedTranscription = centre.video_intro?.transcription ?? "";
   const currentTranscription = transcription ?? savedTranscription;
   const videoPending = Boolean(videoFile) || currentTranscription !== savedTranscription;
@@ -27,7 +29,7 @@ export function IdentiteSection(props: SectionProps) {
     imageAlt: centre.image_alt ?? "", motsCles: centre.mots_cles ?? [],
   }), ({ resume, descripteur, imageAlt, motsCles }, revision) => espaceApi.identite(centre.id, {
     resume, descripteur, image_alt: imageAlt, mots_cles: motsCles,
-  }, revision), Boolean(file) || videoPending || logoPending);
+  }, revision), Boolean(file) || videoPending || logoPending || portraitPending);
   const { resume, descripteur, imageAlt, motsCles } = draft.value;
   const errors = draft.failure?.fields ?? {};
 
@@ -172,6 +174,11 @@ export function IdentiteSection(props: SectionProps) {
     {(editable || centre.logo) && (
       <LogoSection centre={centre} editable={editable} busy={draft.busy}
         error={errors.logo} onPendingChange={setLogoPending}
+        saveAttachment={(write) => draft.saveAttachment((_, revision) => write(revision))} />
+    )}
+    {(editable || centre.portrait_direction) && (
+      <PortraitSection centre={centre} editable={editable} busy={draft.busy}
+        error={errors.portrait} onPendingChange={setPortraitPending}
         saveAttachment={(write) => draft.saveAttachment((_, revision) => write(revision))} />
     )}
     {(editable || centre.video_intro) && (

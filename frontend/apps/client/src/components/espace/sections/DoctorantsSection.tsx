@@ -7,11 +7,12 @@ import { ChoixAvecAutre } from "../ChoixAvecAutre";
 import { ETABLISSEMENTS, LABORATOIRES } from "@/lib/uca-referentiel";
 import { accord, compte } from "@/components/research/format";
 import { Consigne, EmptyState, Field, inputClass, notifyError, SectionCard, useFieldErrors } from "../form";
+import { ajouterPhoto, AUCUNE_PHOTO, PhotoPersonneField, type ChoixPhoto } from "../PhotoPersonne";
 import type { SectionProps } from "./types";
 
 /** Form state: every field is text; empty optional fields are sent as null. */
 type DocForm = {
-  [K in keyof Omit<DoctorantEdition, "id">]: string;
+  [K in keyof Omit<DoctorantEdition, "id" | "photo_url">]: string;
 };
 
 const vide: DocForm = {
@@ -28,11 +29,13 @@ const vide: DocForm = {
 export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
   const [editing, setEditing] = useState<DoctorantEdition | "new" | null>(null);
   const [form, setForm] = useState<DocForm>(vide);
+  const [photo, setPhoto] = useState<ChoixPhoto>(AUCUNE_PHOTO);
   const [busy, setBusy] = useState(false);
   const { errors, handle, clear } = useFieldErrors();
 
   const ouvrir = (d: DoctorantEdition | "new") => {
     clear();
+    setPhoto(AUCUNE_PHOTO);
     setEditing(d);
     setForm(
       d === "new"
@@ -55,11 +58,15 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
     if (!editing) return;
     clear();
     setBusy(true);
+    // Multipart, for the photo; empty fields reach the API as null.
+    const data = new FormData();
+    for (const [k, v] of Object.entries(form)) data.append(k, v);
+    ajouterPhoto(data, photo);
     try {
       const res =
         editing === "new"
-          ? await espaceApi.creerDoctorant(centre.id, form)
-          : await espaceApi.modifierDoctorant(editing.id, form);
+          ? await espaceApi.creerDoctorant(centre.id, data)
+          : await espaceApi.modifierDoctorant(editing.id, data);
       setEditing(null);
       onSaved(res.data, res.message);
     } catch (error) {
@@ -156,6 +163,15 @@ export function DoctorantsSection({ centre, editable, onSaved }: SectionProps) {
           <Field label="Prénom" required error={errors.prenom}>
             <input className={inputClass} required value={form.prenom} onChange={set("prenom")} />
           </Field>
+          <PhotoPersonneField
+            className="sm:col-span-2"
+            actuelle={editing !== "new" ? editing?.photo_url : null}
+            prenom={form.prenom}
+            nom={form.nom}
+            choix={photo}
+            onChange={setPhoto}
+            error={errors.photo}
+          />
           <Field label="Sujet de thèse" error={errors.sujet_these} className="sm:col-span-2">
             <textarea className={`${inputClass} min-h-20`} value={form.sujet_these} onChange={set("sujet_these")} />
           </Field>

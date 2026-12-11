@@ -57,6 +57,7 @@ const detail = {
     contribution_universite_territoire: "Contribution.",
   },
   projet_federateur: "Projet fédérateur.",
+  direction: [{ prenom: "Khadija", nom: "Zahi", etablissement: "Faculté des Lettres et des Sciences Humaines Marrakech" }],
   gouvernance: [{ nom: "Bougroum", prenom: "Mohamed", grade: "PES", etablissement: "FSJES", expertise: null, axe: "Gouvernance et territoires" }],
   axes: [
     {
@@ -173,6 +174,72 @@ describe("site public alimenté par l'API", () => {
     expect(screen.getByText("Eau et territoires")).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Rubriques de la fiche" });
     expect(within(nav).getByRole("link", { name: "Doctorants" }).getAttribute("href")).toBe("#doctorants");
+  });
+
+  it("nomme la direction du centre en tête de sa fiche", async () => {
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+
+    const direction = await screen.findByRole("region", { name: "Direction du centre" });
+    expect(within(direction).getByText("Khadija Zahi")).toBeTruthy();
+    // Without a photo, her initials.
+    expect(direction.querySelector(".center-direction__monogram")?.textContent).toBe("KZ");
+    expect(within(direction).getByText("Faculté des Lettres et des Sciences Humaines Marrakech")).toBeTruthy();
+    // In the header, before the figures.
+    const chiffres = screen.getByRole("list", { name: "Le centre en chiffres" });
+    expect(direction.compareDocumentPosition(chiffres) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("montre la photo d’un chercheur, et les initiales d’un doctorant qui n’en a pas", async () => {
+    const avecPhoto = {
+      ...detail,
+      membres: [{ ...detail.membres[0], photo_url: "/storage/centres/photos/sara.jpg" }],
+    };
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/api/centres/d2t-m") ? json({ data: avecPhoto }) : json({ data: centres, statistiques: {} }),
+    );
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+
+    const chercheurs = await screen.findByRole("list", { name: /chercheurs/i });
+    const carte = within(chercheurs).getByRole("heading", { name: "Sara Idrissi" }).closest("li") as HTMLElement;
+    expect(carte.querySelector("img.person-avatar")?.getAttribute("src")).toContain("/storage/centres/photos/sara.jpg");
+
+    const ligne = screen.getByText("Mehdi Alaoui").closest("tr") as HTMLElement;
+    expect(ligne.querySelector(".person-avatar--initials")?.textContent).toBe("MA");
+  });
+
+  it("montre la photo de la direction à la place des initiales", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/api/centres/d2t-m")
+        ? json({ data: { ...detail, portrait_direction: { url: "/api/centres/5/portrait/abc.jpg" } } })
+        : json({ data: centres, statistiques: {} }),
+    );
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+
+    const direction = await screen.findByRole("region", { name: "Direction du centre" });
+    const photo = direction.querySelector("img.center-direction__photo");
+    expect(photo?.getAttribute("src")).toContain("/api/centres/5/portrait/abc.jpg");
+    expect(direction.querySelector(".center-direction__monogram")).toBeNull();
+  });
+
+  it("met en forme un nom saisi en capitales et n’affiche rien sans direction", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/api/centres/d2t-m")
+        ? json({ data: { ...detail, direction: [{ prenom: null, nom: "RAKRAK SAID", etablissement: null }] } })
+        : json({ data: centres, statistiques: {} }),
+    );
+    const { unmount } = renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+    const direction = await screen.findByRole("region", { name: "Direction du centre" });
+    expect(within(direction).getByText("Rakrak Said")).toBeTruthy();
+    unmount();
+
+    vi.mocked(globalThis.fetch).mockImplementation((input: RequestInfo | URL) =>
+      String(input).endsWith("/api/centres/d2t-m")
+        ? json({ data: { ...detail, direction: [] } })
+        : json({ data: centres, statistiques: {} }),
+    );
+    renderAt("/centres/d2t-m", <Route path="/centres/:slug" element={<CenterDetailPage />} />);
+    await screen.findByRole("heading", { level: 1, name: "Défis contemporains & territoires" });
+    expect(screen.queryByRole("region", { name: "Direction du centre" })).toBeNull();
   });
 
   it("annonce une fiche en préparation quand le centre n’a encore rien publié", async () => {

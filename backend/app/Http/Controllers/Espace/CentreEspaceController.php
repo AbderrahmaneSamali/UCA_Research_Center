@@ -8,6 +8,7 @@ use App\Models\Annonce;
 use App\Models\User;
 use App\Notifications\CentreSoumisNotification;
 use App\Support\CentreSerializer;
+use App\Support\DirectionCentre;
 use App\Support\CouleurLogo;
 use App\Support\DossierRevision;
 use App\Support\Fichiers;
@@ -66,8 +67,10 @@ class CentreEspaceController extends Controller
             'data' => array_replace($projection, [
                 'publie_at' => null,
                 'annonces' => $annonces,
+                'direction' => DirectionCentre::pour($centre),
                 'video_intro' => MediaCentre::Video->projection($centre, apercu: true),
                 'logo' => MediaCentre::Logo->projection($centre, apercu: true),
+                'portrait_direction' => MediaCentre::Portrait->projection($centre, apercu: true),
             ]),
             'revision' => DossierRevision::soumission($centre, $projection),
             'completude' => CentreSerializer::completude($centre),
@@ -200,6 +203,42 @@ class CentreEspaceController extends Controller
         }
 
         return $this->fiche($centre, 'Logo retiré de la fiche.');
+    }
+
+    /** Photo of the centre's director, for the « Direction du centre » card. */
+    public function updatePortrait(Request $request, Centre $centre): JsonResponse
+    {
+        $this->authorize('updateContent', $centre);
+        $request->validate([
+            'portrait' => ['required', 'image', 'mimetypes:image/png,image/jpeg', 'max:2048',
+                'dimensions:min_width=160,min_height=160,max_width=4096,max_height=4096'],
+        ]);
+
+        $ancien = $centre->portrait_fichier;
+        $nouveau = MediaCentre::Portrait->enregistrer($centre, $request->file('portrait'));
+        try {
+            $centre->update(['portrait_fichier' => $nouveau]);
+            if ($ancien !== MediaCentre::Portrait->fichierPublie($centre->version_publiee)) {
+                MediaCentre::Portrait->supprimerApresCommit($centre->id, $ancien);
+            }
+
+            return $this->fiche($centre, 'Photo de la direction enregistrée.');
+        } catch (\Throwable $exception) {
+            MediaCentre::Portrait->supprimer($centre->id, $nouveau);
+            throw $exception;
+        }
+    }
+
+    public function removePortrait(Centre $centre): JsonResponse
+    {
+        $this->authorize('updateContent', $centre);
+        $ancien = $centre->portrait_fichier;
+        $centre->update(['portrait_fichier' => null]);
+        if ($ancien !== MediaCentre::Portrait->fichierPublie($centre->version_publiee)) {
+            MediaCentre::Portrait->supprimerApresCommit($centre->id, $ancien);
+        }
+
+        return $this->fiche($centre, 'Photo de la direction retirée de la fiche.');
     }
 
     /** 1. Présentation du centre */

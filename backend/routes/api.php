@@ -25,9 +25,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/centres', [CentrePublicController::class, 'index']);
 Route::get('/centres/{slug}', [CentrePublicController::class, 'show']);
 Route::get('/centres/{centre}/{media}/{fichier}', [CentreMediaController::class, 'publique'])
-    ->whereIn('media', ['video', 'logo'])->where('fichier', '[a-zA-Z0-9]{40}\.(mp4|webm|png|jpg)')->name('centres.media.public');
+    ->whereIn('media', ['video', 'logo', 'portrait'])->where('fichier', '[a-zA-Z0-9]{40}\.(mp4|webm|png|jpg)')->name('centres.media.public');
 Route::get('/apercu/centres/{centre}/{media}/{fichier}', [CentreMediaController::class, 'apercu'])
-    ->whereIn('media', ['video', 'logo'])->where('fichier', '[a-zA-Z0-9]{40}\.(mp4|webm|png|jpg)')
+    ->whereIn('media', ['video', 'logo', 'portrait'])->where('fichier', '[a-zA-Z0-9]{40}\.(mp4|webm|png|jpg)')
     ->middleware('signed:relative')->name('centres.media.apercu');
 Route::get('/annonces', [AnnoncePublicController::class, 'index']);
 Route::get('/annonces/{slug}', [AnnoncePublicController::class, 'show']);
@@ -72,6 +72,8 @@ Route::middleware(['auth:sanctum', 'role:admin,responsable'])->prefix('espace')-
     Route::delete('/centres/{centre}/video', [CentreEspaceController::class, 'removeVideoIntro'])->middleware(VerrouillerDossier::class . ':general');
     Route::post('/centres/{centre}/logo', [CentreEspaceController::class, 'updateLogo'])->middleware(VerrouillerDossier::class . ':general');
     Route::delete('/centres/{centre}/logo', [CentreEspaceController::class, 'removeLogo'])->middleware(VerrouillerDossier::class . ':general');
+    Route::post('/centres/{centre}/portrait', [CentreEspaceController::class, 'updatePortrait'])->middleware(VerrouillerDossier::class . ':general');
+    Route::delete('/centres/{centre}/portrait', [CentreEspaceController::class, 'removePortrait'])->middleware(VerrouillerDossier::class . ':general');
     Route::put('/centres/{centre}/presentation', [CentreEspaceController::class, 'updatePresentation'])->middleware(VerrouillerDossier::class . ':presentation');
     Route::put('/centres/{centre}/projet-federateur', [CentreEspaceController::class, 'updateProjetFederateur'])->middleware(VerrouillerDossier::class . ':projet');
     Route::put('/centres/{centre}/competences', [CentreEspaceController::class, 'updateCompetences'])->middleware(VerrouillerDossier::class . ':competences');
@@ -91,6 +93,8 @@ Route::middleware(['auth:sanctum', 'role:admin,responsable'])->prefix('espace')-
 
     Route::post('/centres/{centre}/doctorants', [DoctorantController::class, 'store'])->middleware(VerrouillerDossier::class);
     Route::put('/doctorants/{doctorant}', [DoctorantController::class, 'update'])->middleware(VerrouillerDossier::class);
+    // Multipart, for a photo: PHP reads files only from POST requests.
+    Route::post('/doctorants/{doctorant}', [DoctorantController::class, 'update'])->middleware(VerrouillerDossier::class);
     Route::delete('/doctorants/{doctorant}', [DoctorantController::class, 'destroy'])->middleware(VerrouillerDossier::class);
 
     Route::get('/centres/{centre}/annonces', [AnnonceController::class, 'index']);

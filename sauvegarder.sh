@@ -16,7 +16,7 @@ docker compose exec -T database sh -c \
   'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --no-tablespaces --single-transaction -u "$MYSQL_USER" "$MYSQL_DATABASE"' \
   | gzip > "$dossier/base.sql.gz"
 
-docker compose exec -T portal tar -czf - -C storage/app public private/videos-centres private/logos-centres \
+docker compose exec -T portal tar -czf - -C storage/app public private/videos-centres private/logos-centres private/portraits-centres \
   > "$dossier/fichiers.tar.gz"
 
 cp .env "$dossier/env"

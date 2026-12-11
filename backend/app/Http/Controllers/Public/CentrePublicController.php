@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Annonce;
 use App\Models\Centre;
 use App\Support\CentreSerializer;
+use App\Support\DirectionCentre;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -61,6 +62,8 @@ class CentrePublicController extends Controller
                 'slug' => $centre->slug,
                 'publie_at' => $centre->publie_at?->toIso8601String(),
                 'annonces' => $annonces,
+                // Read at each visit: a change of coordinator shows at once.
+                'direction' => DirectionCentre::pour($centre),
             ]),
         ]);
     }

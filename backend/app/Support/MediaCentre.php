@@ -15,10 +15,15 @@ enum MediaCentre: string
 {
     case Video = 'video';
     case Logo = 'logo';
+    case Portrait = 'portrait';
 
     public function fichierCourant(Centre $centre): ?string
     {
-        return $this === self::Video ? $centre->video_intro_fichier : $centre->logo_fichier;
+        return match ($this) {
+            self::Video => $centre->video_intro_fichier,
+            self::Logo => $centre->logo_fichier,
+            self::Portrait => $centre->portrait_fichier,
+        };
     }
 
     public function projection(Centre $centre, bool $apercu = false): ?array
@@ -36,12 +41,17 @@ enum MediaCentre: string
         return match ($this) {
             self::Video => ['url' => $url, 'transcription' => $centre->video_intro_transcription],
             self::Logo => ['url' => $url, 'couleur' => $centre->logo_couleur, 'accent_actif' => $centre->logo_accent_actif],
+            self::Portrait => ['url' => $url],
         };
     }
 
     public function fichierPublie(?array $version): ?string
     {
-        $cle = $this === self::Video ? 'video_intro' : 'logo';
+        $cle = match ($this) {
+            self::Video => 'video_intro',
+            self::Logo => 'logo',
+            self::Portrait => 'portrait_direction',
+        };
         $fichier = basename($version[$cle]['url'] ?? '');
 
         return preg_match('/^[a-zA-Z0-9]{40}\.(mp4|webm|png|jpg)$/D', $fichier) ? $fichier : null;

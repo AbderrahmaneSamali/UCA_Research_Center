@@ -86,6 +86,7 @@ class CentreSerializer
         return self::resume($centre) + [
             'video_intro' => MediaCentre::Video->projection($centre),
             'logo' => MediaCentre::Logo->projection($centre),
+            'portrait_direction' => MediaCentre::Portrait->projection($centre),
             'presentation' => [
                 'presentation_breve' => $centre->presentation_breve,
                 'domaine_scientifique' => $centre->domaine_scientifique,
@@ -105,6 +106,7 @@ class CentreSerializer
                 'statut' => $m->statut,
                 'open_research_url' => $m->open_research_url,
                 'axe_principal' => $m->axePrincipal?->intitule,
+                'photo_url' => Fichiers::url($m->photo_path),
             ])->values()->all(),
             'doctorants' => $centre->doctorants->map(fn ($d) => [
                 'nom' => $d->nom,
@@ -115,6 +117,7 @@ class CentreSerializer
                 'co_directeur_these' => $d->co_directeur_these,
                 'etablissement_inscription' => $d->etablissement_inscription,
                 'laboratoire' => $d->laboratoire,
+                'photo_url' => Fichiers::url($d->photo_path),
             ])->values()->all(),
             'competences' => [
                 'domaines_expertise' => Fichiers::lignes($centre->domaines_expertise),
@@ -151,6 +154,8 @@ class CentreSerializer
             'image_url' => Fichiers::url($centre->image_path),
             'video_intro' => MediaCentre::Video->projection($centre, apercu: true),
             'logo' => MediaCentre::Logo->projection($centre, apercu: true),
+            'portrait_direction' => MediaCentre::Portrait->projection($centre, apercu: true),
+            'direction' => DirectionCentre::pour($centre),
             'image_alt' => $centre->image_alt,
             'accent' => $centre->accent,
             'mots_cles' => $centre->mots_cles ?? [],
@@ -190,6 +195,7 @@ class CentreSerializer
                 'co_directeur_these' => $d->co_directeur_these,
                 'etablissement_inscription' => $d->etablissement_inscription,
                 'laboratoire' => $d->laboratoire,
+                'photo_url' => Fichiers::url($d->photo_path),
             ])->values()->all(),
             'competences' => [
                 'domaines_expertise' => $centre->domaines_expertise,
@@ -228,6 +234,7 @@ class CentreSerializer
             'email' => $m->email,
             'open_research_url' => $m->open_research_url,
             'cv_url' => Fichiers::url($m->cv_path),
+            'photo_url' => Fichiers::url($m->photo_path),
             'axe_principal_id' => $m->axe_principal_id,
             'axes_secondaires' => $m->axesSecondaires->pluck('id')->values()->all(),
         ];

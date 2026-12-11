@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Centre;
 use App\Models\Doctorant;
 use App\Support\CentreSerializer;
+use App\Support\Fichiers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -24,21 +25,26 @@ class DoctorantController extends Controller
             'co_directeur_these' => ['nullable', 'string', 'max:255'],
             'etablissement_inscription' => ['nullable', 'string', 'max:255'],
             'laboratoire' => ['nullable', 'string', 'max:255'],
+            'photo' => Fichiers::REGLES_PHOTO,
+            'supprimer_photo' => ['nullable', 'boolean'],
         ];
     }
 
     public function store(Request $request, Centre $centre): JsonResponse
     {
         $this->authorize('updateContent', $centre);
-        $centre->doctorants()->create($request->validate($this->regles()));
+        $data = collect($request->validate($this->regles()))->except(['photo', 'supprimer_photo'])->all();
+        $centre->doctorants()->create($data + ['photo_path' => Fichiers::photoDuFormulaire($request, $centre, null)]);
 
         return $this->reponse($centre, 'Doctorant ajouté.', 201);
     }
 
     public function update(Request $request, Doctorant $doctorant): JsonResponse
     {
-        $this->authorize('updateContent', $doctorant->centre);
-        $doctorant->update($request->validate($this->regles()));
+        $centre = $doctorant->centre;
+        $this->authorize('updateContent', $centre);
+        $data = collect($request->validate($this->regles()))->except(['photo', 'supprimer_photo'])->all();
+        $doctorant->update($data + ['photo_path' => Fichiers::photoDuFormulaire($request, $centre, $doctorant->photo_path)]);
 
         return $this->reponse($doctorant->centre, 'Doctorant enregistré.');
     }
@@ -47,6 +53,7 @@ class DoctorantController extends Controller
     {
         $centre = $doctorant->centre;
         $this->authorize('updateContent', $centre);
+        Fichiers::retirerPhoto($centre, $doctorant->photo_path);
         $doctorant->delete();
 
         return $this->reponse($centre, 'Doctorant supprimé.');

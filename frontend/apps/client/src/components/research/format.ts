@@ -28,6 +28,18 @@ export function nomAffiche(p: { prenom?: string | null; nom?: string | null }) {
   return casseNom(nomComplet(p));
 }
 
+/** How a director's name reads on the site: "Said Rakrak", even when typed in capitals. */
+export function nomDirecteur(p: { prenom: string | null; nom: string }) {
+  return p.prenom ? nomAffiche(p) : casseNom(p.nom);
+}
+
+/** "SR" for Said Rakrak; first and last word when only the full name is known. */
+export function initialesDirecteur(p: { prenom: string | null; nom: string }) {
+  const mots = (p.prenom ? [p.prenom, p.nom] : p.nom.split(/\s+/)).filter(Boolean);
+  const lettres = mots.length > 1 ? [mots[0], mots[mots.length - 1]] : mots;
+  return lettres.map((mot) => mot.charAt(0).toLocaleUpperCase("fr")).join("");
+}
+
 /** The word that agrees with a count: accord(1, "publié") → "publié", accord(3, "publié") → "publiés". */
 export function accord(n: number, singulier: string, pluriel = `${singulier}s`) {
   return n > 1 ? pluriel : singulier;

@@ -111,6 +111,8 @@ export type AnnonceGestion = AnnoncePublique & {
 
 export type VideoIntro = { url: string; transcription: string | null };
 export type LogoCentre = { url: string; couleur: string | null; accent_actif: boolean };
+/** The centre's director, from the University's list; `prenom` is null when only the full name is known. */
+export type Directeur = { prenom: string | null; nom: string; etablissement: string | null };
 
 export type CentrePublic = Omit<CentreResume, "axes"> & {
   video_intro?: VideoIntro | null;
@@ -123,6 +125,8 @@ export type CentrePublic = Omit<CentreResume, "axes"> & {
     contribution_universite_territoire: string | null;
   };
   projet_federateur: string | null;
+  direction?: Directeur[];
+  portrait_direction?: { url: string } | null;
   gouvernance: (Personne & { axe: string })[];
   axes: {
     id: number;
@@ -141,6 +145,7 @@ export type CentrePublic = Omit<CentreResume, "axes"> & {
     statut: "permanent" | "associe";
     open_research_url: string | null;
     axe_principal: string | null;
+    photo_url?: string | null;
   }[];
   doctorants: {
     nom: string;
@@ -151,6 +156,7 @@ export type CentrePublic = Omit<CentreResume, "axes"> & {
     co_directeur_these: string | null;
     etablissement_inscription: string | null;
     laboratoire: string | null;
+    photo_url?: string | null;
   }[];
   competences: {
     domaines_expertise: string[];
@@ -256,6 +262,7 @@ export type MembreEdition = {
   email: string | null;
   open_research_url: string | null;
   cv_url: string | null;
+  photo_url?: string | null;
   axe_principal_id: number | null;
   axes_secondaires: number[];
 };
@@ -270,6 +277,7 @@ export type DoctorantEdition = {
   co_directeur_these: string | null;
   etablissement_inscription: string | null;
   laboratoire: string | null;
+  photo_url?: string | null;
 };
 
 export type SectionEnregistree = "general" | "presentation" | "projet" | "competences" | "partenariats" | "rapport";
@@ -285,6 +293,8 @@ export type CentreEdition = {
   image_alt: string | null;
   video_intro?: VideoIntro | null;
   logo?: LogoCentre | null;
+  direction?: Directeur[];
+  portrait_direction?: { url: string } | null;
   accent: Accent;
   mots_cles: string[];
   est_visible: boolean;
@@ -354,6 +364,10 @@ export const espaceApi = {
     laravelRequest<FicheResponse>(`/espace/centres/${id}/logo`, { method: "POST", form, revision }),
   supprimerLogo: (id: number, revision: string) =>
     laravelRequest<FicheResponse>(`/espace/centres/${id}/logo`, { method: "DELETE", revision }),
+  portrait: (id: number, form: FormData, revision: string) =>
+    laravelRequest<FicheResponse>(`/espace/centres/${id}/portrait`, { method: "POST", form, revision }),
+  supprimerPortrait: (id: number, revision: string) =>
+    laravelRequest<FicheResponse>(`/espace/centres/${id}/portrait`, { method: "DELETE", revision }),
   presentation: (id: number, json: Record<string, string | null>, revision?: string) =>
     laravelRequest<FicheResponse>(`/espace/centres/${id}/presentation`, { method: "PUT", json, revision }),
   projetFederateur: (id: number, projet_federateur: string, revision?: string) =>
@@ -385,10 +399,10 @@ export const espaceApi = {
   supprimerMembre: (membreId: number) =>
     laravelRequest<FicheResponse>(`/espace/membres/${membreId}`, { method: "DELETE" }),
 
-  creerDoctorant: (id: number, json: unknown) =>
-    laravelRequest<FicheResponse>(`/espace/centres/${id}/doctorants`, { method: "POST", json }),
-  modifierDoctorant: (docId: number, json: unknown) =>
-    laravelRequest<FicheResponse>(`/espace/doctorants/${docId}`, { method: "PUT", json }),
+  creerDoctorant: (id: number, form: FormData) =>
+    laravelRequest<FicheResponse>(`/espace/centres/${id}/doctorants`, { method: "POST", form }),
+  modifierDoctorant: (docId: number, form: FormData) =>
+    laravelRequest<FicheResponse>(`/espace/doctorants/${docId}`, { method: "POST", form }),
   supprimerDoctorant: (docId: number) =>
     laravelRequest<FicheResponse>(`/espace/doctorants/${docId}`, { method: "DELETE" }),
 

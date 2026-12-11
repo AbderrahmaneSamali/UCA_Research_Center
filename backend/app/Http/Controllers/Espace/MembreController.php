@@ -32,6 +32,8 @@ class MembreController extends Controller
             'axes_secondaires.*' => [Rule::in($axes)],
             'cv' => ['nullable', 'file', 'mimes:pdf', 'max:'.config('centres.max_cv_kb')],
             'supprimer_cv' => ['nullable', 'boolean'],
+            'photo' => Fichiers::REGLES_PHOTO,
+            'supprimer_photo' => ['nullable', 'boolean'],
         ]);
     }
 
@@ -40,11 +42,12 @@ class MembreController extends Controller
         $this->authorize('updateContent', $centre);
         $data = $this->valider($request, $centre);
 
-        $membre = new Membre(collect($data)->except(['cv', 'supprimer_cv', 'axes_secondaires'])->all());
+        $membre = new Membre(collect($data)->except(['cv', 'supprimer_cv', 'photo', 'supprimer_photo', 'axes_secondaires'])->all());
         $membre->centre()->associate($centre);
         if ($request->hasFile('cv')) {
             $membre->cv_path = Fichiers::enregistrer($request->file('cv'), 'centres/cv');
         }
+        $membre->photo_path = Fichiers::photoDuFormulaire($request, $centre, null);
         $membre->save();
         $membre->axesSecondaires()->sync($this->secondaires($data));
 
@@ -57,7 +60,8 @@ class MembreController extends Controller
         $this->authorize('updateContent', $centre);
         $data = $this->valider($request, $centre);
 
-        $membre->fill(collect($data)->except(['cv', 'supprimer_cv', 'axes_secondaires'])->all());
+        $membre->fill(collect($data)->except(['cv', 'supprimer_cv', 'photo', 'supprimer_photo', 'axes_secondaires'])->all());
+        $membre->photo_path = Fichiers::photoDuFormulaire($request, $centre, $membre->photo_path);
         if ($request->hasFile('cv')) {
             $membre->cv_path = Fichiers::enregistrer($request->file('cv'), 'centres/cv', $membre->cv_path);
         } elseif ($request->boolean('supprimer_cv')) {
@@ -75,6 +79,7 @@ class MembreController extends Controller
         $centre = $membre->centre;
         $this->authorize('updateContent', $centre);
         Fichiers::supprimer($membre->cv_path);
+        Fichiers::retirerPhoto($centre, $membre->photo_path);
         $membre->delete();
 
         return $this->reponse($centre, 'Membre supprimé.');

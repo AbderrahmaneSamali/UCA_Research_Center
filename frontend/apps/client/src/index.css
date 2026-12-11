@@ -1734,6 +1734,88 @@
   font-size: var(--fs-sm);
 }
 
+/* Who leads the centre: a card in the header, right under the summary. */
+.center-direction {
+  display: grid;
+  width: min(100%, 560px);
+  gap: 12px;
+  padding: 16px 20px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--deep-clay);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.center-direction__label {
+  margin: 0;
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+}
+
+.center-direction__list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.center-direction__person {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.center-direction__monogram {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--deep-clay);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--strong-line);
+  color: #fffdfa;
+  font-family: var(--heading-font);
+  font-size: 1.1875rem;
+  letter-spacing: 0.04em;
+}
+
+.center-direction__photo {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--tint-strong);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--strong-line);
+  object-fit: cover;
+}
+
+.center-direction__identity {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.center-direction__name {
+  color: var(--ink);
+  font-family: var(--heading-font);
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.center-direction__meta {
+  color: var(--muted-ink);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
 .center-detail-hero__meta {
   display: flex;
   flex-wrap: wrap;
@@ -2005,6 +2087,71 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
+}
+
+.person-card__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.person-card__identity {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.person-card--with-avatar .person-card__head {
+  margin-bottom: 4px;
+}
+
+/* A person's photo, or their initials, in a circle (cards and the doctoral table). */
+.person-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--chip);
+  object-fit: cover;
+}
+
+.person-avatar--md {
+  width: 52px;
+  height: 52px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.person-avatar--sm {
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.person-avatar--initials {
+  color: var(--accent-ink);
+  font-family: var(--heading-font);
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.person-avatar--md.person-avatar--initials {
+  font-size: 1.0625rem;
+}
+
+.person-avatar--sm.person-avatar--initials {
+  font-size: 0.875rem;
+}
+
+.doctoral-person {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.doctoral-person > div {
+  min-width: 0;
 }
 
 .person-card__name {
